@@ -10,11 +10,44 @@
         return String(Lampa.Storage.get(STORAGE_KEY, false)) === 'true';
     }
 
+    // Lampa инициализирует сервис LGBT раньше, чем загружаются плагины.
+    // К этому моменту список блокировки уже может быть загружен, поэтому
+    // при Unlocked удаляем его и запрещаем записывать заново.
+    function guardLgbtList() {
+        var settings = window.lampa_settings;
+
+        try {
+            delete settings.lgbt;
+
+            Object.defineProperty(settings, 'lgbt', {
+                configurable: true,
+                enumerable: false,
+                get: function () { return undefined; },
+                set: function () {}
+            });
+        } catch (e) {
+            settings.lgbt = undefined;
+        }
+    }
+
+    function unguardLgbtList() {
+        try {
+            var descriptor = Object.getOwnPropertyDescriptor(window.lampa_settings, 'lgbt');
+
+            if (descriptor && descriptor.get) delete window.lampa_settings.lgbt;
+        } catch (e) {}
+    }
+
     function applyUnblock() {
         if (!window.lampa_settings) window.lampa_settings = {};
         if (!window.lampa_settings.disable_features) window.lampa_settings.disable_features = {};
 
-        window.lampa_settings.disable_features.lgbt = isUnblocked();
+        var unblocked = isUnblocked();
+
+        window.lampa_settings.disable_features.lgbt = unblocked;
+
+        if (unblocked) guardLgbtList();
+        else unguardLgbtList();
     }
 
     function askRestart() {
