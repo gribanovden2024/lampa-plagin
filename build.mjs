@@ -15,15 +15,15 @@ const version = new Date().toISOString().replace(/[-:TZ.]/g, '').slice(0, 14);
 const plugins = [
     {
         num: 1,
-        name: 'LGBT — разблокировка контента',
+        name: 'Unlocked — разблокировка LGBT-контента',
         src: 'src/lgbt.js',
         out: 'plugins/lgbt.js',
-        registers: 'раздел настроек lgbt_settings с переключателем «Разблокировать LGBT-контент»; флаг window.lampa_settings.disable_features.lgbt',
+        registers: 'раздел настроек lgbt_settings с режимом Unlocked; флаг window.lampa_settings.disable_features.lgbt',
         note: 'по умолчанию встроенная блокировка не отключена; изменение применяется после перезапуска Лампы',
         settings: {
             order: 50,
             component: 'lgbt_settings',
-            name: 'LGBT-контент'
+            name: 'Unlocked'
         }
     },
     {

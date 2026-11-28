@@ -52,7 +52,7 @@
                 '<path d="M2 18.5C5.5 11 11.5 7 18.5 7C25.5 7 31.5 11 35 18.5C31.5 26 25.5 30 18.5 30C11.5 30 5.5 26 2 18.5Z" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>' +
                 '<circle cx="18.5" cy="18.5" r="5" stroke="currentColor" stroke-width="3"/>' +
             '</svg>',
-            name: 'LGBT-контент'
+            name: 'Unlocked'
         });
 
         Lampa.SettingsApi.addParam({
@@ -64,7 +64,7 @@
                 default: false
             },
             field: {
-                name: 'Разблокировать LGBT-контент',
+                name: 'Unlocked режим',
                 description: 'Отключает встроенную блокировку карточек LGBT в Лампе. После изменения перезапустите приложение'
             },
             onChange: function () {

@@ -1,7 +1,7 @@
 /* ========================================================================
- * LGBT — разблокировка контента
+ * Unlocked — разблокировка LGBT-контента
  * файл-источник: src/lgbt.js
- * регистрирует: раздел настроек lgbt_settings с переключателем «Разблокировать LGBT-контент»; флаг window.lampa_settings.disable_features.lgbt
+ * регистрирует: раздел настроек lgbt_settings с режимом Unlocked; флаг window.lampa_settings.disable_features.lgbt
  * примечание: по умолчанию встроенная блокировка не отключена; изменение применяется после перезапуска Лампы
  * ======================================================================== */
 
@@ -60,7 +60,7 @@ try {
                 '<path d="M2 18.5C5.5 11 11.5 7 18.5 7C25.5 7 31.5 11 35 18.5C31.5 26 25.5 30 18.5 30C11.5 30 5.5 26 2 18.5Z" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>' +
                 '<circle cx="18.5" cy="18.5" r="5" stroke="currentColor" stroke-width="3"/>' +
             '</svg>',
-            name: 'LGBT-контент'
+            name: 'Unlocked'
         });
 
         Lampa.SettingsApi.addParam({
@@ -72,7 +72,7 @@ try {
                 default: false
             },
             field: {
-                name: 'Разблокировать LGBT-контент',
+                name: 'Unlocked режим',
                 description: 'Отключает встроенную блокировку карточек LGBT в Лампе. После изменения перезапустите приложение'
             },
             onChange: function () {
@@ -83,5 +83,5 @@ try {
     }
 })();
 } catch (e) {
-    console.error('[lampa-plagin] LGBT — разблокировка контента не загрузился:', e);
+    console.error('[lampa-plagin] Unlocked — разблокировка LGBT-контента не загрузился:', e);
 }
