@@ -5,13 +5,13 @@
  * Он последовательно подгружает отдельные плагины из папки plugins/.
  *
  * Список того, что будет загружено:
- *   1) LGBT — выключение раздела  ->  plugins/lgbt.js
+ *   1) LGBT — разблокировка контента  ->  plugins/lgbt.js
  *   2) Кинопоиск — «Буду смотреть»  ->  plugins/kinopoisk.js
  *   3) Strawberry / sisi (si.skaz.tv)  ->  plugins/sisi.js
  *   4) Телевидение — IPTV (M3U + XMLTV)  ->  plugins/tv.js
  *   5) ТВ онлайн — 20 федеральных каналов  ->  plugins/tvonline.js
  *
- * Собрано: 20261127224518
+ * Собрано: 20261128195848
  */
 
 (function () {
@@ -31,7 +31,7 @@
 
     window.lampa_plagin_installer = true;
 
-    var VERSION = '20261127224518';
+    var VERSION = '20261128195848';
 
     // Папка, из которой загружен этот файл. Нужна, чтобы плагины подхватывались
     // с того же адреса (GitHub Pages, свой сервер, локальная папка).
@@ -48,7 +48,7 @@
     })();
 
     var PLUGINS = [
-        { name: 'LGBT — выключение раздела', file: 'plugins/lgbt.js' },
+        { name: 'LGBT — разблокировка контента', file: 'plugins/lgbt.js' },
         { name: 'Кинопоиск — «Буду смотреть»', file: 'plugins/kinopoisk.js' },
         { name: 'Strawberry / sisi (si.skaz.tv)', file: 'plugins/sisi.js' },
         { name: 'Телевидение — IPTV (M3U + XMLTV)', file: 'plugins/tv.js' },
@@ -60,7 +60,8 @@
         { component: 'kinopoisk_settings', name: 'Кинопоиск' },
         { component: 'tv_settings', name: 'Телевидение' },
         { component: 'tvonline_settings', name: 'ТВ онлайн' },
-        { component: 'sisi_settings', name: 'Strawberry 18+' }
+        { component: 'sisi_settings', name: 'Strawberry 18+' },
+        { component: 'lgbt_settings', name: 'LGBT-контент' }
     ];
 
     // «Мои плагины»: папка в настройках и переходы в настройки плагинов.
