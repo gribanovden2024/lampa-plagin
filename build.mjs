@@ -71,7 +71,7 @@ const plugins = [
         src: 'src/tvonline.js',
         out: 'plugins/tvonline.js',
         registers: 'компонент tvonline, раздел настроек tvonline_settings, кнопка «ТВ онлайн»',
-        note: 'по умолчанию выключен; прямые потоки вещателей + резервные; без M3U и без настройки ссылки',
+        note: 'по умолчанию выключен; все потоки в московском времени (МСК+0); без M3U и без настройки ссылки',
         settings: {
             order: 30,
             component: 'tvonline_settings',

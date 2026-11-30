@@ -2,14 +2,16 @@
  * Обновляет examples/federal20.xml — компактную программу передач
  * для 20 федеральных каналов из examples/federal20.m3u.
  *
- * Заодно обновляет ссылку СТС (MediaVitrina, ctc.ru/online) в src/tvonline.js
- * и пересобирает плагины: токен в ссылке живёт около 7 дней. Если API
- * недоступен (например, запуск с IP вне РФ), программа обновляется,
- * а ссылка остаётся прежней.
+ * Заодно обновляет ссылки MediaVitrina в src/tvonline.js и examples/federal20.m3u:
+ * Первый, Пятый, Карусель, ОТР, ТВ Центр, РЕН ТВ, Спас, СТС, Домашний, Муз-ТВ,
+ * Матч ТВ, ТВ-3, Пятница, ТНТ, Звезда. В этих ссылках токен живёт около 7 дней,
+ * поэтому скрипт пересобирает плагины.
+ * Если API недоступен (например, запуск с IP вне РФ), программа обновляется,
+ * а ссылки остаются прежними.
  *
  * Источник EPG: https://epg.iptvx.one/epg.xml.gz
  * Запуск: node scripts/update-epg.mjs
- * Только ссылка СТС: node scripts/update-epg.mjs --sts-only
+ * Только потоки: node scripts/update-epg.mjs --streams-only
  *
  * Скрипт читает gzip-поток построчно и оставляет только нужные каналы
  * и передачи в окне «12 часов назад … 7 дней вперёд».
@@ -25,9 +27,58 @@ const SOURCE = 'https://epg.iptvx.one/epg.xml.gz';
 const OUTPUT = 'examples/federal20.xml';
 
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36';
-const STS_PLAYER = 'https://player.mediavitrina.ru/ctc/ctcmedia_web/player.html?muted=1';
-const STS_API = 'https://media.mediavitrina.ru/balancer/v3/ctc/ctc/streams.json?application_id=&player_referer_hostname=ctc.ru&config_checksum_sha256=undefined&egress_version_id=18449373&';
-const STS_FILE = 'src/tvonline.js';
+const STREAMS_PLAYER = 'https://player.mediavitrina.ru/ctc/ctcmedia_web/player.html?muted=1';
+const STREAMS_API_CTC = 'https://media.mediavitrina.ru/balancer/v3/ctc/ctc/streams.json?application_id=&player_referer_hostname=ctc.ru&config_checksum_sha256=undefined&egress_version_id=18449373&';
+const STREAMS_FILE = 'src/tvonline.js';
+const PLAYLIST_FILE = 'examples/federal20.m3u';
+
+const STREAMS = [
+    { id: '5Kanal.ru', channel: 'tv5', slug: '5tv' },
+    { id: 'Karusel.ru', channel: 'karusel', slug: 'karusel' },
+    { id: 'OTR.ru', channel: 'otr', slug: 'otr' },
+    { id: 'TVCentr.ru', channel: 'tvc', slug: 'tvc' },
+    { id: 'RENTV.ru', channel: 'nmg', slug: 'rentv' },
+    { id: 'Spas.ru', channel: 'spas', slug: 'spas' },
+    { id: 'STS.ru', channel: 'ctc', slug: 'ctc' },
+    { id: 'Domashniy.ru', channel: 'ctc', slug: 'domashniy' },
+    { id: 'MuzTV.ru', channel: 'muztv', slug: 'muztv' },
+    {
+        id: 'ChannelOne.ru',
+        player: 'https://player.mediavitrina.ru/1tvch/1tvch/vitrinatv_web/659fab1a9893b/player.html',
+        referer: 'vitrina.tv',
+        apiMatch: /\/balancer\/v3\/1tv\/1tvch\/streams\.json/
+    },
+    {
+        id: 'TelekanalZvezda.ru',
+        player: 'https://player.mediavitrina.ru/zvezda/tvzvezda/vitrinatv_web/player.html',
+        referer: 'vitrina.tv',
+        apiMatch: /\/balancer\/v3\/default_2026\/zvezda\/streams\.json/
+    },
+    {
+        id: 'MatchTV.ru',
+        player: 'https://player.mediavitrina.ru/gpm_matchtv_v2/matchtv/vitrinatv_web/player.html',
+        referer: 'vitrina.tv',
+        apiMatch: /\/balancer\/v3\/matchtv\/gpm_matchtv\/streams\.json/
+    },
+    {
+        id: 'TV3.ru',
+        player: 'https://player.mediavitrina.ru/tv3_v2/tv3/vitrinatv_web/player.html',
+        referer: 'vitrina.tv',
+        apiMatch: /\/balancer\/v3\/tv3\/gpm_tv3\/streams\.json/
+    },
+    {
+        id: 'Pyatnitsa.ru',
+        player: 'https://player.mediavitrina.ru/gpm_friday_v2/friday/vitrinatv_web/player.html',
+        referer: 'vitrina.tv',
+        apiMatch: /\/balancer\/v3\/gpm_friday\/gpm_friday\/streams\.json/
+    },
+    {
+        id: 'TNT.ru',
+        player: 'https://player.mediavitrina.ru/gpm_tnt_v2/tnt/vitrinatv_web/player.html',
+        referer: 'vitrina.tv',
+        apiMatch: /\/balancer\/v3\/tnt\/gpm_tnt\/streams\.json/
+    }
+];
 
 const channels = [
     { epg: 'pervy', name: 'Первый канал', id: 'ChannelOne.ru' },
@@ -82,7 +133,7 @@ function escapeXml(value) {
         .replace(/"/g, '&quot;');
 }
 
-// --- СТС: обновление ссылки MediaVitrina -----------------------------------
+// --- MediaVitrina: обновление ссылок --------------------------------------
 
 function bestVariant(master, base) {
     const lines = master.split(/\r?\n/);
@@ -126,36 +177,54 @@ function tokenExpiry(url) {
     return timestamp ? Number(timestamp[1]) : 0;
 }
 
-function patchSts(text, url, quality) {
-    const channel = /(id: 'STS\.ru', name: 'СТС', quality: ')[^']*('[\s\S]*?url: ')[^']*(')/;
-
-    if (!channel.test(text)) throw new Error('в ' + STS_FILE + ' не найден блок STS.ru');
-
-    let patched = text.replace(channel, `$1${quality}$2${url}$3`);
-    const fallback = /('STS\.ru': \[')[^']*(',\s*')[^']*(')/;
-
-    if (!fallback.test(patched)) throw new Error('в ' + STS_FILE + ' не найдена резервная ссылка STS.ru');
-
-    return patched.replace(fallback, `$1${url}$2${quality}$3`);
+function escapeRegExp(value) {
+    return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-async function playerApiUrl() {
+function patchChannel(text, id, url, quality) {
+    const channel = new RegExp(
+        "(id: '" + escapeRegExp(id) + "', name: '[^']*', quality: ')[^']*('[\\s\\S]*?url: ')[^']*(')"
+    );
+
+    if (!channel.test(text)) throw new Error('в ' + STREAMS_FILE + ' не найден блок ' + id);
+
+    return text.replace(channel, `$1${quality}$2${url}$3`);
+}
+
+function patchPlaylist(text, id, url) {
+    const channel = new RegExp('(tvg-id="' + escapeRegExp(id) + '"[^\\n]*\\n)([^\\n#][^\\n]*)(\\r?\\n|$)');
+
+    if (!channel.test(text)) return null;
+
+    return text.replace(channel, `$1${url}$3`);
+}
+
+async function playerApiUrl(playerUrl, refererHost, apiMatch) {
     try {
-        const response = await fetch(STS_PLAYER, { headers: { 'user-agent': UA } });
+        const response = await fetch(playerUrl, {
+            headers: {
+                'user-agent': UA,
+                'origin': 'https://player.mediavitrina.ru',
+                'referer': 'https://player.mediavitrina.ru/',
+                'accept': '*/*'
+            }
+        });
         if (!response.ok) return '';
 
         const html = await response.text();
-        const matches = [...html.matchAll(/"streams_api_v2_url"\s*:\s*"([^"]+)"/g)];
+        const matches = [...html.matchAll(/(?:streams_api_v2_url|streams_api_vod_url)\s*[:=]\s*['"]([^'"]+)['"]/g)];
 
-        const raw = matches
+        const candidates = matches
             .map((match) => match[1].replace(/\\\//g, '/'))
-            .find((url) => /\/balancer\/v3\/ctc\/ctc\/streams\.json/.test(url));
+            .filter((url) => /\/balancer\/v3\//.test(url));
+
+        const raw = apiMatch ? candidates.find((url) => apiMatch.test(url)) : candidates[0];
 
         if (!raw) return '';
 
         return raw
             .replace(/\{\{APPLICATION_ID\}\}/g, '')
-            .replace(/\{\{PLAYER_REFERER_HOSTNAME\}\}/g, 'ctc.ru')
+            .replace(/\{\{PLAYER_REFERER_HOSTNAME\}\}/g, refererHost)
             .replace(/\{\{CONFIG_CHECKSUM_SHA256\}\}/g, 'undefined')
             .replace(/&amp;/g, '&');
     } catch (error) {
@@ -163,8 +232,7 @@ async function playerApiUrl() {
     }
 }
 
-async function refreshSts() {
-    const api = await playerApiUrl() || STS_API;
+async function resolveStream(api) {
     const headers = {
         'user-agent': UA,
         origin: 'https://player.mediavitrina.ru',
@@ -197,37 +265,89 @@ async function refreshSts() {
     if (!check.ok) throw new Error('вариант: HTTP ' + check.status);
     if (check.body) await check.body.cancel();
 
-    const original = readFileSync(STS_FILE, 'utf8');
-    const patched = patchSts(original, variant.url, variant.quality);
+    return {
+        url: variant.url,
+        quality: variant.quality,
+        expiry: tokenExpiry(variant.url)
+    };
+}
 
-    if (patched === original) {
-        console.log('СТС: ссылка уже актуальна');
+async function refreshStreams() {
+    const ctcApi = (await playerApiUrl(
+        STREAMS_PLAYER,
+        'ctc.ru',
+        /\/balancer\/v3\/ctc\/ctc\/streams\.json/
+    )) || STREAMS_API_CTC;
+    const original = readFileSync(STREAMS_FILE, 'utf8');
+    const playlistOriginal = readFileSync(PLAYLIST_FILE, 'utf8');
+    let text = original;
+    let playlist = playlistOriginal;
+    let updated = 0;
+    let playlistUpdated = 0;
+    let failed = 0;
+
+    for (const source of STREAMS) {
+        try {
+            const api = source.player
+                ? await playerApiUrl(source.player, source.referer || 'vitrina.tv', source.apiMatch)
+                : ctcApi.replace('/ctc/ctc/', '/' + source.channel + '/' + source.slug + '/');
+
+            if (!api) throw new Error('не найден streams.json');
+
+            const stream = await resolveStream(api);
+            const next = patchChannel(text, source.id, stream.url, stream.quality);
+            const playlistNext = patchPlaylist(playlist, source.id, stream.url);
+
+            if (next === text && (!playlistNext || playlistNext === playlist)) {
+                console.log(source.id + ': ссылка уже актуальна');
+                continue;
+            }
+
+            if (next !== text) {
+                text = next;
+                updated++;
+            }
+
+            if (playlistNext && playlistNext !== playlist) {
+                playlist = playlistNext;
+                playlistUpdated++;
+            }
+
+            const until = stream.expiry ? new Date(stream.expiry * 1000).toISOString() : 'неизвестно';
+            console.log(`${source.id}: ${stream.quality}, токен до ${until}`);
+        } catch (error) {
+            failed++;
+            console.log(`${source.id}: не обновлено — ${error.message}`);
+        }
+    }
+
+    if (!updated && !playlistUpdated) {
+        console.log('Потоки: обновлять нечего');
         return;
     }
 
-    writeFileSync(STS_FILE, patched, 'utf8');
+    if (updated) writeFileSync(STREAMS_FILE, text, 'utf8');
+    if (playlistUpdated) writeFileSync(PLAYLIST_FILE, playlist, 'utf8');
 
-    const build = spawnSync(process.execPath, ['build.mjs'], { stdio: 'inherit' });
+    const build = updated ? spawnSync(process.execPath, ['build.mjs'], { stdio: 'inherit' }) : null;
 
-    if (build.status !== 0) {
-        writeFileSync(STS_FILE, original, 'utf8');
+    if (build && build.status !== 0) {
+        if (updated) writeFileSync(STREAMS_FILE, original, 'utf8');
+        if (playlistUpdated) writeFileSync(PLAYLIST_FILE, playlistOriginal, 'utf8');
         throw new Error('сборка плагинов завершилась с кодом ' + build.status);
     }
 
-    const expiry = tokenExpiry(variant.url);
-    const until = expiry ? new Date(expiry * 1000).toISOString() : 'неизвестно';
-
-    console.log(`СТС: ${variant.quality}, токен до ${until}, ${STS_FILE} обновлён`);
+    console.log(`Потоки: обновлено ${updated}, плейлист ${playlistUpdated}, ошибок ${failed}`);
 }
 
 try {
-    await refreshSts();
+    await refreshStreams();
 } catch (error) {
-    console.log('СТС: ссылка не обновлена — ' + error.message);
+    console.log('Потоки: ' + error.message);
 }
 
-if (process.argv.includes('--sts-only')) {
-    console.log('Обновлена только ссылка СТС, программа передач не менялась');
+if (process.argv.includes('--streams-only') || process.argv.includes('--sts-only')) {
+    console.log('Обновлены только потоки, программа передач не менялась');
     process.exit(0);
 }
 
