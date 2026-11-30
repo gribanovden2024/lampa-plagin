@@ -7,61 +7,61 @@
 # (VLC/MX Player).
 
 #EXTINF:-1 tvg-id="ChannelOne.ru" tvg-logo="https://i.imgur.com/RUSX0rX.png" group-title="Федеральные",Первый канал
-https://edge07d.mediavitrina.ru/hls-livef6/1tv/tracks-v5a1/mono.ts.m3u8?token=v2.QM4CEAbuyW7R_yFCWzSwhfLoVL5B8WSM4E7ylBFbpMY.oA535T0M_1P8Gd_SVBKU6_he7NSWGxnSL63PFsDovVc.1796680298.95e8c45d99cce0796d0fb6bdf84dfcff
+https://edge05p.mediavitrina.ru/hls-livef6/1tv/tracks-v5a1/mono.ts.m3u8?token=v2.tiFfGGxP4V-dlYxFpo-YN4Tc800qIWuPLyctHSDkJJg.PU2bq0BoSzhm4rCg05I5kjyR_qhTQRShhIezOdak2zk.1796680810.5f182a54cbcc3c7b28407da3571aa9c1
 
 #EXTINF:-1 tvg-id="Russia1.ru" tvg-logo="https://i.imgur.com/Osd2JHL.png" group-title="Федеральные",Россия 1 HD
-https://edge07r.mediavitrina.ru/hls-livef5/russia1/tracks-v5a1/mono.ts.m3u8?token=v2.28-aj6GTchcqzS2WrzS8Z1LR5wROz5SDWVxF7Jjw-U8.THQdICyB1K01kNj9WbrxaluYW4_-FOOV865HqtB7bQ4.1796680298.cef9d04c6646bcc6370394ccd3e49ed9
+https://edge02d.mediavitrina.ru/hls-livef5/russia1/tracks-v5a1/mono.ts.m3u8?token=v2.PQtmDKWsdCR1QUZGJnp1dWWsYnk-AvGEoos0dTH0SbE.YRWA2fjQpKU4kv12eSY5G6V_PkTCANyEGzFKLS5_-ts.1796680810.b5e67fb2ada88dc8e3cc7e61041acf0e
 
 #EXTINF:-1 tvg-id="MatchTV.ru" group-title="Федеральные",Матч ТВ HD
-https://edge07r.mediavitrina.ru/hls-livef5/matchtv/tracks-v5a1/mono.ts.m3u8?token=v2.FwI2S_jetGCdDneZD0do8XXjH0mHU2A_Df0_EHVGSl0.qqvN_AU5v_JxKYTJknhvNbpvJwRl8HDX-lonIkubEhQ.1796680298.9521440f15d2c375a0d7edef9289f7ae
+https://edge08r.mediavitrina.ru/hls-livef6/matchtv/tracks-v5a1/mono.ts.m3u8?token=v2.iVTgYP2jZH_h1v0FGxDQ1enW_JGjkpC-GRovRvrb2sM.tTd_b15JwPtQr9toUAW4k5zPEtgjHicF3N86WgtYDZY.1796680811.a8bab9caf64debafdd2b3166a12d2464
 
 #EXTINF:-1 tvg-id="NTV.ru" tvg-logo="https://i.imgur.com/9r1BKzK.png" group-title="Федеральные",НТВ
-https://edge07r.mediavitrina.ru/hls-livef6/ntv_msk/tracks-v5a1/mono.ts.m3u8?token=v2.i9q_79XVmNTL33ynHNRBBhuC0Ofqd3x2eBf_8MbP54g.yw8rPqmvdwJ524q5OiFzlxmFXb_B6so-K4ecTfq9AaA.1796680298.2348b938464bca3621cebb544e86205d
+https://edge04p.mediavitrina.ru/hls-livef5/ntv_msk/tracks-v5a1/mono.ts.m3u8?token=v2.WbYiHtn8vt46UrDERA0tSV-aReDkpJQ7mGO0warcObo.lxXxG-SQbDlYnK-vWcVX7sgjvpXn1jZ3bYrlP8vt5Rg.1796680810.d5cc0e7824f750aa2cacf9ca0c8c22b7
 
 #EXTINF:-1 tvg-id="5Kanal.ru" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c0/5-tv_logo_%282023%29.svg/250px-5-tv_logo_%282023%29.svg.png" group-title="Федеральные",Пятый канал
-https://edge08d.mediavitrina.ru/hls-livef7/5tv/tracks-v5a1/mono.ts.m3u8?token=v2.zCW2nS4GLXtsOQUszxH5mcA4YIfIiWfTUPSRFRUHHAU.vb37FZPssn7ZeIp1daEskSemL_mObDr2PB4bzdif4fY.1796680297.389cbdf270a0ad57bf5adb3b1a0d6476
+https://edge07d.mediavitrina.ru/hls-livef7/5tv/tracks-v5a1/mono.ts.m3u8?token=v2.0q4qkIQOXr3qT7qzLd8TZ4vSvRnOuMnZP18da2pffC0.IpSSwLj5FmuXqteaiuckDK-_KbmmtgHy-T1Nopl7uT4.1796680809.615942dc6bfbe7b87a7065d59ab8c8bd
 
 #EXTINF:-1 tvg-id="RussiaK.ru" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Russia-Cultura.svg/960px-Russia-Cultura.svg.png" group-title="Федеральные",Россия К HD
-https://edge07d.mediavitrina.ru/hls-livef7/russiak/tracks-v5a1/mono.ts.m3u8?token=v2.7tNqQ0yll4qSLZSunxIqX_IQrA_anW9HQYzAmHhhGRY.3Ro9AenwGzyGgB4pRCFssrwaiglR5JJzdAVA7rRvlKY.1796680298.e957d0b258169145bfd92facf2632d8a
+https://edge02r.mediavitrina.ru/hls-livef7/russiak/tracks-v5a1/mono.ts.m3u8?token=v2.kWPBGSUaAnpJ2O6aZnxC4QsSgXXwF1H4VOvRWvCSLVE.n4b6ZKswzAxczS9CihgNXxQZtk1gqbK3FPDjpN32zxA.1796680810.b8afdc439e6619c00f19c608c2fa499f
 
 #EXTINF:-1 tvg-id="Russia24.ru" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/6/66/Rossiya-24_Logo.svg/960px-Rossiya-24_Logo.svg.png" group-title="Федеральные",Россия 24 HD
-https://edge08d.mediavitrina.ru/hls-livef6/russia24/tracks-v5a1/mono.ts.m3u8?token=v2.AovdZGv_a0g7ioyryg_1pycjFl2oqItydgwfeaMM_UA.y_ddLZZAhpwzhscsNfdiQTXJ7do28kC5U7xyrekHIMk.1796680298.13112a0472d71cdd481be28557f42c6c
+https://edge04p.mediavitrina.ru/hls-livef6/russia24/tracks-v5a1/mono.ts.m3u8?token=v2.djTCMEmjLqxiq4nD5861un_urmfH4unGiRluaXluGTc._V56d7dvsH79CeJuj7JNyn0u2EFp5FMrv83IoL_jwkM.1796680810.8d82280945ab7b00f182fbb5e975ab1d
 
 #EXTINF:-1 tvg-id="Karusel.ru" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b7/Logo_KARUSEL_2023.png/250px-Logo_KARUSEL_2023.png" group-title="Федеральные",Карусель
-https://edge07r.mediavitrina.ru/hls-livef8/karuselhd/tracks-v5a1/mono.ts.m3u8?token=v2.21bYmmlF_6hKOITrJYLov7VMge32dZ616Q1z_-VbinQ.eBGsxhdwCvSDI6iVpzju5MWndloIS-AlhAipEX7N6gY.1796680297.b393017be358757d019e844969b055d2
+https://edge05p.mediavitrina.ru/hls-livef7/karuselhd/tracks-v5a1/mono.ts.m3u8?token=v2.VI_l3ehZufajId1Nt9hld20YJ0D8WQke6-rEYE_w7Vc.ORJsTp0Nn_i4G4GOZ1j8LkD67kQz1aoGGx3Jp-mnziw.1796680810.b33834f8bfef39e9714facfd3e210af3
 
 #EXTINF:-1 tvg-id="OTR.ru" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/9/9c/OTR_2025_logo.svg" group-title="Федеральные",ОТР
-https://edge03p.mediavitrina.ru/hls-livef5/otr_0/tracks-v5a1/mono.ts.m3u8?token=v2.te33pmZRg039Ul6MNsZDmORl1l62oG-Di6GafLEXIIc.qFhg__eUSzub4G0ZqBZo_rpzIpHTcnoOJvFZNh9pZ5o.1796680297.ebc32e2f5c78c7cd1bad0106608233f7
+https://edge03p.mediavitrina.ru/hls-livef6/otr_0/tracks-v5a1/mono.ts.m3u8?token=v2.XJTtymV_m3Eo6VKoTcNBBpuNigm_xWqF472E3w7YE9s.aJu8MbGdrShMCc5ig4y4DAkizwPqLW1_SuluZuzcazo.1796680810.89b570af70b82557840ac339e6887056
 
 #EXTINF:-1 tvg-id="TVCentr.ru" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/7/72/TV_Tsentr_2013_Logo.svg" group-title="Федеральные",ТВ Центр
-https://edge03p.mediavitrina.ru/hls-livef5/tvc/tracks-v5a1/mono.ts.m3u8?token=v2.hxzKm4NYv8cPFP9ULCuznMfucgaumRLo7hjrBOYRRV4.qE6HVw3TCbb8DhkDT-bCGGCZYKRippNA18MWV3cj8U8.1796680297.23677062638f49c336178a200acf31fb
+https://edge03p.mediavitrina.ru/hls-livef5/tvc/tracks-v5a1/mono.ts.m3u8?token=v2.hAlRDrYY-r9HMblZQTvyf3glKc2uAh5eWX_9PjHs-pM.kefzSa9hDcI3gE_pfF7fHtAq_ZTzihdahC6j9q2yFxI.1796680810.b6d8492322fe5bd939d4a25d5cdc5d30
 
 #EXTINF:-1 tvg-id="RENTV.ru" tvg-logo="https://i.imgur.com/0Tu5lte.png" group-title="Федеральные",РЕН ТВ
-https://edge07d.mediavitrina.ru/hls-livef6/ren-tv/tracks-v5a1/mono.ts.m3u8?token=v2.eRIici3uA_Y2CJoupihGDbjVV1Pyel_eqcvzsBhau9Q.dnCzS7rDBE-APwJ4KXk--MA--VFZbKFLLSZhsXhw43g.1796680297.f3476671d5bb012efbea36516bf720e9
+https://edge01r.mediavitrina.ru/hls-livef6/ren-tv/tracks-v5a1/mono.ts.m3u8?token=v2.zSwVwKDUEhPOpbNHwGKjFI_X-_Qqo68OS9_xWnnrYAk.BCYYrTNhlFXK8O83ehz1quOI6amurgF9cDqINQAMyPo.1796680810.2ca9f488d78fbef05f0b7eb665db3cfb
 
 #EXTINF:-1 tvg-id="STS.ru" tvg-logo="https://i.imgur.com/ilUzAeb.png" group-title="Федеральные",СТС
-https://edge02r.mediavitrina.ru/hls-livef5/ctc/tracks-v5a1/mono.ts.m3u8?token=v2.ShM_sAJGuCb1gN7JjudJixq_j8MgSGwMRTCk5Uy6qm4.EaoAMO6KxFXl9zdjZKrZtNT6bL8IQpFLYZCmtO1uhRY.1796680297.2af2d1259e7d202c6147aaca4c0b5569
+https://edge02r.mediavitrina.ru/hls-livef6/ctc/tracks-v5a1/mono.ts.m3u8?token=v2.1H9L78r7Jaf5RxX9FikKU0GKd_z4pYrdW5bQ2d7zw1o.IV1cU5BoPKzoHi8TmaDGzLOobUyuT9lW4mEEVHBoPoM.1796680810.fd4e4c16ed726374b1b444498b3c9340
 
 #EXTINF:-1 tvg-id="Domashniy.ru" tvg-logo="https://i.imgur.com/WaLwOyt.jpeg" group-title="Федеральные",Домашний
-https://edge03p.mediavitrina.ru/hls-livef5/ctc-dom/tracks-v5a1/mono.ts.m3u8?token=v2.9lGsX_xVNpuPWcX9Kazxfv3pDWR2yw3Dt6K23iE2mgE.8pOhHSE6ZgGORXqEr3RzXq6G0T5H_cQw5fW8GRS8N0s.1796680298.b3c48eabf3e3dbf4d1ab38d49d1d93ea
+https://edge04p.mediavitrina.ru/hls-livef5/ctc-dom/tracks-v5a1/mono.ts.m3u8?token=v2.PJaJVFzCH9RFdXHEuQVbYIjnfmxwzxAXTAEAMGsPT9M.d6irYtjK6dUogKjQkjYos9RLhpYovLJgFnwtvBe4_G0.1796680810.96a9f546d97840d01d92e5bbf0a9ed3c
 
 #EXTINF:-1 tvg-id="TV3.ru" tvg-logo="https://i.imgur.com/JLAvq8O.png" group-title="Федеральные",ТВ-3
-https://edge08d.mediavitrina.ru/hls-livef7/tv3/tracks-v5a1/mono.ts.m3u8?token=v2.kXvnT7sLP5zLTqWxhjquyk1QLVVV2uuNPqZuLWMtO5w.ys17qoWgzxwOjgPs_wbTp7S23EQo-f_5EqFcXO2PyCw.1796680298.14f1f6b865359446f8017e7ef26676f7
+https://edge07d.mediavitrina.ru/hls-livef8/tv3/tracks-v5a1/mono.ts.m3u8?token=v2.csUsrn_-yxRrqFkeHS-8ix-d8LoGOwvWDcjfNsISDbw.WOB931eieBZXUD-OLJR_in-G-LrKw_S32RaQ5koNa6E.1796680811.46c4b39b9b8a1924e94427fe00874347
 
 #EXTINF:-1 tvg-id="Pyatnitsa.ru" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a8/%D0%9F%D1%8F%D1%82%D0%BD%D0%B8%D1%86%D0%B0_%28%D1%81_2013%29.svg/250px-%D0%9F%D1%8F%D1%82%D0%BD%D0%B8%D1%86%D0%B0_%28%D1%81_2013%29.svg.png" group-title="Федеральные",Пятница!
-https://edge08d.mediavitrina.ru/hls-livef7/friday/tracks-v5a1/mono.ts.m3u8?token=v2.tMo9qV92Hp35zDHmmfAaLtQj32QNi33u9q_caPV3Pm4.4CUV_1S8o9nENPjpZoiIg0few14fO7AjhIB9KSFE6aQ.1796680298.1c87f5977dd83684523f66fdbeb1c363
+https://edge02d.mediavitrina.ru/hls-livef8/friday/tracks-v5a1/mono.ts.m3u8?token=v2.qVfEeoLs1M1krJA-W4jhFhs8uJYG04vpPez_VIbrPDc.W2afqxN_xGDjmxYLXfeT4btUQftA1P2T43rMDVLZs3U.1796680811.39711773d1e12c649e16c805bc6d0d76
 
 #EXTINF:-1 tvg-id="TelekanalZvezda.ru" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/9/95/Zvezda_logo.svg/250px-Zvezda_logo.svg.png" group-title="Федеральные",Звезда HD
-https://edge04p.mediavitrina.ru/hls-livef8/zvezda0/tracks-v5a1/mono.ts.m3u8?token=v2.8JGiW2cd7oIGZ8zGUvEoReyjsoNRPi4zcoB16mo4mIY.UdzI8ZETynIwMfYLFixggXP3_3n0HO7e8eRamLrvAHk.1796680298.aa4e192f96f6192e04fbd479f46b2f8a
+https://edge06r.mediavitrina.ru/hls-livef8/zvezda0/tracks-v5a1/mono.ts.m3u8?token=v2.OoGZqn5QVMd1rUNka9Pcp53TX8-NUElUgRgcQevucGE.5vJiHmrf2Xz2Pvyw_TXhzwxecLSJ5ji7UIrldmtYUj0.1796680810.ffb2f74f2924317d574c26bf920773b7
 
 #EXTINF:-1 tvg-id="Mir.ru" tvg-logo="https://i.imgur.com/AqWaJT8.png" group-title="Федеральные",Мир HD
 http://hls.mirtv.cdnvideo.ru/mirtv-parampublish/mirtv_2500/playlist.m3u8
 
 #EXTINF:-1 tvg-id="TNT.ru" tvg-logo="https://i.imgur.com/T4A6rEI.png" group-title="Федеральные",ТНТ
-https://edge06r.mediavitrina.ru/hls-livef8/tnt/tracks-v5a1/mono.ts.m3u8?token=v2.hRHxu_DNHMDGyDlFWcV0hMzOLI886tdE-A1h9-1416o.xQJQtwBpEelXGVZ14RBsXo3yCke40v-IT5wXyr6iP4s.1796680298.03984764716fac2199861edb3f21b60b
+https://edge01p.mediavitrina.ru/hls-livef8/tnt/tracks-v5a1/mono.ts.m3u8?token=v2.xoCzZZxrt4cK34lxIthp5GbWFHOy3Z82Bbqc15JicFY.Q-whTgFpSZn1GtFMaojlaAxKMJrK0itaG93KLi238zU.1796680811.6fb2234ef24c37ff5b01b24a456a179e
 
 #EXTINF:-1 tvg-id="MuzTV.ru" tvg-logo="https://i.imgur.com/BtqrHmz.png" group-title="Федеральные",Муз-ТВ
-https://edge05p.mediavitrina.ru/hls-livef1/muztv/tracks-v5a1/mono.ts.m3u8?token=v2.BAr8f6OQXKv2sC37f337tW89ODEGYXBPXZVu9wwzES4.bs9E7ZA6MO06j0qQMWhWujeG5N5kzZ6c-HAzHNwvurs.1796680298.c8985d4bf4a0e78abdb6e85926733cf8
+https://edge07r.mediavitrina.ru/hls-livef1/muztv/tracks-v5a1/mono.ts.m3u8?token=v2.KjB8Pm_dSr7BHt581n1B5CJn2hHEEIaxKIWYmdX3Qjg.u0UptkAUzFQuOYpKV0aYy1FZl2yX8Ty8MAGsfcN1r_M.1796680810.a2ef9676f22aa3a66ae36b04e277bc62
 
 #EXTINF:-1 tvg-id="U.ru" tvg-logo="https://i.imgur.com/KDZvt0Q.png" group-title="Федеральные",Ю HD
 https://bl.rutube.ru/livestream/5c9327074e25ca86f3111d4085cbbb65/index.m3u8?e=2066519758&s=9cPc1rCGu6M932eqrifRhQ&scheme=https

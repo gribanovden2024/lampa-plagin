@@ -67,11 +67,11 @@ const plugins = [
     },
     {
         num: 5,
-        name: 'ТВ онлайн — 20 федеральных каналов',
+        name: 'ТВ онлайн — федеральные и другие каналы',
         src: 'src/tvonline.js',
         out: 'plugins/tvonline.js',
         registers: 'компонент tvonline, раздел настроек tvonline_settings, кнопка «ТВ онлайн»',
-        note: 'по умолчанию выключен; все потоки в московском времени (МСК+0); без M3U и без настройки ссылки',
+        note: 'по умолчанию выключен; 20 эфирных + дополнительные MediaVitrina; переключатель «Эфирные/Все»; все потоки в МСК+0',
         settings: {
             order: 30,
             component: 'tvonline_settings',

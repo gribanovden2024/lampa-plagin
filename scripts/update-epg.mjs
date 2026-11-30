@@ -4,8 +4,9 @@
  *
  * Заодно обновляет ссылки MediaVitrina в src/tvonline.js и examples/federal20.m3u:
  * Первый, Россия 1, Россия 24, Россия К, НТВ, Пятый, Карусель, ОТР, ТВ Центр,
- * РЕН ТВ, Спас, СТС, Домашний, Муз-ТВ, Матч ТВ, ТВ-3, Пятница, ТНТ, Звезда.
- * В этих ссылках токен живёт около 7 дней, поэтому скрипт пересобирает плагины.
+ * РЕН ТВ, Спас, СТС, Домашний, Муз-ТВ, Матч ТВ, ТВ-3, Пятница, ТНТ, Звезда,
+ * а также Че, СТС Love, 78, Известия, Солнце, Мама, Мульт. В этих ссылках
+ * токен живёт около 7 дней, поэтому скрипт пересобирает плагины.
  * Если API недоступен (например, запуск с IP вне РФ), программа обновляется,
  * а ссылки остаются прежними.
  *
@@ -101,6 +102,42 @@ const STREAMS = [
         player: 'https://player.mediavitrina.ru/gpm_tnt_v2/tnt/vitrinatv_web/player.html',
         referer: 'vitrina.tv',
         apiMatch: /\/balancer\/v3\/tnt\/gpm_tnt\/streams\.json/
+    },
+    {
+        id: 'Che.ru',
+        player: 'https://player.mediavitrina.ru/che_ext/vitrinatv_web/player.html',
+        referer: 'vitrina.tv',
+        apiMatch: /\/balancer\/v3\/che\/che\/streams\.json/
+    },
+    {
+        id: 'STSLove.ru',
+        player: 'https://player.mediavitrina.ru/ctc_love_ext/vitrinatv_web/player.html',
+        referer: 'vitrina.tv',
+        apiMatch: /\/balancer\/v3\/ctclove\/ctclove\/streams\.json/
+    },
+    {
+        id: '78.ru',
+        player: 'https://player.mediavitrina.ru/tk78/vitrinatv_web/player.html',
+        referer: 'vitrina.tv',
+        apiMatch: /\/balancer\/v3\/tk78\/tk78\/streams\.json/
+    },
+    {
+        id: 'Izvestia.ru',
+        player: 'https://player.mediavitrina.ru/iz/vitrinatv_web/player.html',
+        referer: 'vitrina.tv',
+        apiMatch: /\/balancer\/v3\/iz\/iz\/streams\.json/
+    },
+    {
+        id: 'Solnce.ru',
+        api: 'https://media.mediavitrina.ru/balancer/v3/default_2026/solntse/streams.json?application_id=&player_referer_hostname=vitrina.tv&config_checksum_sha256=undefined&egress_version_id=18448967&'
+    },
+    {
+        id: 'Mama.ru',
+        api: 'https://media.mediavitrina.ru/balancer/v3/default_2026/mama/streams.json?application_id=&player_referer_hostname=vitrina.tv&config_checksum_sha256=undefined&egress_version_id=18448967&'
+    },
+    {
+        id: 'Mult.ru',
+        api: 'https://media.mediavitrina.ru/balancer/v3/default_2026/mult/streams.json?application_id=&player_referer_hostname=vitrina.tv&config_checksum_sha256=undefined&egress_version_id=18448967&'
     }
 ];
 
@@ -312,9 +349,11 @@ async function refreshStreams() {
 
     for (const source of STREAMS) {
         try {
-            const api = source.player
-                ? await playerApiUrl(source.player, source.referer || 'vitrina.tv', source.apiMatch)
-                : ctcApi.replace('/ctc/ctc/', '/' + source.channel + '/' + source.slug + '/');
+            const api = source.api
+                ? source.api
+                : source.player
+                    ? await playerApiUrl(source.player, source.referer || 'vitrina.tv', source.apiMatch)
+                    : ctcApi.replace('/ctc/ctc/', '/' + source.channel + '/' + source.slug + '/');
 
             if (!api) throw new Error('не найден streams.json');
 
