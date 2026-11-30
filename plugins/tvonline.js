@@ -97,9 +97,11 @@ try {
             url: 'http://31.148.5.241/kanal_12/index.m3u8'
         },
         {
-            id: 'STS.ru', name: 'СТС', quality: '450p',
+            id: 'STS.ru', name: 'СТС', quality: '1080p',
             logo: 'https://i.imgur.com/ilUzAeb.png',
-            url: 'https://zabava-htlive.cdn.ngenix.net/hls/CH_STS/variant.m3u8'
+            // MediaVitrina (ctc.ru/online): HLS 1080p, AES-128, без DRM.
+            // Токен живёт ~7 дней; ссылку обновляет node scripts/update-epg.mjs.
+            url: 'https://edge07r.mediavitrina.ru/hls-livef5/ctc/tracks-v5a1/mono.ts.m3u8?token=v2.yuZc8F3nxrwaYigzYM1eDA2groAqKXo4sNowuFHP7vk.PcQEapcddGXIZMqsoQ0CO4t1UXvlZBGChtRyvSy8CUk.1796676768.a1bc5209794c8c5ade33fc5585579660'
         },
         {
             id: 'Domashniy.ru', name: 'Домашний', quality: '576p',
@@ -156,7 +158,7 @@ try {
         'TVCentr.ru': ['http://31.148.5.241/kanal_10/index.m3u8', '576p'],
         'RENTV.ru': ['http://185.23.80.23:8080/REN/index.m3u8', '576p'],
         'Spas.ru': ['http://31.148.5.241/kanal_12/index.m3u8', '576p'],
-        'STS.ru': ['https://zabava-htlive.cdn.ngenix.net/hls/CH_STS/variant.m3u8', '450p'],
+        'STS.ru': ['https://edge07r.mediavitrina.ru/hls-livef5/ctc/tracks-v5a1/mono.ts.m3u8?token=v2.yuZc8F3nxrwaYigzYM1eDA2groAqKXo4sNowuFHP7vk.PcQEapcddGXIZMqsoQ0CO4t1UXvlZBGChtRyvSy8CUk.1796676768.a1bc5209794c8c5ade33fc5585579660', '1080p'],
         'Domashniy.ru': ['http://31.148.5.241/kanal_14/index.m3u8', '576p'],
         'TV3.ru': ['http://31.148.5.241/kanal_15/index.m3u8', '576p'],
         'Pyatnitsa.ru': ['http://31.148.5.241/kanal_16/index.m3u8', '576p'],
