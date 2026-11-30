@@ -3,9 +3,9 @@
  * для 20 федеральных каналов из examples/federal20.m3u.
  *
  * Заодно обновляет ссылки MediaVitrina в src/tvonline.js и examples/federal20.m3u:
- * Первый, Пятый, Карусель, ОТР, ТВ Центр, РЕН ТВ, Спас, СТС, Домашний, Муз-ТВ,
- * Матч ТВ, ТВ-3, Пятница, ТНТ, Звезда. В этих ссылках токен живёт около 7 дней,
- * поэтому скрипт пересобирает плагины.
+ * Первый, Россия 1, Россия 24, Россия К, НТВ, Пятый, Карусель, ОТР, ТВ Центр,
+ * РЕН ТВ, Спас, СТС, Домашний, Муз-ТВ, Матч ТВ, ТВ-3, Пятница, ТНТ, Звезда.
+ * В этих ссылках токен живёт около 7 дней, поэтому скрипт пересобирает плагины.
  * Если API недоступен (например, запуск с IP вне РФ), программа обновляется,
  * а ссылки остаются прежними.
  *
@@ -53,6 +53,30 @@ const STREAMS = [
         player: 'https://player.mediavitrina.ru/zvezda/tvzvezda/vitrinatv_web/player.html',
         referer: 'vitrina.tv',
         apiMatch: /\/balancer\/v3\/default_2026\/zvezda\/streams\.json/
+    },
+    {
+        id: 'Russia1.ru',
+        player: 'https://player.mediavitrina.ru/russia1/vitrinatv_web/player.html',
+        referer: 'vitrina.tv',
+        apiMatch: /\/balancer\/v3\/russia1\/russia1\/streams\.json/
+    },
+    {
+        id: 'Russia24.ru',
+        player: 'https://player.mediavitrina.ru/russia24/vitrinatv_web/player.html',
+        referer: 'vitrina.tv',
+        apiMatch: /\/balancer\/v3\/russia24\/russia24\/streams\.json/
+    },
+    {
+        id: 'RussiaK.ru',
+        player: 'https://player.mediavitrina.ru/kultura/vitrinatv_web/player.html',
+        referer: 'vitrina.tv',
+        apiMatch: /\/balancer\/v3\/kultura\/russiak\/streams\.json/
+    },
+    {
+        id: 'NTV.ru',
+        player: 'https://player.mediavitrina.ru/ntv_v2/ntv/vitrinatv_web/player.html',
+        referer: 'vitrina.tv',
+        apiMatch: /\/balancer\/v3\/ntv\/ntv_msk\/streams\.json/
     },
     {
         id: 'MatchTV.ru',
