@@ -179,9 +179,6 @@
     var CSS = `
 .tvo{position:relative;box-sizing:border-box;padding:1.6em 2.2em 1.2em 1.5em;overflow:hidden;line-height:1.3;display:flex;flex-direction:column}
 .tvo *{box-sizing:border-box}
-.tvo__head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:1.1em;flex-shrink:0}
-.tvo__title{font-size:2em;font-weight:300}
-.tvo__count{font-size:1em;opacity:.5;margin-left:auto}
 .tvo__body{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
 .tvo__tablehead{flex-shrink:0;padding:.2em .45em 0}
 .tvo__scrollbox{flex:1;min-height:0;position:relative}
@@ -438,10 +435,6 @@ body.light--version .tvo-row__bar i{background:#111}
 
         function build() {
             root.html(
-                '<div class="tvo__head">' +
-                    '<div class="tvo__title">ТВ онлайн</div>' +
-                    '<div class="tvo__count"></div>' +
-                '</div>' +
                 '<div class="tvo__body">' +
                     '<div class="tvo__tablehead"></div>' +
                     '<div class="tvo__scrollbox"></div>' +
@@ -457,10 +450,6 @@ body.light--version .tvo-row__bar i{background:#111}
             scroll.render().addClass('tvo__scroll').appendTo(scrollBox);
 
             renderRows();
-        }
-
-        function updateCount() {
-            root.find('.tvo__count').text(channels.length + ' каналов');
         }
 
         function renderRows() {
@@ -528,8 +517,6 @@ body.light--version .tvo-row__bar i{background:#111}
                 rows.push(entry);
                 scroll.append(row);
             });
-
-            updateCount();
         }
 
         function fillLogo(box, channel) {
