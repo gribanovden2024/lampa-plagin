@@ -182,7 +182,9 @@
 .tvo__head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:1.1em;flex-shrink:0}
 .tvo__title{font-size:2em;font-weight:300}
 .tvo__count{font-size:1em;opacity:.5;margin-left:auto}
-.tvo__body{position:relative;flex:1;min-height:0}
+.tvo__body{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
+.tvo__tablehead{flex-shrink:0;padding:.2em .45em 0}
+.tvo__scrollbox{flex:1;min-height:0;position:relative}
 .tvo__scroll{height:100%}
 .tvo__scroll .scroll__content{padding:.2em .45em 1.2em}
 .tvo-row{position:relative;display:grid;grid-template-columns:13em minmax(14em,1.15fr) minmax(12em,1fr) minmax(12em,1fr) minmax(12em,1fr);gap:1em;align-items:center;padding:.42em .7em;margin-bottom:.3em;border-radius:.6em;background:rgba(255,255,255,.045);cursor:pointer}
@@ -424,6 +426,8 @@ body.light--version .tvo-row__bar i{background:#111}
         var self = this;
         var root = $('<div class="tvo layer--wheight"></div>');
         var body = null;
+        var tableHead = null;
+        var scrollBox = null;
         var scroll = null;
         var rows = [];
         var lastFocus = null;
@@ -439,14 +443,18 @@ body.light--version .tvo-row__bar i{background:#111}
                     '<div class="tvo__count"></div>' +
                 '</div>' +
                 '<div class="tvo__body">' +
+                    '<div class="tvo__tablehead"></div>' +
+                    '<div class="tvo__scrollbox"></div>' +
                     '<div class="tvo-empty hide">Загрузка программы передач…</div>' +
                 '</div>'
             );
 
             body = root.find('.tvo__body');
+            tableHead = root.find('.tvo__tablehead');
+            scrollBox = root.find('.tvo__scrollbox');
 
             scroll = new Lampa.Scroll({ over: true });
-            scroll.render().addClass('tvo__scroll').appendTo(body);
+            scroll.render().addClass('tvo__scroll').appendTo(scrollBox);
 
             renderRows();
         }
@@ -459,14 +467,13 @@ body.light--version .tvo-row__bar i{background:#111}
             scroll.clear();
             rows = [];
 
-            var head = $(
+            tableHead.html(
                 '<div class="tvo-row tvo-row--head">' +
                     '<div class="tvo-cell">Канал</div>' +
                     '<div class="tvo-cell">Сейчас</div>' +
                     '<div class="tvo-cell tvo-cell--next">Далее</div>' +
                 '</div>'
             );
-            scroll.append(head);
 
             channels.forEach(function (channel, index) {
                 var row = $(
