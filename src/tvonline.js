@@ -209,6 +209,8 @@
 .tvo-row.focus::after{content:'';position:absolute;left:-.22em;top:-.22em;right:-.22em;bottom:-.22em;border:.18em solid #fff;border-radius:.8em;pointer-events:none;z-index:3}
 .tvo-empty{position:absolute;left:0;top:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:2em;opacity:.6}
 .tvo-empty.hide{display:none}
+.tvo-hint{position:absolute;left:50%;bottom:1.2em;transform:translateX(-50%);padding:.7em 1.2em;border-radius:.6em;background:rgba(0,0,0,.86);border:1px solid rgba(255,255,255,.14);font-size:1em;z-index:6;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.4)}
+.tvo-hint.hide{display:none}
 @media screen and (max-width:767px){
 .tvo{padding:1.2em 1em 1em}
 .tvo-row{gap:.6em;padding:.5em .6em}
@@ -432,6 +434,9 @@ body.light--version .tvo-row__bar i{background:#111}
         var destroyed = false;
         var timer = null;
         var channels = channelList();
+        var hint = null;
+        var moveMode = false;
+        var moveChannelObj = null;
 
         function build() {
             root.html(
@@ -439,12 +444,14 @@ body.light--version .tvo-row__bar i{background:#111}
                     '<div class="tvo__tablehead"></div>' +
                     '<div class="tvo__scrollbox"></div>' +
                     '<div class="tvo-empty hide">Загрузка программы передач…</div>' +
-                '</div>'
+                '</div>' +
+                '<div class="tvo-hint hide">Вверх / вниз — переместить · ОК — сохранить</div>'
             );
 
             body = root.find('.tvo__body');
             tableHead = root.find('.tvo__tablehead');
             scrollBox = root.find('.tvo__scrollbox');
+            hint = root.find('.tvo-hint');
 
             scroll = new Lampa.Scroll({ over: true });
             scroll.render().addClass('tvo__scroll').appendTo(scrollBox);
@@ -464,7 +471,7 @@ body.light--version .tvo-row__bar i{background:#111}
                 '</div>'
             );
 
-            channels.forEach(function (channel, index) {
+            channels.forEach(function (channel) {
                 var row = $(
                     '<div class="tvo-row selector">' +
                         '<div class="tvo-cell tvo-cell--channel">' +
@@ -507,11 +514,16 @@ body.light--version .tvo-row__bar i{background:#111}
                 });
 
                 row.on('hover:enter', function () {
+                    if (moveMode) {
+                        exitMoveMode();
+                        return;
+                    }
                     play(channel);
                 });
 
                 row.on('hover:long', function () {
-                    showRowMenu(channel, index);
+                    if (moveMode) return;
+                    showRowMenu(channel);
                 });
 
                 rows.push(entry);
@@ -587,26 +599,45 @@ body.light--version .tvo-row__bar i{background:#111}
             }
         }
 
-        function showRowMenu(channel, index) {
-            var items = [];
+        function enterMoveMode(channel) {
+            moveMode = true;
+            moveChannelObj = channel;
+            hint.removeClass('hide');
 
-            if (index > 0) items.push({ title: 'Переместить вверх', action: 'up' });
-            if (index < channels.length - 1) items.push({ title: 'Переместить вниз', action: 'down' });
-            if (!items.length) return;
+            setTimeout(function () {
+                if (destroyed || !moveMode) return;
+                focusChannel(channel);
+            }, 30);
+        }
 
+        function exitMoveMode() {
+            moveMode = false;
+            moveChannelObj = null;
+            hint.addClass('hide');
+        }
+
+        function moveFocused(delta) {
+            if (!moveChannelObj) return;
+
+            var index = channels.indexOf(moveChannelObj);
+
+            if (moveChannel(channels, index, delta)) {
+                persistOrder(channels);
+                renderRows();
+                focusChannel(moveChannelObj);
+            }
+        }
+
+        function showRowMenu(channel) {
             Lampa.Select.show({
                 title: channel.name,
-                items: items,
+                items: [{ title: 'Переместить', action: 'move' }],
                 onSelect: function (item) {
-                    var delta = item.action === 'up' ? -1 : 1;
-
-                    if (moveChannel(channels, index, delta)) {
-                        persistOrder(channels);
-                        renderRows();
-                        focusChannel(channel);
-                    }
-
                     Lampa.Controller.toggle('content');
+
+                    if (item.action === 'move') {
+                        enterMoveMode(channel);
+                    }
                 },
                 onBack: function () {
                     Lampa.Controller.toggle('content');
@@ -747,10 +778,18 @@ body.light--version .tvo-row__bar i{background:#111}
                     Lampa.Controller.toggle('menu');
                 },
                 up: function () {
+                    if (moveMode) {
+                        moveFocused(-1);
+                        return;
+                    }
                     if (Navigator.canmove('up')) Navigator.move('up');
                     else Lampa.Controller.toggle('head');
                 },
                 down: function () {
+                    if (moveMode) {
+                        moveFocused(1);
+                        return;
+                    }
                     if (Navigator.canmove('down')) Navigator.move('down');
                 },
                 back: function () {
