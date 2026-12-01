@@ -71,7 +71,7 @@ const plugins = [
         src: 'src/tvonline.js',
         out: 'plugins/tvonline.js',
         registers: 'компонент tvonline, раздел настроек tvonline_settings, кнопка «ТВ онлайн»',
-        note: 'по умолчанию выключен; 20 эфирных + дополнительные MediaVitrina; переключатель «Эфирные/Все»; все потоки в МСК+0',
+        note: 'по умолчанию выключен; 20 эфирных + дополнительные MediaVitrina; все потоки в МСК+0',
         settings: {
             order: 30,
             component: 'tvonline_settings',

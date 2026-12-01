@@ -1,8 +1,8 @@
 /*
  * ТВ онлайн — 20 федеральных каналов и дополнительные каналы MediaVitrina.
  *
- * На странице есть переключатель «Эфирные/Все»: «Эфирные» — 20 федеральных,
- * «Все» — плюс Че, СТС Love, 78, Известия, Солнце, Мама, Мульт.
+ * На странице показываются все каналы сразу: 20 федеральных, а также
+ * Че, СТС Love, 78, Известия, Солнце, Мама, Мульт.
  *
  * Все потоки идут в московском времени (МСК+0). Источники: официальные
  * CDN вещателей и MediaVitrina. У MediaVitrina ссылка содержит токен
@@ -24,7 +24,6 @@
     var EPG_URL = 'https://gribanovden2024.github.io/lampa-plagin/examples/federal20.xml';
     var EPG_TTL = 15 * 60 * 1000;
     var STORAGE_ENABLED = 'tvonline_enabled';
-    var STORAGE_SCOPE = 'tvonline_scope';
 
     var ICONS = {
         tv: '<svg viewBox="0 0 38 36" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="8" width="34" height="21" rx="3" stroke="currentColor" stroke-width="2.6"/><path d="M9.5 34.5h19" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M13.1 2.4 16.4 6.9M25 2.4l-3.4 4.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>'
@@ -134,37 +133,37 @@
             url: 'https://edge07r.mediavitrina.ru/hls-livef1/muztv/tracks-v5a1/mono.ts.m3u8?token=v2.KjB8Pm_dSr7BHt581n1B5CJn2hHEEIaxKIWYmdX3Qjg.u0UptkAUzFQuOYpKV0aYy1FZl2yX8Ty8MAGsfcN1r_M.1796680810.a2ef9676f22aa3a66ae36b04e277bc62'
         },
         {
-            id: 'Che.ru', name: 'Че', quality: '480p', federal: false,
+            id: 'Che.ru', name: 'Че', quality: '480p',
             logo: 'https://i.imgur.com/ZOcDGpB.png',
             url: 'https://edge07d.mediavitrina.ru/hls-livef5/ctc-che/tracks-v3a1/mono.ts.m3u8?token=v2.G4Dtb5sppslVH7oRaaPLKKDjD-lDZMAQskkGHqmv4AM.DnBMNt1CMfYv3W_b84hPC2t807yBPfQMu7GttnLEtZ8.1796680811.0c4a211868653476a6c32fe1c893c485'
         },
         {
-            id: 'STSLove.ru', name: 'СТС Love', quality: '480p', federal: false,
+            id: 'STSLove.ru', name: 'СТС Love', quality: '480p',
             logo: 'https://i.imgur.com/YBVZoDd.png',
             url: 'https://edge02r.mediavitrina.ru/hls-livef5/ctc-love/tracks-v3a1/mono.ts.m3u8?token=v2.cuFHZZzDB1Rxv0Kr_IhZ8KrSSw-cUHWGfNP33fWbvdg.-wcFEDSjAq6Ws_-odTwdD-7Zf3zl5-TfqEq7BVF51ew.1796680811.906f19a165e0c9ab933914d82bff4c80'
         },
         {
-            id: '78.ru', name: '78', quality: '1080p', federal: false,
+            id: '78.ru', name: '78', quality: '1080p',
             logo: 'https://i.imgur.com/TNpOr8v.png',
             url: 'https://edge08d.mediavitrina.ru/hls-livef5/channel78/tracks-v5a1/mono.ts.m3u8?token=v2.CsXqvOWPIKM43PGIMsthoW6mdBWLSYrje1BRk41tKjI.9Q9MVvV8naPcabyp_EVPKgXQZjacOqnERB-AbbF1c3I.1796680811.e76189048e06e7d0ff4d28d17589b56b'
         },
         {
-            id: 'Izvestia.ru', name: 'Известия', quality: '1080p', federal: false,
+            id: 'Izvestia.ru', name: 'Известия', quality: '1080p',
             logo: 'https://i.imgur.com/r5HzA6J.png',
             url: 'https://edge05p.mediavitrina.ru/hls-livef7/izvestia/tracks-v5a1/mono.ts.m3u8?token=v2.WtT5r2c1eShAQEBhdepPmTxfPJ73LTI5U1CkydV-p2o.p5W3PODsmu6QoH-uX-gLgyyeWq9U3fkg4T7LCtXNzlE.1796680811.81c88b7ba254b09ce81fbe8bbc92363a'
         },
         {
-            id: 'Solnce.ru', name: 'Солнце', quality: '480p', federal: false,
+            id: 'Solnce.ru', name: 'Солнце', quality: '480p',
             logo: 'https://i.imgur.com/HCefxaK.png',
             url: 'https://edge03p.mediavitrina.ru/hls-livef6/solntse/tracks-v3a1/mono.ts.m3u8?token=v2.hc0fQEn8YxoVGG-cdQzmCDiQPmFeZvSkSpElzryT2nw.JufzDRhdG6Ft931q6y-RgG_7NDSD90tuudIiO4loBVg.1796680811.e58e6166f42ea909be3a225441a532e1'
         },
         {
-            id: 'Mama.ru', name: 'Мама', quality: '480p', federal: false,
+            id: 'Mama.ru', name: 'Мама', quality: '480p',
             logo: 'https://i.imgur.com/kmMIjjf.png',
             url: 'https://edge01d.mediavitrina.ru/hls-livef2/mama/tracks-v3a1/mono.ts.m3u8?token=v2.CAM7hMK8fy28gl1SkokLXPN87KrPeiIYpOZVrm-a3sA.0dhtT4NVhscRgRQuJjGZjpmDDuGH9etnZelVwRNITc0.1796680811.cc070fc5486267189175cebd6f44b786'
         },
         {
-            id: 'Mult.ru', name: 'Мульт', quality: '1080p', federal: false,
+            id: 'Mult.ru', name: 'Мульт', quality: '1080p',
             logo: 'https://i.imgur.com/xi351Fx.png',
             url: 'https://edge02p.mediavitrina.ru/hls-livef6/mult/tracks-v5a1/mono.ts.m3u8?token=v2.u5CLW38nYDXcbQO1tX2td0bYPXvvYccRXTZLlhvKvIA.KG-kMqh2iqGyl8E3xMHnfgeGxGMLWEXmX5MWXSt3Sm4.1796680811.1f55dc2974cd0bffdb1e681125945016'
         }
@@ -175,26 +174,12 @@
         loaded: 0
     };
 
-    function scope() {
-        return Lampa.Storage.get(STORAGE_SCOPE, 'federal') === 'all' ? 'all' : 'federal';
-    }
-
-    function visibleChannels() {
-        return scope() === 'all' ? CHANNELS : CHANNELS.filter(function (channel) {
-            return channel.federal !== false;
-        });
-    }
-
     var CSS = `
 .tvo{position:relative;box-sizing:border-box;padding:1.6em 2.2em 1.2em 1.5em;overflow:hidden;line-height:1.3;display:flex;flex-direction:column}
 .tvo *{box-sizing:border-box}
 .tvo__head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:1.1em;flex-shrink:0}
 .tvo__title{font-size:2em;font-weight:300}
-.tvo__count{font-size:1em;opacity:.5}
-.tvo__scope{display:flex;align-items:center;gap:.45em;margin-left:auto;margin-right:1.1em;padding:.3em .7em;border-radius:.5em;background:rgba(255,255,255,.06);font-size:.9em;opacity:.55;cursor:pointer}
-.tvo__scope span{white-space:nowrap}
-.tvo__scope span.active{opacity:1;font-weight:600}
-.tvo__scope.focus{outline:.12em solid #fff;opacity:1}
+.tvo__count{font-size:1em;opacity:.5;margin-left:auto}
 .tvo__body{position:relative;flex:1;min-height:0}
 .tvo__scroll{height:100%}
 .tvo__scroll .scroll__content{padding:.2em .45em 1.2em}
@@ -229,8 +214,6 @@ body.light--version .tvo-row.focus{background:rgba(0,0,0,.1)}
 body.light--version .tvo-row__logo{background:#dcdcdc}
 body.light--version .tvo-row__bar{background:rgba(0,0,0,.14)}
 body.light--version .tvo-row__bar i{background:#111}
-body.light--version .tvo__scope{background:rgba(0,0,0,.06)}
-body.light--version .tvo__scope.focus{outline-color:#111}
 `;
 
     function trim(value) {
@@ -407,11 +390,6 @@ body.light--version .tvo__scope.focus{outline-color:#111}
             root.html(
                 '<div class="tvo__head">' +
                     '<div class="tvo__title">ТВ онлайн</div>' +
-                    '<div class="tvo__scope selector">' +
-                        '<span data-scope="federal">Эфирные</span>' +
-                        '<span>/</span>' +
-                        '<span data-scope="all">Все</span>' +
-                    '</div>' +
                     '<div class="tvo__count"></div>' +
                 '</div>' +
                 '<div class="tvo__body">' +
@@ -424,34 +402,18 @@ body.light--version .tvo__scope.focus{outline-color:#111}
             scroll = new Lampa.Scroll({ over: true });
             scroll.render().addClass('tvo__scroll').appendTo(body);
 
-            root.find('.tvo__scope').on('hover:enter', function () {
-                var next = scope() === 'all' ? 'federal' : 'all';
-
-                Lampa.Storage.set(STORAGE_SCOPE, next);
-                lastFocus = null;
-                renderRows();
-                Lampa.Controller.collectionSet(root[0]);
-
-                if (rows.length) Lampa.Controller.focus(rows[0].element[0]);
-                else Lampa.Controller.focus(root.find('.tvo__scope')[0]);
-            });
-
             renderRows();
         }
 
-        function updateScope() {
-            var current = scope();
-
-            root.find('.tvo__scope span[data-scope]').removeClass('active');
-            root.find('.tvo__scope span[data-scope="' + current + '"]').addClass('active');
-            root.find('.tvo__count').text(visibleChannels().length + ' каналов');
+        function updateCount() {
+            root.find('.tvo__count').text(CHANNELS.length + ' каналов');
         }
 
         function renderRows() {
             scroll.clear();
             rows = [];
 
-            visibleChannels().forEach(function (channel) {
+            CHANNELS.forEach(function (channel) {
                 var row = $(
                     '<div class="tvo-row selector">' +
                         '<div class="tvo-row__logo"></div>' +
@@ -505,7 +467,7 @@ body.light--version .tvo__scope.focus{outline-color:#111}
                 scroll.append(row);
             });
 
-            updateScope();
+            updateCount();
         }
 
         function fillLogo(box, channel) {
@@ -556,7 +518,7 @@ body.light--version .tvo__scope.focus{outline-color:#111}
         }
 
         function play(channel) {
-            var list = visibleChannels();
+            var list = CHANNELS;
             var index = list.indexOf(channel);
 
             if (!Lampa.Player || typeof Lampa.Player.iptv !== 'function') {
@@ -784,7 +746,7 @@ body.light--version .tvo__scope.focus{outline-color:#111}
             param: { type: 'static' },
             field: {
                 name: '20 федеральных + дополнительные',
-                description: 'Переключатель «Эфирные/Все»; все потоки в МСК+0'
+                description: 'Все каналы показываются сразу; все потоки в МСК+0'
             }
         });
     }
