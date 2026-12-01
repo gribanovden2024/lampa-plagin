@@ -32,6 +32,7 @@ try {
     var EPG_URL = 'https://gribanovden2024.github.io/lampa-plagin/examples/federal20.xml';
     var EPG_TTL = 15 * 60 * 1000;
     var STORAGE_ENABLED = 'tvonline_enabled';
+    var NEXT_COUNT = 3;
 
     var ICONS = {
         tv: '<svg viewBox="0 0 38 36" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="8" width="34" height="21" rx="3" stroke="currentColor" stroke-width="2.6"/><path d="M9.5 34.5h19" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M13.1 2.4 16.4 6.9M25 2.4l-3.4 4.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>'
@@ -191,35 +192,40 @@ try {
 .tvo__body{position:relative;flex:1;min-height:0}
 .tvo__scroll{height:100%}
 .tvo__scroll .scroll__content{padding:.2em .45em 1.2em}
-.tvo-row{position:relative;display:flex;align-items:center;gap:1.1em;padding:.65em .9em;margin-bottom:.55em;border-radius:.6em;background:rgba(255,255,255,.045);cursor:pointer}
-.tvo-row__logo{width:5.5em;height:3.1em;flex-shrink:0;border-radius:.4em;background:#2c2c2c;display:flex;align-items:center;justify-content:center;padding:.35em;overflow:hidden}
+.tvo-row{position:relative;display:grid;grid-template-columns:13em minmax(14em,1.15fr) minmax(12em,1fr) minmax(12em,1fr) minmax(12em,1fr);gap:1em;align-items:center;padding:.42em .7em;margin-bottom:.3em;border-radius:.6em;background:rgba(255,255,255,.045);cursor:pointer}
+.tvo-row--head{background:none;cursor:default;margin-bottom:.15em;padding:.15em .7em .4em}
+.tvo-row--head .tvo-cell{font-size:.72em;letter-spacing:.08em;text-transform:uppercase;opacity:.45}
+.tvo-row--head .tvo-cell--next{grid-column:3 / 6}
+.tvo-cell{min-width:0}
+.tvo-cell--channel{display:flex;flex-direction:row;align-items:center;gap:.7em;min-width:0}
+.tvo-row__logowrap{position:relative;width:3.4em;height:2.1em;flex-shrink:0}
+.tvo-row__logo{width:100%;height:100%;border-radius:.5em;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.09);display:flex;align-items:center;justify-content:center;padding:.3em;overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,.35)}
 .tvo-row__logo img{max-width:100%;max-height:100%;object-fit:contain}
-.tvo-row__code{font-size:1.15em;font-weight:900;text-align:center;white-space:nowrap}
-.tvo-row__body{flex:1;min-width:0}
-.tvo-row__top{display:flex;align-items:baseline;gap:.6em}
-.tvo-row__name{font-size:1.08em;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tvo-row__quality{font-size:.7em;letter-spacing:.05em;text-transform:uppercase;opacity:.55;flex-shrink:0}
-.tvo-row__now,.tvo-row__next{display:flex;align-items:baseline;gap:.55em;min-width:0}
-.tvo-row__now{margin-top:.2em;font-size:.98em}
-.tvo-row__next{margin-top:.18em;font-size:.86em;opacity:.55}
-.tvo-row__label{flex-shrink:0;width:3.9em;font-size:.7em;letter-spacing:.06em;text-transform:uppercase;opacity:.7}
-.tvo-row__time{flex-shrink:0;opacity:.7;font-variant-numeric:tabular-nums}
-.tvo-row__title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tvo-row__bar{height:2px;margin-top:.4em;background:rgba(255,255,255,.12);border-radius:1em;overflow:hidden}
-.tvo-row__bar i{display:block;height:100%;width:0;background:#fff;border-radius:1em;transition:width .3s}
+.tvo-row__code{font-size:.95em;font-weight:900;text-align:center;white-space:nowrap}
+.tvo-row__badge{position:absolute;top:-.3em;right:-.35em;padding:.12em .38em;font-size:.58em;line-height:1.25;letter-spacing:.05em;text-transform:uppercase;font-weight:700;background:#f5a623;color:#161616;border-radius:.6em;box-shadow:0 2px 5px rgba(0,0,0,.4)}
+.tvo-row__name{font-size:.95em;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.tvo-cell--now{display:flex;flex-direction:column;gap:.22em}
+.tvo-row__now-title{font-size:1em;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tvo-row__time{font-size:.82em;opacity:.65;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tvo-row__bar{height:3px;background:rgba(255,255,255,.12);border-radius:1em;overflow:hidden}
+.tvo-row__bar i{display:block;height:100%;width:0;background:#fff;border-radius:1em}
+.tvo-cell--next{display:flex;flex-direction:column;gap:.2em}
+.tvo-cell--next .tvo-row__time{font-size:.78em}
+.tvo-row__next-title{font-size:.9em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tvo-row__next-empty{opacity:.55}
 .tvo-row.focus{background:rgba(255,255,255,.16)}
 .tvo-row.focus::after{content:'';position:absolute;left:-.22em;top:-.22em;right:-.22em;bottom:-.22em;border:.18em solid #fff;border-radius:.8em;pointer-events:none;z-index:3}
 .tvo-empty{position:absolute;left:0;top:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:2em;opacity:.6}
 .tvo-empty.hide{display:none}
 @media screen and (max-width:767px){
 .tvo{padding:1.2em 1em 1em}
-.tvo-row{gap:.7em;padding:.5em .6em}
-.tvo-row__logo{width:4.2em;height:2.4em}
-.tvo-row__label{width:auto;font-size:.64em}
+.tvo-row{gap:.6em;padding:.5em .6em}
+.tvo-row__logowrap{width:3em;height:1.9em}
 }
 body.light--version .tvo-row{background:rgba(0,0,0,.05)}
+body.light--version .tvo-row--head{background:none}
 body.light--version .tvo-row.focus{background:rgba(0,0,0,.1)}
-body.light--version .tvo-row__logo{background:#dcdcdc}
+body.light--version .tvo-row__logo{background:rgba(0,0,0,.05);border-color:rgba(0,0,0,.08)}
 body.light--version .tvo-row__bar{background:rgba(0,0,0,.14)}
 body.light--version .tvo-row__bar i{background:#111}
 `;
@@ -364,18 +370,15 @@ body.light--version .tvo-row__bar i{background:#111}
         return null;
     }
 
-    function nextAt(channel, current) {
+    function nextList(channel, count) {
         var programs = programsFor(channel);
-        if (!programs || !programs.length) return null;
-        if (current) {
-            var index = programs.indexOf(current);
-            if (index >= 0) return programs[index + 1] || null;
-        }
+        if (!programs || !programs.length) return [];
         var now = Date.now();
-        for (var i = 0; i < programs.length; i++) {
-            if (programs[i].start > now) return programs[i];
+        var result = [];
+        for (var i = 0; i < programs.length && result.length < count; i++) {
+            if (programs[i].start > now) result.push(programs[i]);
         }
-        return null;
+        return result;
     }
 
     function percent(program, time) {
@@ -421,42 +424,47 @@ body.light--version .tvo-row__bar i{background:#111}
             scroll.clear();
             rows = [];
 
+            var head = $(
+                '<div class="tvo-row tvo-row--head">' +
+                    '<div class="tvo-cell">Канал</div>' +
+                    '<div class="tvo-cell">Сейчас</div>' +
+                    '<div class="tvo-cell tvo-cell--next">Далее</div>' +
+                '</div>'
+            );
+            scroll.append(head);
+
             CHANNELS.forEach(function (channel) {
                 var row = $(
                     '<div class="tvo-row selector">' +
-                        '<div class="tvo-row__logo"></div>' +
-                        '<div class="tvo-row__body">' +
-                            '<div class="tvo-row__top">' +
-                                '<div class="tvo-row__name"></div>' +
-                                '<div class="tvo-row__quality"></div>' +
+                        '<div class="tvo-cell tvo-cell--channel">' +
+                            '<div class="tvo-row__logowrap">' +
+                                '<div class="tvo-row__logo"></div>' +
+                                '<div class="tvo-row__badge"></div>' +
                             '</div>' +
-                            '<div class="tvo-row__now">' +
-                                '<span class="tvo-row__label">Сейчас</span>' +
-                                '<span class="tvo-row__time"></span>' +
-                                '<span class="tvo-row__title"></span>' +
-                            '</div>' +
-                            '<div class="tvo-row__bar"><i></i></div>' +
-                            '<div class="tvo-row__next">' +
-                                '<span class="tvo-row__label">Далее</span>' +
-                                '<span class="tvo-row__time"></span>' +
-                                '<span class="tvo-row__title"></span>' +
-                            '</div>' +
+                            '<div class="tvo-row__name"></div>' +
                         '</div>' +
+                        '<div class="tvo-cell tvo-cell--now">' +
+                            '<div class="tvo-row__now-title"></div>' +
+                            '<div class="tvo-row__time"></div>' +
+                            '<div class="tvo-row__bar"><i></i></div>' +
+                        '</div>' +
+                        '<div class="tvo-cell tvo-cell--next"></div>' +
+                        '<div class="tvo-cell tvo-cell--next"></div>' +
+                        '<div class="tvo-cell tvo-cell--next"></div>' +
                     '</div>'
                 );
 
                 row.find('.tvo-row__name').text(channel.name);
-                row.find('.tvo-row__quality').text(channel.quality);
+                row.find('.tvo-row__badge').text(channel.quality);
 
                 fillLogo(row.find('.tvo-row__logo'), channel);
 
                 var entry = {
                     element: row,
                     channel: channel,
-                    nowTime: row.find('.tvo-row__now .tvo-row__time'),
-                    nowTitle: row.find('.tvo-row__now .tvo-row__title'),
-                    nextTime: row.find('.tvo-row__next .tvo-row__time'),
-                    nextTitle: row.find('.tvo-row__next .tvo-row__title'),
+                    nowTime: row.find('.tvo-cell--now .tvo-row__time'),
+                    nowTitle: row.find('.tvo-row__now-title'),
+                    nextCells: row.find('.tvo-cell--next'),
                     bar: row.find('.tvo-row__bar i')
                 };
 
@@ -500,7 +508,7 @@ body.light--version .tvo-row__bar i{background:#111}
         function updateRow(entry) {
             var now = Date.now();
             var current = programAt(entry.channel, now);
-            var next = nextAt(entry.channel, current);
+            var upcoming = nextList(entry.channel, NEXT_COUNT);
 
             if (current) {
                 entry.nowTime.text(timeHHMM(current.start) + '–' + timeHHMM(current.stop));
@@ -512,13 +520,23 @@ body.light--version .tvo-row__bar i{background:#111}
                 entry.bar.css('width', '0%');
             }
 
-            if (next) {
-                entry.nextTime.text(timeHHMM(next.start));
-                entry.nextTitle.text(next.title);
-            } else {
-                entry.nextTime.text('');
-                entry.nextTitle.text(memory.epg ? 'Нет данных' : 'Загрузка программы…');
-            }
+            entry.nextCells.each(function (i) {
+                var cell = $(this);
+                var program = upcoming[i];
+
+                if (program) {
+                    cell.html(
+                        '<div class="tvo-row__time">' + timeHHMM(program.start) + '</div>' +
+                        '<div class="tvo-row__next-title">' + escapeHtml(program.title) + '</div>'
+                    );
+                } else if (i === 0 && !upcoming.length) {
+                    cell.html('<div class="tvo-row__next-title tvo-row__next-empty">' +
+                        (memory.epg ? 'Нет данных' : 'Загрузка программы…') +
+                    '</div>');
+                } else {
+                    cell.empty();
+                }
+            });
         }
 
         function updateRows() {
