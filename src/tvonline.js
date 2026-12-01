@@ -25,6 +25,7 @@
     var EPG_TTL = 15 * 60 * 1000;
     var STORAGE_ENABLED = 'tvonline_enabled';
     var NEXT_COUNT = 3;
+    var ORDER_KEY = 'tvonline_order';
 
     var ICONS = {
         tv: '<svg viewBox="0 0 38 36" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="8" width="34" height="21" rx="3" stroke="currentColor" stroke-width="2.6"/><path d="M9.5 34.5h19" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M13.1 2.4 16.4 6.9M25 2.4l-3.4 4.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>'
@@ -230,6 +231,47 @@ body.light--version .tvo-row__bar i{background:#111}
         return String(Lampa.Storage.get(STORAGE_ENABLED, false)) === 'true';
     }
 
+    function savedOrder() {
+        var list = Lampa.Storage.get(ORDER_KEY, []);
+
+        return Array.isArray(list) ? list : [];
+    }
+
+    function channelList() {
+        var order = savedOrder();
+
+        if (!order.length) return CHANNELS.slice();
+
+        var byId = {};
+        CHANNELS.forEach(function (channel) { byId[channel.id] = channel; });
+
+        var result = [];
+        order.forEach(function (id) {
+            if (byId[id]) result.push(byId[id]);
+        });
+        CHANNELS.forEach(function (channel) {
+            if (result.indexOf(channel) < 0) result.push(channel);
+        });
+
+        return result;
+    }
+
+    function persistOrder(list) {
+        Lampa.Storage.set(ORDER_KEY, list.map(function (channel) { return channel.id; }));
+    }
+
+    function moveChannel(list, index, delta) {
+        var to = index + delta;
+
+        if (to < 0 || to >= list.length) return false;
+
+        var item = list.splice(index, 1)[0];
+
+        list.splice(to, 0, item);
+
+        return true;
+    }
+
     function pad(value) {
         return value < 10 ? '0' + value : String(value);
     }
@@ -388,6 +430,7 @@ body.light--version .tvo-row__bar i{background:#111}
         var initialized = false;
         var destroyed = false;
         var timer = null;
+        var channels = channelList();
 
         function build() {
             root.html(
@@ -409,7 +452,7 @@ body.light--version .tvo-row__bar i{background:#111}
         }
 
         function updateCount() {
-            root.find('.tvo__count').text(CHANNELS.length + ' каналов');
+            root.find('.tvo__count').text(channels.length + ' каналов');
         }
 
         function renderRows() {
@@ -425,7 +468,7 @@ body.light--version .tvo-row__bar i{background:#111}
             );
             scroll.append(head);
 
-            CHANNELS.forEach(function (channel) {
+            channels.forEach(function (channel, index) {
                 var row = $(
                     '<div class="tvo-row selector">' +
                         '<div class="tvo-cell tvo-cell--channel">' +
@@ -469,6 +512,10 @@ body.light--version .tvo-row__bar i{background:#111}
 
                 row.on('hover:enter', function () {
                     play(channel);
+                });
+
+                row.on('hover:long', function () {
+                    showRowMenu(channel, index);
                 });
 
                 rows.push(entry);
@@ -535,8 +582,46 @@ body.light--version .tvo-row__bar i{background:#111}
             rows.forEach(updateRow);
         }
 
+        function focusChannel(channel) {
+            for (var i = 0; i < rows.length; i++) {
+                if (rows[i].channel === channel) {
+                    lastFocus = rows[i].element[0];
+                    scroll.update(rows[i].element);
+                    Lampa.Controller.focus(rows[i].element[0]);
+                    return;
+                }
+            }
+        }
+
+        function showRowMenu(channel, index) {
+            var items = [];
+
+            if (index > 0) items.push({ title: 'Переместить вверх', action: 'up' });
+            if (index < channels.length - 1) items.push({ title: 'Переместить вниз', action: 'down' });
+            if (!items.length) return;
+
+            Lampa.Select.show({
+                title: channel.name,
+                items: items,
+                onSelect: function (item) {
+                    var delta = item.action === 'up' ? -1 : 1;
+
+                    if (moveChannel(channels, index, delta)) {
+                        persistOrder(channels);
+                        renderRows();
+                        focusChannel(channel);
+                    }
+
+                    Lampa.Controller.toggle('content');
+                },
+                onBack: function () {
+                    Lampa.Controller.toggle('content');
+                }
+            });
+        }
+
         function play(channel) {
-            var list = CHANNELS;
+            var list = channels;
             var index = list.indexOf(channel);
 
             if (!Lampa.Player || typeof Lampa.Player.iptv !== 'function') {
@@ -765,6 +850,22 @@ body.light--version .tvo-row__bar i{background:#111}
             field: {
                 name: '20 федеральных + дополнительные',
                 description: 'Все каналы показываются сразу; все потоки в МСК+0'
+            }
+        });
+
+        Lampa.SettingsApi.addParam({
+            component: 'tvonline_settings',
+            param: {
+                type: 'button',
+                name: 'tvonline_reset_order'
+            },
+            field: {
+                name: 'Сбросить порядок каналов',
+                description: 'Вернуть исходный порядок списка'
+            },
+            onChange: function () {
+                Lampa.Storage.set(ORDER_KEY, []);
+                Lampa.Noty.show('Порядок каналов сброшен');
             }
         });
     }
