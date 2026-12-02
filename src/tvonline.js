@@ -519,7 +519,7 @@ body.light--version .tvo-row__bar i{background:#111}
 
                 row.on('hover:focus', function () {
                     lastFocus = row[0];
-                    scrollRowToTop(row);
+                    scrollRowIntoView(row);
                 });
 
                 row.on('hover:enter', function () {
@@ -597,13 +597,21 @@ body.light--version .tvo-row__bar i{background:#111}
             rows.forEach(updateRow);
         }
 
-        function scrollRowToTop(row) {
+        function scrollRowIntoView(row) {
             var scroller = scroll.render(true);
 
             if (scroller && typeof scroll.shift === 'function') {
-                var delta = row[0].getBoundingClientRect().top - scroller.getBoundingClientRect().top;
+                var sRect = scroller.getBoundingClientRect();
+                var rRect = row[0].getBoundingClientRect();
+                var delta = 0;
 
-                scroll.shift(delta);
+                if (rRect.top < sRect.top) {
+                    delta = rRect.top - sRect.top;
+                } else if (rRect.bottom > sRect.bottom) {
+                    delta = rRect.bottom - sRect.bottom;
+                }
+
+                if (delta) scroll.shift(delta);
             } else {
                 scroll.update(row);
             }
@@ -613,7 +621,7 @@ body.light--version .tvo-row__bar i{background:#111}
             for (var i = 0; i < rows.length; i++) {
                 if (rows[i].channel === channel) {
                     lastFocus = rows[i].element[0];
-                    scrollRowToTop(rows[i].element);
+                    scrollRowIntoView(rows[i].element);
                     Lampa.Controller.focus(rows[i].element[0]);
                     return;
                 }
