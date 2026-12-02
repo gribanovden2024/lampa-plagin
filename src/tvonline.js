@@ -519,7 +519,7 @@ body.light--version .tvo-row__bar i{background:#111}
 
                 row.on('hover:focus', function () {
                     lastFocus = row[0];
-                    scroll.update(row);
+                    scrollRowToTop(row);
                 });
 
                 row.on('hover:enter', function () {
@@ -597,11 +597,23 @@ body.light--version .tvo-row__bar i{background:#111}
             rows.forEach(updateRow);
         }
 
+        function scrollRowToTop(row) {
+            var scroller = scroll.render(true);
+
+            if (scroller && typeof scroll.shift === 'function') {
+                var delta = row[0].getBoundingClientRect().top - scroller.getBoundingClientRect().top;
+
+                scroll.shift(delta);
+            } else {
+                scroll.update(row);
+            }
+        }
+
         function focusChannel(channel) {
             for (var i = 0; i < rows.length; i++) {
                 if (rows[i].channel === channel) {
                     lastFocus = rows[i].element[0];
-                    scroll.update(rows[i].element);
+                    scrollRowToTop(rows[i].element);
                     Lampa.Controller.focus(rows[i].element[0]);
                     return;
                 }
