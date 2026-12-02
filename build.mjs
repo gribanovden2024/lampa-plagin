@@ -26,7 +26,7 @@ const plugins = [
     },
     {
         num: 2,
-        name: 'Кинопоиск — «Буду смотреть»',
+        name: 'Кинопоиск — «Буду смотреть» и «Просмотрено»',
         file: 'src/kinopoisk.js',
         settings: {
             order: 10,

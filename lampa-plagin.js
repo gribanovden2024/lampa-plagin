@@ -6,12 +6,12 @@
  *
  * Список того, что будет загружено:
  *   1) Unlocked — разблокировка LGBT-контента  ->  src/lgbt.js
- *   2) Кинопоиск — «Буду смотреть»  ->  src/kinopoisk.js
+ *   2) Кинопоиск — «Буду смотреть» и «Просмотрено»  ->  src/kinopoisk.js
  *   3) Strawberry / sisi (si.skaz.tv)  ->  src/sisi.js
  *   4) Телевидение — IPTV (M3U + XMLTV)  ->  src/tv.js
  *   5) ТВ онлайн — федеральные и другие каналы  ->  src/tvonline.js
  *
- * Собрано: 20261202210049
+ * Собрано: 20261202211848
  */
 
 (function () {
@@ -31,7 +31,7 @@
 
     window.lampa_plagin_installer = true;
 
-    var VERSION = '20261202210049';
+    var VERSION = '20261202211848';
 
     // Папка, из которой загружен этот файл. Нужна, чтобы плагины подхватывались
     // с того же адреса (GitHub Pages, свой сервер, локальная папка).
@@ -49,7 +49,7 @@
 
     var PLUGINS = [
         { name: 'Unlocked — разблокировка LGBT-контента', file: 'src/lgbt.js' },
-        { name: 'Кинопоиск — «Буду смотреть»', file: 'src/kinopoisk.js' },
+        { name: 'Кинопоиск — «Буду смотреть» и «Просмотрено»', file: 'src/kinopoisk.js' },
         { name: 'Strawberry / sisi (si.skaz.tv)', file: 'src/sisi.js' },
         { name: 'Телевидение — IPTV (M3U + XMLTV)', file: 'src/tv.js' },
         { name: 'ТВ онлайн — федеральные и другие каналы', file: 'src/tvonline.js' }

@@ -11,7 +11,13 @@
  *  - токен нигде не логируется;
  *  - необязательный ключ PROXY_KEY, чтобы прокси не использовали посторонние.
  *
- * Что нового в версии 6:
+ * Что нового в версии 7:
+ *  - поле list в теле запроса: «Буду смотреть» (PLANNED_TO_WATCH, по умолчанию)
+ *    или «Просмотрено» (WATCHED);
+ *  - ответ помечается meta.list, чтобы плагин не перепутал списки на старом Worker;
+ *  - кэш полного списка и страниц раздельный для каждого списка.
+ *
+ * Что было в версии 6:
  *  - список отдается плагину вместе с постером, рейтингом и годом Кинопоиска;
  *  - поддерживается быстрый режим { limit, offset } для первой страницы;
  *  - kpId кэшируется на сутки, готовый список - на 15 минут, страницы - на 30 минут;
@@ -35,7 +41,8 @@ const GRAPHQL_URL = 'https://graphql.kinopoisk.ru/graphql';
 const ID_QUERY = `query UserCanCreateKid { userProfile { ... on UserProfile { ...UserId family { canCreateKid __typename } __typename } __typename } } fragment UserId on UserProfileInterface { id { ottId kpId puid __typename } __typename }`;
 
 /**
- * Шаг 2: список "Буду смотреть" (реакция PLANNED_TO_WATCH).
+ * Шаг 2: список реакций пользователя. includeTypes выбирает список:
+ * PLANNED_TO_WATCH («Буду смотреть») или WATCHED («Просмотрено»).
  * socialAlias у Кинопоиска - это kpId из шага 1.
  */
 const WATCHLIST_QUERY = `query UserReactionMoviesPage($isAuthorized: Boolean!, $socialAlias: String!, $includeTypes: [ReactionType!]!, $limit: Int!, $offset: Int!, $orderBy: MovieReactionsOrderBy, $supportedFilterTypes: [FilterType]!, $filters: FilterValuesInput, $singleSelectFiltersLimit: Int!, $singleSelectFiltersOffset: Int!) { userProfileBySocialAlias(socialAlias: {socialAlias: $socialAlias}) { ...SocialUserProfileId userData { movieReactions(limit: $limit, offset: $offset, orderBy: $orderBy, includeTypes: $includeTypes, supportedFilterTypes: $supportedFilterTypes, filters: $filters) { ...UserReactionMoviesAvailableFilters items { ...UserReaction __typename } total limit offset __typename } __typename } __typename } } fragment ToggleFilter on BooleanFilter { id enabled name { russian __typename } __typename } fragment SingleSelectFilters on SingleSelectFilter { id name { russian __typename } hint { russian __typename } values(offset: $singleSelectFiltersOffset, limit: $singleSelectFiltersLimit) { items { name { russian __typename } selectable value __typename } __typename } __typename } fragment KpRatingValue on RatingValue { value isActive count __typename } fragment MovieForPoster on Movie { id title { russian original __typename } poster { avatarsUrl __typename } genres { id name __typename } rating { kinopoisk { ...KpRatingValue __typename } __typename } userData @include(if: $isAuthorized) { watchStatuses { watched { value __typename } __typename } __typename } viewOption { buttonText isAvailableOnline: isWatchable(filter: {anyDevice: false, anyRegion: false}) purchasabilityStatus contentPackageToBuy { billingFeatureName __typename } subscriptionBadge { image { avatarsUrl __typename } __typename } type posterWithRightholderLogo __typename } ... on Film { productionYear __typename } ... on Video { productionYear __typename } ... on TvSeries { releaseYears { start end __typename } __typename } ... on TvShow { releaseYears { start end __typename } __typename } ... on MiniSeries { releaseYears { start end __typename } __typename } __typename } fragment SocialUserProfileId on UserProfileInterface { id { kpId ottId puid __typename } __typename } fragment UserReactionMoviesAvailableFilters on PagingList_UserMovieReactions { availableFilters { ... on BooleanFilter { ...ToggleFilter __typename } ... on SingleSelectFilter { ...SingleSelectFilters __typename } __typename } __typename } fragment UserReaction on UserMovieReactions { movie { ...MovieForPoster contentId __typename } reactions(includeTypes: $includeTypes) { __typename ... on Watched { watched __typename } ... on Vote { value __typename } ... on PlannedToWatch { plannedToWatch __typename } } __typename } `;
@@ -229,7 +236,10 @@ function toPluginShape(items, total, extra) {
             }
         },
         meta: {
-            version: 6,
+            version: 7,
+            // плагин проверяет это поле, чтобы старый Worker не подсунул
+            // в «Просмотрено» список «Буду смотреть»
+            list: extra.list === 'watched' ? 'watched' : 'planned',
             complete: extra.complete !== false,
             hasMore: !!extra.hasMore,
             truncated: !!extra.truncated,
@@ -307,11 +317,11 @@ function reactionsOf(payload) {
         && payload.data.userProfileBySocialAlias.userData.movieReactions;
 }
 
-function watchlistVariables(socialAlias, limit, offset) {
+function watchlistVariables(socialAlias, limit, offset, list) {
     return {
         isAuthorized: true,
         socialAlias: String(socialAlias),
-        includeTypes: ['PLANNED_TO_WATCH'],
+        includeTypes: [list === 'watched' ? 'WATCHED' : 'PLANNED_TO_WATCH'],
         supportedFilterTypes: ['BOOLEAN', 'SINGLE_SELECT'],
         limit: limit,
         offset: offset || 0,
@@ -328,7 +338,7 @@ function watchlistVariables(socialAlias, limit, offset) {
     };
 }
 
-async function fetchPage(kpId, oauth, offset) {
+async function fetchPage(kpId, oauth, offset, list) {
     let lastError = null;
 
     for (let attempt = 0; attempt < 2; attempt++) {
@@ -336,7 +346,7 @@ async function fetchPage(kpId, oauth, offset) {
             const payload = await kinopoisk(
                 'UserReactionMoviesPage',
                 WATCHLIST_QUERY,
-                watchlistVariables(kpId, PAGE_SIZE, offset),
+                watchlistVariables(kpId, PAGE_SIZE, offset, list),
                 oauth
             );
 
@@ -368,13 +378,13 @@ async function fetchPage(kpId, oauth, offset) {
  * Кинопоиск не отдает total, поэтому конец определяется по неполным страницам.
  * Неполный ответ помечается complete=false.
  */
-async function fetchWatchlist(kpId, oauth) {
+async function fetchWatchlist(kpId, oauth, list) {
     const items = [];
     let total = 0;
     let complete = true;
     let truncated = false;
 
-    const first = await fetchPage(kpId, oauth, 0);
+    const first = await fetchPage(kpId, oauth, 0, list);
 
     // ошибку Кинопоиска отдаем как есть
     if (!first.ok) {
@@ -389,7 +399,7 @@ async function fetchWatchlist(kpId, oauth) {
 
     if (first.items.length < PAGE_SIZE) {
         return {
-            payload: toPluginShape(items, total || items.length, { complete: true }),
+            payload: toPluginShape(items, total || items.length, { complete: true, list: list }),
             ok: true,
             complete: true
         };
@@ -405,7 +415,7 @@ async function fetchWatchlist(kpId, oauth) {
         }
 
         const pages = await Promise.all(offsets.map(function (pageOffset) {
-            return fetchPage(kpId, oauth, pageOffset).catch(function () {
+            return fetchPage(kpId, oauth, pageOffset, list).catch(function () {
                 return null;
             });
         }));
@@ -472,7 +482,8 @@ async function fetchWatchlist(kpId, oauth) {
     return {
         payload: toPluginShape(sliced, total || sliced.length, {
             complete: complete,
-            truncated: truncated
+            truncated: truncated,
+            list: list
         }),
         ok: true,
         complete: complete
@@ -480,8 +491,8 @@ async function fetchWatchlist(kpId, oauth) {
 }
 
 /** Быстрый режим: одна страница для первого экрана. */
-async function fetchQuick(kpId, oauth, offset, limit) {
-    const page = await fetchPage(kpId, oauth, offset);
+async function fetchQuick(kpId, oauth, offset, limit, list) {
+    const page = await fetchPage(kpId, oauth, offset, list);
 
     if (!page.ok) {
         return { payload: page.payload, ok: false, complete: false, hasMore: false };
@@ -496,7 +507,8 @@ async function fetchQuick(kpId, oauth, offset, limit) {
             complete: complete,
             hasMore: hasMore,
             offset: offset,
-            limit: limit
+            limit: limit,
+            list: list
         }),
         ok: true,
         complete: complete,
@@ -504,7 +516,7 @@ async function fetchQuick(kpId, oauth, offset, limit) {
     };
 }
 
-function slicePluginResponse(payload, offset, limit) {
+function slicePluginResponse(payload, offset, limit, list) {
     const movies = payload
         && payload.data
         && payload.data.userProfile
@@ -521,7 +533,8 @@ function slicePluginResponse(payload, offset, limit) {
         complete: !hasMore,
         hasMore: hasMore,
         offset: offset,
-        limit: limit
+        limit: limit,
+        list: list
     });
 }
 
@@ -602,7 +615,7 @@ export default {
         if (url.pathname === '/health') {
             return reply({
                 ok: true,
-                version: 6,
+                version: 7,
                 has_key: Boolean(env.PROXY_KEY),
                 cache: CACHE_ENABLED
             });
@@ -623,6 +636,9 @@ export default {
         oauth = oauth || String(body.oauth || '').trim();
 
         const key = request.headers.get('x-proxy-key') || String(body.key || '');
+        // planned — «Буду смотреть» (PLANNED_TO_WATCH), watched — «Просмотрено» (WATCHED).
+        // Пустое/неизвестное значение оставляет прежнее поведение для старых клиентов.
+        const list = String(body.list || '').trim() === 'watched' ? 'watched' : 'planned';
         const limit = Math.min(Math.max(parseInt(body.limit, 10) || 0, 0), PAGE_SIZE);
         const offset = Math.min(Math.max(parseInt(body.offset, 10) || 0, 0), MAX_ITEMS);
         // fresh обходит кэш Worker: ручное обновление должно видеть
@@ -669,13 +685,13 @@ export default {
             const kpId = resolved.kpId;
 
             if (limit > 0) {
-                const quickKey = await cacheKey(['quick', tokenHash, kpId, offset, limit]);
+                const quickKey = await cacheKey(['quick', list, tokenHash, kpId, offset, limit]);
 
                 if (!fresh) {
                     // полный список свежее быстрого кэша: если он есть, отдаем срез из него
-                    const fullKey = await cacheKey(['full', tokenHash, kpId]);
+                    const fullKey = await cacheKey(['full', list, tokenHash, kpId]);
                     const cachedFull = await cacheGet(fullKey);
-                    const sliced = cachedFull ? slicePluginResponse(cachedFull, offset, limit) : null;
+                    const sliced = cachedFull ? slicePluginResponse(cachedFull, offset, limit, list) : null;
 
                     if (sliced) return reply(sliced, 200);
 
@@ -684,14 +700,14 @@ export default {
                     if (cachedQuick) return reply(cachedQuick, 200);
                 }
 
-                const quick = await fetchQuick(kpId, oauth, offset, limit);
+                const quick = await fetchQuick(kpId, oauth, offset, limit, list);
 
                 if (quick.ok) await cachePut(quickKey, quick.payload, QUICK_TTL, ctx);
 
                 return reply(quick.payload, 200);
             }
 
-            const fullKey = await cacheKey(['full', tokenHash, kpId]);
+            const fullKey = await cacheKey(['full', list, tokenHash, kpId]);
 
             if (!fresh) {
                 const cached = await cacheGet(fullKey);
@@ -699,7 +715,7 @@ export default {
                 if (cached) return reply(cached, 200);
             }
 
-            const full = await fetchWatchlist(kpId, oauth);
+            const full = await fetchWatchlist(kpId, oauth, list);
 
             if (full.ok && full.complete) {
                 await cachePut(fullKey, full.payload, FULL_TTL, ctx);

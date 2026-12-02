@@ -1,7 +1,7 @@
 /* ========================================================================
- * Кинопоиск — «Буду смотреть»
- * регистрирует: компонент kinopoisk, раздел настроек kinopoisk_settings, кнопка в левом меню
- * примечание: по умолчанию выключен; список показывается из кэша, TMDB-идентификаторы догружаются в фоне; OAuth-токен уходит только в собственный Cloudflare Worker
+ * Кинопоиск — «Буду смотреть» и «Просмотрено»
+ * регистрирует: компоненты kinopoisk и kinopoisk_watched, раздел настроек kinopoisk_settings, кнопки в левом меню
+ * примечание: по умолчанию выключен; списки показываются из кэша, TMDB-идентификаторы догружаются в фоне; OAuth-токен уходит только в собственный Cloudflare Worker
  * ======================================================================== */
 
 try {
@@ -33,17 +33,74 @@ try {
     }
 
     // ---------------------------------------------------------------------
-    // Список и кэш
+    // Списки и кэш
     //
-    // Список "Буду смотреть" отдается из localStorage сразу. Прокси вместе
-    // со списком присылает постер, рейтинг и год Кинопоиска, поэтому карточки
-    // видны до обращения к TMDB. Идентификаторы TMDB догружаются в фоне и
-    // записываются в те же объекты, которые уже отрисованы.
+    // У Кинопоиска два независимых списка реакций: «Буду смотреть»
+    // (PLANNED_TO_WATCH) и «Просмотрено» (WATCHED). Каждый живет в своем
+    // localStorage, со своим временем синхронизации и своим компонентом,
+    // но прокси, авторизация и догрузка id TMDB у них общие.
+    //
+    // Список отдается из localStorage сразу. Прокси вместе со списком
+    // присылает постер, рейтинг и год Кинопоиска, поэтому карточки видны до
+    // обращения к TMDB. Идентификаторы TMDB догружаются в фоне и записываются
+    // в те же объекты, которые уже отрисованы.
     // ---------------------------------------------------------------------
 
-    var STORAGE_KEY = 'kinopoisk_movies';
-    var LAST_SYNC_KEY = 'kinopoisk_last_sync';
-    var LAST_ATTEMPT_KEY = 'kinopoisk_last_attempt';
+    var LIST_PLANNED = 'planned';
+    var LIST_WATCHED = 'watched';
+
+    var LISTS = {
+        planned: {
+            kind: LIST_PLANNED,
+            storage: 'kinopoisk_movies',
+            lastSync: 'kinopoisk_last_sync',
+            lastAttempt: 'kinopoisk_last_attempt',
+            component: 'kinopoisk',
+            menu: 'Кинопоиск',
+            title: 'Буду смотреть',
+            // пусто: старый Worker не знает поля list и по умолчанию отдает PLANNED_TO_WATCH
+            workerList: ''
+        },
+        watched: {
+            kind: LIST_WATCHED,
+            storage: 'kinopoisk_watched_movies',
+            lastSync: 'kinopoisk_watched_last_sync',
+            lastAttempt: 'kinopoisk_watched_last_attempt',
+            component: 'kinopoisk_watched',
+            menu: 'Кинопоиск: Просмотрено',
+            title: 'Просмотрено',
+            workerList: 'watched'
+        }
+    };
+
+    function listConf(kind) {
+        return LISTS[kind] || LISTS[LIST_PLANNED];
+    }
+
+    function itemKind(item) {
+        return item && item._kp_list === LIST_WATCHED ? LIST_WATCHED : LIST_PLANNED;
+    }
+
+    function eachList(fn) {
+        Object.keys(LISTS).forEach(function (kind) {
+            fn(LISTS[kind]);
+        });
+    }
+
+    function resetListSync(kind) {
+        var conf = listConf(kind);
+
+        Lampa.Storage.set(conf.lastSync, 0);
+        Lampa.Storage.set(conf.lastAttempt, 0);
+    }
+
+    function clearListCache(kind) {
+        var conf = listConf(kind);
+
+        Lampa.Storage.set(conf.storage, []);
+        resetListSync(kind);
+    }
+
     var QUICK_SIZE = 20;
     // Полную проверку списка делаем редко: ручная кнопка обновляет
     // список принудительно, а обычное открытие пользуется кэшем.
@@ -73,8 +130,8 @@ try {
         console.log.apply(console, args);
     }
 
-    function getCachedMovies() {
-        var movies = Lampa.Storage.get(STORAGE_KEY, []);
+    function getCachedMovies(kind) {
+        var movies = Lampa.Storage.get(listConf(kind).storage, []);
         if (typeof movies === 'string') {
             try {
                 movies = JSON.parse(movies);
@@ -172,7 +229,7 @@ try {
     }
 
     // Минимальная карточка из данных Кинопоиска: видна сразу, но пока без id TMDB.
-    function createLiteItem(movie) {
+    function createLiteItem(movie, kind) {
         var title = movie.title || {};
         var item = {
             kinopoisk_id: String(movie.id),
@@ -180,7 +237,8 @@ try {
             poster: movie.poster ? smallPoster(movie.poster) : '',
             vote_average: movie.rating ? toRating(movie.rating) : 0,
             release_date: movie.year ? String(movie.year) + '-01-01' : '',
-            _kp_pending: true
+            _kp_pending: true,
+            _kp_list: listConf(kind).kind
         };
 
         if (movie.series) {
@@ -220,8 +278,9 @@ try {
 
     // Пересобираем список в порядке Кинопоиска, переиспользуя объекты:
     // карточки держат ссылки, поэтому их не нужно перерисовывать.
-    function mergeList(incoming, complete) {
-        var cached = getCachedMovies();
+    function mergeList(kind, incoming, complete) {
+        var conf = listConf(kind);
+        var cached = getCachedMovies(kind);
         var byKp = {};
         var seen = {};
         var merged = [];
@@ -246,9 +305,10 @@ try {
             item = byKp[key];
 
             if (item) {
+                item._kp_list = conf.kind;
                 applyListMeta(item, movie);
             } else {
-                item = createLiteItem(movie);
+                item = createLiteItem(movie, kind);
                 added.push(item);
             }
 
@@ -263,13 +323,14 @@ try {
             });
         }
 
-        Lampa.Storage.set(STORAGE_KEY, merged);
+        Lampa.Storage.set(conf.storage, merged);
 
         return { movies: merged, added: added, complete: complete };
     }
 
-    function normalizeCachedPosters() {
-        var movies = getCachedMovies();
+    function normalizeCachedPosters(kind) {
+        var conf = listConf(kind);
+        var movies = getCachedMovies(kind);
         var changed = false;
 
         movies.forEach(function (item) {
@@ -285,7 +346,7 @@ try {
             }
         });
 
-        if (changed) Lampa.Storage.set(STORAGE_KEY, movies);
+        if (changed) Lampa.Storage.set(conf.storage, movies);
     }
 
     function getWatchlist(data) {
@@ -295,7 +356,8 @@ try {
         return userData && userData.plannedToWatch && userData.plannedToWatch.movies;
     }
 
-    function requestList(mode, offset, callback, fresh) {
+    function requestList(kind, mode, offset, callback, fresh) {
+        var conf = listConf(kind);
         var oauth = Lampa.Storage.get('kinopoisk_access_token');
         var proxy = getProxyUrl();
         var payload;
@@ -327,6 +389,11 @@ try {
         proxy_key = Lampa.Storage.get('kinopoisk_proxy_key', '');
         if (proxy_key) payload.key = proxy_key;
 
+        // «Просмотрено» — отдельная реакция WATCHED. Worker версии 7+
+        // помечает ответ полем meta.list, по нему ниже проверяем,
+        // что старый Worker не прислал вместо него «Буду смотреть».
+        if (conf.workerList) payload.list = conf.workerList;
+
         if (mode === 'quick') {
             payload.offset = Number(offset) || 0;
             payload.limit = QUICK_SIZE;
@@ -334,7 +401,7 @@ try {
             if (fresh) payload.fresh = true;
         }
 
-        log('Request list', mode, offset);
+        log('Request list', kind, mode, offset);
 
         var params = {
             type: 'post',
@@ -394,19 +461,32 @@ try {
     // Фоновая догрузка id TMDB
     // ---------------------------------------------------------------------
 
-    var save_timer = null;
+    var save_timers = {};
     var enrich_queue = [];
     var enrich_queued = {};
     var enrich_active = 0;
 
-    function saveSoon() {
-        if (save_timer) return;
+    function saveSoon(kind) {
+        var conf = listConf(kind);
 
-        save_timer = setTimeout(function () {
-            save_timer = null;
+        if (save_timers[conf.kind]) return;
 
-            Lampa.Storage.set(STORAGE_KEY, getCachedMovies());
+        save_timers[conf.kind] = setTimeout(function () {
+            save_timers[conf.kind] = null;
+
+            Lampa.Storage.set(conf.storage, getCachedMovies(conf.kind));
         }, 2500);
+    }
+
+    function flushSaves() {
+        Object.keys(save_timers).forEach(function (kind) {
+            if (!save_timers[kind]) return;
+
+            clearTimeout(save_timers[kind]);
+            save_timers[kind] = null;
+
+            Lampa.Storage.set(listConf(kind).storage, getCachedMovies(kind));
+        });
     }
 
     function applyAlloha(item, data) {
@@ -724,7 +804,7 @@ try {
             finished = true;
 
             if (ok) {
-                saveSoon();
+                saveSoon(itemKind(item));
                 updateCardVisual(item);
                 maybeFavorite(item);
                 log('Enriched', item.kinopoisk_id, item.id);
@@ -766,6 +846,7 @@ try {
         var age;
 
         if (!comp || comp._kp_destroyed || !comp.items) return;
+        if (comp._kp_list !== itemKind(item)) return;
 
         for (var i = 0; i < comp.items.length; i++) {
             if (comp.items[i] && comp.items[i].data === item) {
@@ -808,8 +889,16 @@ try {
         enqueue(item, true);
     }
 
-    function enqueue(item, urgent) {
+    // Один и тот же фильм может быть в обоих списках; кэш-ключ учитывает
+    // список, чтобы не пропустить догрузку второго экземпляра.
+    function enrichKey(item) {
         var key = kpKey(item);
+
+        return key ? itemKind(item) + ':' + key : '';
+    }
+
+    function enqueue(item, urgent) {
+        var key = enrichKey(item);
 
         if (!key || enrich_queued[key]) return;
 
@@ -821,8 +910,8 @@ try {
         pumpEnrichment();
     }
 
-    function startEnrichment() {
-        var movies = getCachedMovies();
+    function startEnrichment(kind) {
+        var movies = getCachedMovies(kind);
 
         for (var i = 0; i < movies.length; i++) {
             if (movies[i] && movies[i]._kp_pending && !movies[i].id) enqueue(movies[i], false);
@@ -834,7 +923,7 @@ try {
     function pumpEnrichment() {
         while (enrich_active < ENRICH_LIMIT && enrich_queue.length) {
             var item = enrich_queue.shift();
-            var key = kpKey(item);
+            var key = enrichKey(item);
 
             if (!key) continue;
 
@@ -865,14 +954,28 @@ try {
     // Синхронизация списка
     // ---------------------------------------------------------------------
 
-    var sync_state = {
-        running: false,
-        waiters: []
-    };
+    // У каждого списка своя синхронизация: «Просмотрено» не должно ждать,
+    // пока докачается «Буду смотреть», и наоборот.
+    var sync_states = {};
 
-    var auto_resume_count = 0;
+    function syncState(kind) {
+        var conf = listConf(kind);
 
-    function syncList(options) {
+        if (!sync_states[conf.kind]) {
+            sync_states[conf.kind] = {
+                running: false,
+                waiters: [],
+                auto_resume_count: 0
+            };
+        }
+
+        return sync_states[conf.kind];
+    }
+
+    function syncList(kind, options) {
+        var conf = listConf(kind);
+        var state = syncState(kind);
+
         options = options || {};
 
         var cold = !!options.cold;
@@ -880,43 +983,45 @@ try {
         var check = !!options.check && !force;
         var manual = !!options.manual;
 
-        if (sync_state.running) {
-            if (cold && typeof options.onFirst === 'function') sync_state.waiters.push(options.onFirst);
+        kind = conf.kind;
+
+        if (state.running) {
+            if (cold && typeof options.onFirst === 'function') state.waiters.push(options.onFirst);
             return;
         }
 
         if (!cold && !force) {
-            var last = Number(Lampa.Storage.get(LAST_SYNC_KEY, 0)) || 0;
-            var attempt = Number(Lampa.Storage.get(LAST_ATTEMPT_KEY, 0)) || 0;
+            var last = Number(Lampa.Storage.get(conf.lastSync, 0)) || 0;
+            var attempt = Number(Lampa.Storage.get(conf.lastAttempt, 0)) || 0;
 
             if (last && Date.now() - last < SYNC_INTERVAL) {
-                startEnrichment();
+                startEnrichment(kind);
                 return;
             }
 
             // неполный список (получили первую страницу, а полную — нет)
             // пробуем добрать быстрее, чем после обычной ошибки
-            var retry = getCachedMovies().length ? PARTIAL_RETRY : RETRY_INTERVAL;
+            var retry = getCachedMovies(kind).length ? PARTIAL_RETRY : RETRY_INTERVAL;
 
             if (attempt && Date.now() - attempt < retry) {
-                startEnrichment();
+                startEnrichment(kind);
                 return;
             }
         }
 
         if (manual) updateRefreshState(true);
 
-        sync_state.running = true;
-        sync_state.waiters = cold && typeof options.onFirst === 'function' ? [options.onFirst] : [];
+        state.running = true;
+        state.waiters = cold && typeof options.onFirst === 'function' ? [options.onFirst] : [];
 
-        Lampa.Storage.set(LAST_ATTEMPT_KEY, Date.now());
+        Lampa.Storage.set(conf.lastAttempt, Date.now());
 
         function getWaiters() {
-            var waiters = sync_state.waiters;
-            var cache = getCachedMovies();
+            var waiters = state.waiters;
+            var cache = getCachedMovies(kind);
             var served = 0;
 
-            sync_state.waiters = [];
+            state.waiters = [];
 
             waiters.forEach(function (fn) {
                 try {
@@ -931,8 +1036,8 @@ try {
         }
 
         function stop() {
-            sync_state.running = false;
-            startEnrichment();
+            state.running = false;
+            startEnrichment(kind);
         }
 
         function fail(error, message) {
@@ -945,12 +1050,12 @@ try {
             }
 
             getWaiters();
-            sync_state.running = false;
+            state.running = false;
             updateRefreshState(false);
             updateRefreshLabel();
         }
 
-        var cached_at_start = getCachedMovies();
+        var cached_at_start = getCachedMovies(kind);
         var accumulated = [];
         var pending = {};
         var next_request = QUICK_SIZE;
@@ -980,6 +1085,12 @@ try {
             meta = (data && data.meta) || {};
             items = movies.items;
             is_old = !data.meta;
+
+            // Старый Worker не знает про WATCHED и молча вернет «Буду смотреть».
+            // Принимаем ответ, только если он явно помечен нужным списком.
+            if (kind === LIST_WATCHED && meta.list !== LIST_WATCHED) {
+                return { unsupported: true };
+            }
 
             // meta.total, а не movies.total: у старого Worker там длина страницы
             page_total = Number(meta.total) || 0;
@@ -1032,25 +1143,25 @@ try {
             done = true;
 
             if (is_complete) {
-                auto_resume_count = 0;
+                state.auto_resume_count = 0;
 
                 if (checked_no_change) {
                     // Проверка не нашла изменений: не трогаем остальные
                     // страницы, только обновляем метаданные первой.
-                    if (accumulated.length) mergeList(accumulated, false);
+                    if (accumulated.length) mergeList(kind, accumulated, false);
                 } else {
                     structure_changed = listStructureChanged();
-                    mergeList(accumulated, true);
+                    mergeList(kind, accumulated, true);
                 }
 
-                Lampa.Storage.set(LAST_SYNC_KEY, Date.now());
-            } else if (!manual && accumulated.length && auto_resume_count < MAX_AUTO_RESUMES) {
+                Lampa.Storage.set(conf.lastSync, Date.now());
+            } else if (!manual && accumulated.length && state.auto_resume_count < MAX_AUTO_RESUMES) {
                 // Повторяем частичную синхронизацию, чтобы временный сбой
                 // страницы не оставлял список навсегда неполным.
-                auto_resume_count++;
+                state.auto_resume_count++;
 
                 setTimeout(function () {
-                    if (!sync_state.running) syncList(check ? { check: true } : {});
+                    if (!state.running) syncList(kind, check ? { check: true } : {});
                 }, PARTIAL_RETRY + 1000);
             }
 
@@ -1122,9 +1233,9 @@ try {
                     accumulated.push(page.items[i]);
                 }
 
-                result = mergeList(accumulated, false);
+                result = mergeList(kind, accumulated, false);
 
-                startEnrichment();
+                startEnrichment(kind);
 
                 // Если пришел новый холодный зритель, он строит экран уже
                 // из текущего кэша — повторно карточки не добавляем.
@@ -1172,7 +1283,7 @@ try {
                     retrying_pages--;
                 }
 
-                requestList('quick', offset, function (error, data) {
+                requestList(kind, 'quick', offset, function (error, data) {
                     var page;
                     var retryable;
                     var prefix_matches;
@@ -1209,6 +1320,11 @@ try {
 
                     if (!page) {
                         abortPage(offset, data, graphqlMessage(data));
+                        return;
+                    }
+
+                    if (page.unsupported) {
+                        abortPage(offset, null, 'Просмотрено: обновите прокси Worker до версии 7');
                         return;
                     }
 
@@ -1254,22 +1370,25 @@ try {
         requestPage(0, force || check);
     }
 
-    function full(params, oncomplete, onerror) {
-        var cached = getCachedMovies();
+    function full(kind, params, oncomplete, onerror) {
+        var conf = listConf(kind);
+        var cached = getCachedMovies(kind);
         var served = false;
         var timer = null;
 
-        auto_resume_count = 0;
+        kind = conf.kind;
+
+        syncState(kind).auto_resume_count = 0;
 
         if (cached.length) {
             oncomplete(apiResponse(cached));
 
             // Если список уже полный, после открытия проверяем только
             // первую страницу. Остальные 34 не трогаем без изменений.
-            if (Number(Lampa.Storage.get(LAST_SYNC_KEY, 0))) syncList({ check: true });
-            else syncList({});
+            if (Number(Lampa.Storage.get(conf.lastSync, 0))) syncList(kind, { check: true });
+            else syncList(kind, {});
 
-            startEnrichment();
+            startEnrichment(kind);
             return;
         }
 
@@ -1291,29 +1410,23 @@ try {
         timer = setTimeout(function () {
             timer = null;
             log('Cold start timeout');
-            serve(apiResponse(getCachedMovies()));
+            serve(apiResponse(getCachedMovies(kind)));
         }, COLD_TIMEOUT);
 
-        syncList({ cold: true, onFirst: serve });
-        startEnrichment();
+        syncList(kind, { cold: true, onFirst: serve });
+        startEnrichment(kind);
     }
 
     function clear() {
         network.clear();
     }
-    var Api = {
-        full: full,
-        clear: clear,
-        refresh: function () {
-            manualRefresh();
-        }
-    };
 
     // ---------------------------------------------------------------------
     // Компонент
     // ---------------------------------------------------------------------
 
     var active_comp = null;
+    var active_list_kind = LIST_PLANNED;
     var refresh_button = null;
     var refresh_click_at = 0;
 
@@ -1322,7 +1435,7 @@ try {
     }
 
     function lastSyncText() {
-        var last = Number(Lampa.Storage.get(LAST_SYNC_KEY, 0)) || 0;
+        var last = Number(Lampa.Storage.get(listConf(active_list_kind).lastSync, 0)) || 0;
         var date;
         var now;
 
@@ -1411,7 +1524,7 @@ try {
             if (Date.now() - refresh_click_at < 350) return;
             refresh_click_at = Date.now();
 
-            manualRefresh();
+            manualRefresh(active_list_kind);
         }
 
         button.on('hover:enter click', action);
@@ -1432,14 +1545,16 @@ try {
         refresh_button = null;
     }
 
-    function manualRefresh() {
-        if (sync_state.running) {
+    function manualRefresh(kind) {
+        kind = listConf(kind).kind;
+
+        if (syncState(kind).running) {
             notify('Кинопоиск: обновление уже идёт');
             return;
         }
 
         updateRefreshState(true);
-        syncList({ force: true, manual: true });
+        syncList(kind, { force: true, manual: true });
     }
 
     function prepareRender(items) {
@@ -1489,11 +1604,15 @@ try {
         step();
     }
 
+    function isKinopoiskComponent(name) {
+        return name === LISTS.planned.component || name === LISTS.watched.component;
+    }
+
     function refreshActive() {
         try {
             var current = Lampa.Activity.active();
 
-            if (current && current.component === 'kinopoisk') Lampa.Activity.refresh();
+            if (current && isKinopoiskComponent(current.component)) Lampa.Activity.refresh();
         } catch (e) {}
     }
 
@@ -1503,12 +1622,13 @@ try {
         if (!items || !items.length) return;
 
         if (!comp || comp._kp_destroyed) return;
+        if (comp._kp_list !== itemKind(items[0])) return;
 
         // не трогаем DOM, если пользователь уже ушел с раздела
         try {
             var current = Lampa.Activity.active();
 
-            if (!current || current.component !== 'kinopoisk') return;
+            if (!current || current.component !== listConf(comp._kp_list).component) return;
         } catch (e) {}
 
         if (!comp._kp_built) {
@@ -1546,11 +1666,14 @@ try {
         return card;
     }
 
-    function component(object) {
+    function component(kind, object) {
         var comp = new Lampa.InteractionCategory(object);
         var original_build = comp.build;
         var original_empty = comp.empty;
         var original_destroy = comp.destroy;
+
+        kind = listConf(kind).kind;
+        comp._kp_list = kind;
 
         comp.build = function (data) {
             var has = !!(data && data.results && data.results.length);
@@ -1572,13 +1695,14 @@ try {
 
         comp.create = function () {
             active_comp = comp;
+            active_list_kind = kind;
             comp._kp_built = false;
             comp._kp_empty = false;
 
             mountRefreshButton();
             comp._kp_refresh_button = refresh_button;
 
-            Api.full(object, function (data) {
+            full(kind, object, function (data) {
                 var results;
                 var first;
 
@@ -1598,10 +1722,12 @@ try {
         };
 
         comp.nextPageReuest = function (object, resolve, reject) {
-            resolve(apiResponse(getCachedMovies()));
+            resolve(apiResponse(getCachedMovies(kind)));
         };
 
-        comp.refreshList = manualRefresh;
+        comp.refreshList = function () {
+            manualRefresh(kind);
+        };
 
         comp.destroy = function () {
             comp._kp_destroyed = true;
@@ -1621,14 +1747,7 @@ try {
     }
 
     if (window.addEventListener) {
-        window.addEventListener('beforeunload', function () {
-            if (save_timer) {
-                clearTimeout(save_timer);
-                save_timer = null;
-
-                Lampa.Storage.set(STORAGE_KEY, getCachedMovies());
-            }
-        });
+        window.addEventListener('beforeunload', flushSaves);
     }
 
     // getting/refreshing oauth kinopoisk token
@@ -1678,9 +1797,10 @@ try {
                 Lampa.Storage.set('kinopoisk_token_expires', data.expires_in * 1000 + Date.now());
                 Lampa.Modal.close();
                 getUserEmail();
-                // после входа список нужно забрать заново, даже если кэш свежий
-                Lampa.Storage.set(LAST_SYNC_KEY, 0);
-                Lampa.Storage.set(LAST_ATTEMPT_KEY, 0);
+                // после входа списки нужно забрать заново, даже если кэш свежий
+                eachList(function (conf) {
+                    resetListSync(conf.kind);
+                });
                 afterAuth(refresh);
 
                 if (callbacks.success) callbacks.success(data);
@@ -1946,10 +2066,16 @@ try {
         }, done);
     }
 
+    function syncAllLists() {
+        eachList(function (conf) {
+            syncList(conf.kind, {});
+        });
+    }
+
     function afterAuth(refresh) {
         // обновление токена не должно открывать мастер настройки
         if (refresh || getStoredProxyUrl()) {
-            syncList({});
+            syncAllLists();
             return;
         }
 
@@ -1964,13 +2090,15 @@ try {
 
                 // без сохраненного адреса не дергаем прокси: иначе уйдем
                 // на автоопределенный адрес GitHub Pages и получим 404
-                if (getStoredProxyUrl()) syncList({});
+                if (getStoredProxyUrl()) syncAllLists();
             });
         }, 500);
     }
 
     function startPlugin() {
-        normalizeCachedPosters();
+        eachList(function (conf) {
+            normalizeCachedPosters(conf.kind);
+        });
 
         function isEnabled() {
             return String(Lampa.Storage.get('kinopoisk_enabled', false)) === 'true';
@@ -1987,53 +2115,87 @@ try {
 
         var manifest = {
             type: 'video',
-            version: '0.7.0',
+            version: '0.8.0',
             name: 'Кинопоиск',
-            description: 'Список "Буду смотреть" через собственный CORS-прокси',
-            component: 'kinopoisk'
+            description: 'Списки «Буду смотреть» и «Просмотрено» через собственный CORS-прокси',
+            component: LISTS.planned.component
         };
         Lampa.Manifest.plugins = manifest;
-        Lampa.Component.add('kinopoisk', component);
 
-        var menu_button = null;
+        eachList(function (conf) {
+            Lampa.Component.add(conf.component, function (object) {
+                return component(conf.kind, object);
+            });
+        });
 
-        function addMenuButton() {
-            if (menu_button && document.body.contains(menu_button[0])) return;
+        var KP_ICON = '<svg width="239" height="239" viewBox="0 0 239 239" fill="currentColor" xmlns="http://www.w3.org/2000/svg" xml:space="preserve"><path fill="currentColor" d="M215 121.415l-99.297-6.644 90.943 36.334a106.416 106.416 0 0 0 8.354-29.69z" /><path fill="currentColor" d="M194.608 171.609C174.933 197.942 143.441 215 107.948 215 48.33 215 0 166.871 0 107.5 0 48.13 48.33 0 107.948 0c35.559 0 67.102 17.122 86.77 43.539l-90.181 48.07L162.57 32.25h-32.169L90.892 86.862V32.25H64.77v150.5h26.123v-54.524l39.509 54.524h32.169l-56.526-57.493 88.564 46.352z" /><path d="M206.646 63.895l-90.308 36.076L215 93.583a106.396 106.396 0 0 0-8.354-29.688z" fill="currentColor"/></svg>';
+        var WATCHED_ICON = '<svg width="239" height="239" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="9.5"/><path d="M7.5 12.4l3 3 6-6.2"/></svg>';
 
-            var button = $("<li class=\"menu__item selector\">\n            <div class=\"menu__ico\">\n                <svg width=\"239\" height=\"239\" viewBox=\"0 0 239 239\" fill=\"currentColor\" xmlns=\"http://www.w3.org/2000/svg\" xml:space=\"preserve\"><path fill=\"currentColor\" d=\"M215 121.415l-99.297-6.644 90.943 36.334a106.416 106.416 0 0 0 8.354-29.69z\" /><path fill=\"currentColor\" d=\"M194.608 171.609C174.933 197.942 143.441 215 107.948 215 48.33 215 0 166.871 0 107.5 0 48.13 48.33 0 107.948 0c35.559 0 67.102 17.122 86.77 43.539l-90.181 48.07L162.57 32.25h-32.169L90.892 86.862V32.25H64.77v150.5h26.123v-54.524l39.509 54.524h32.169l-56.526-57.493 88.564 46.352z\" /><path d=\"M206.646 63.895l-90.308 36.076L215 93.583a106.396 106.396 0 0 0-8.354-29.688z\" fill=\"currentColor\"/></svg>\n            </div>\n            <div class=\"menu__text\">".concat(manifest.name, "</div>\n        </li>"));
+        var menu_buttons = {};
+
+        function showWatched() {
+            var value = Lampa.Storage.get('kinopoisk_show_watched', true);
+
+            return !(value === false || value === 'false' || value === 0 || value === '0');
+        }
+
+        function addMenuButton(kind) {
+            var conf = listConf(kind);
+            var button;
+
+            kind = conf.kind;
+
+            if (menu_buttons[kind] && document.body.contains(menu_buttons[kind][0])) return;
+            if (kind === LIST_WATCHED && !showWatched()) return;
+
+            button = $(
+                '<li class="menu__item selector">' +
+                    '<div class="menu__ico">' + (kind === LIST_WATCHED ? WATCHED_ICON : KP_ICON) + '</div>' +
+                    '<div class="menu__text">' + conf.menu + '</div>' +
+                '</li>'
+            );
             button.on('hover:enter', function() {
                 if(Lampa.Storage.get('kinopoisk_access_token', '') == '') { // initial authorization needed
                     getDeviceCode();
                 }
                 Lampa.Activity.push({
                     url: '',
-                    title: manifest.name,
-                    component: 'kinopoisk',
+                    title: conf.menu,
+                    component: conf.component,
                     page: 1
                 });
             });
             $('.menu .menu__list').eq(0).append(button);
             // $('.head__actions').eq(0).append(button);
 
-            menu_button = button;
-            window.kinopoisk_menu_button = button;
+            menu_buttons[kind] = button;
+            if (kind === LIST_PLANNED) window.kinopoisk_menu_button = button;
         }
 
-        function removeMenuButton() {
-            if (!menu_button) return;
+        function removeMenuButton(kind) {
+            kind = listConf(kind).kind;
 
-            menu_button.remove();
-            menu_button = null;
-            window.kinopoisk_menu_button = null;
+            if (!menu_buttons[kind]) return;
+
+            menu_buttons[kind].remove();
+            menu_buttons[kind] = null;
+
+            if (kind === LIST_PLANNED) window.kinopoisk_menu_button = null;
         }
 
         function syncMenu() {
             if (!isEnabled()) {
-                removeMenuButton();
+                eachList(function (conf) {
+                    removeMenuButton(conf.kind);
+                });
                 return;
             }
 
-            addMenuButton();
+            addMenuButton(LIST_PLANNED);
+
+            if (showWatched()) addMenuButton(LIST_WATCHED);
+            else removeMenuButton(LIST_WATCHED);
+
             refreshTokenIfNeeded();
         }
 
@@ -2062,7 +2224,22 @@ try {
             },
             field: {
                 name: 'Включить',
-                description: 'Показывает раздел «Кинопоиск» в левом меню'
+                description: 'Показывает разделы «Кинопоиск» и «Просмотрено» в левом меню'
+            },
+            onChange: function () {
+                syncMenu();
+            }
+        });
+        Lampa.SettingsApi.addParam({
+            component: 'kinopoisk_settings',
+            param: {
+                name: 'kinopoisk_show_watched',
+                type: 'trigger',
+                default: true
+            },
+            field: {
+                name: 'Показывать «Просмотрено»',
+                description: 'Отдельный пункт меню со списком просмотренных фильмов и сериалов'
             },
             onChange: function () {
                 syncMenu();
@@ -2142,14 +2319,14 @@ try {
                                 Lampa.Storage.set('kinopoisk_email', '');
                                 Lampa.Storage.set('kinopoisk_access_token', '');
                                 Lampa.Storage.set('kinopoisk_refresh_token', '');
-                                Lampa.Storage.set('kinopoisk_token_expires', 0); 
-                                Lampa.Storage.set(LAST_SYNC_KEY, 0);
-                                Lampa.Storage.set(LAST_ATTEMPT_KEY, 0);
-                                // чужой аккаунт не должен показывать старый список
+                                Lampa.Storage.set('kinopoisk_token_expires', 0);
+                                // чужой аккаунт не должен показывать старые списки
                                 enrich_queue = [];
                                 enrich_queued = {};
-                                Lampa.Storage.set(STORAGE_KEY, []);
-                                $('div[data-name="kinopoisk_auth"]').find('.settings-param__name').text('Авторизоваться');                           
+                                eachList(function (conf) {
+                                    clearListCache(conf.kind);
+                                });
+                                $('div[data-name="kinopoisk_auth"]').find('.settings-param__name').text('Авторизоваться');
                             }
 
                             Lampa.Controller.toggle('settings_component');
@@ -2171,7 +2348,7 @@ try {
                 type: 'title'
             },
             field: {
-                name: 'Список Буду смотреть',
+                name: 'Списки',
             }
         })
         Lampa.SettingsApi.addParam({
@@ -2194,17 +2371,17 @@ try {
             },
             field: {
                 name: 'Очистить кэш фильмов',
-                description: 'Необходимо при возникновении проблем'
+                description: 'Очищает оба списка; необходимо при возникновении проблем'
             },
             onChange: () => {
                 enrich_queue = [];
                 enrich_queued = {};
-                Lampa.Storage.set(STORAGE_KEY, []);
-                Lampa.Storage.set(LAST_SYNC_KEY, 0);
-                Lampa.Storage.set(LAST_ATTEMPT_KEY, 0);
+                eachList(function (conf) {
+                    clearListCache(conf.kind);
+                });
                 Lampa.Noty.show('Кэш Кинопоиска очищен');
             }
-        });        
+        });
     }
     if(!window.kinopoisk_ready) startPlugin();
 })();
