@@ -19,6 +19,14 @@
 <channel id="Mir.ru"><display-name>Мир</display-name></channel>
 <channel id="TNT.ru"><display-name>ТНТ</display-name></channel>
 <channel id="MuzTV.ru"><display-name>Муз-ТВ</display-name></channel>
+<channel id="Spas.ru"><display-name>Спас</display-name></channel>
+<channel id="Che.ru"><display-name>Че</display-name></channel>
+<channel id="STSLove.ru"><display-name>СТС Love</display-name></channel>
+<channel id="78.ru"><display-name>78</display-name></channel>
+<channel id="Izvestia.ru"><display-name>Известия</display-name></channel>
+<channel id="Solnce.ru"><display-name>Солнце</display-name></channel>
+<channel id="Mama.ru"><display-name>Мама</display-name></channel>
+<channel id="Mult.ru"><display-name>Мульт</display-name></channel>
 <channel id="U.ru"><display-name>Ю</display-name></channel>
 <programme start="20261202110000 +0300" stop="20261202115500 +0300" channel="5Kanal.ru"><title>т/с Наш спецназ (Прямая наводка)</title></programme>
 <programme start="20261202115500 +0300" stop="20261202124500 +0300" channel="5Kanal.ru"><title>т/с Наш спецназ (Призрак)</title></programme>
@@ -104,6 +112,190 @@
 <programme start="20261204200500 +0300" stop="20261204204500 +0300" channel="5Kanal.ru"><title>т/с След (Мистер Икс)</title></programme>
 <programme start="20261204204500 +0300" stop="20261204213500 +0300" channel="5Kanal.ru"><title>т/с След (Гарденмарины)</title></programme>
 <programme start="20261204213500 +0300" stop="20261204222000 +0300" channel="5Kanal.ru"><title>т/с След (Кукловод)</title></programme>
+<programme start="20261202111000 +0300" stop="20261202114500 +0300" channel="78.ru"><title>Дом советов ┊ 313</title></programme>
+<programme start="20261202114500 +0300" stop="20261202120000 +0300" channel="78.ru"><title>Другой Петербург (Маяки и навигационные знаки)</title></programme>
+<programme start="20261202120000 +0300" stop="20261202121000 +0300" channel="78.ru"><title>Известия 78</title></programme>
+<programme start="20261202121000 +0300" stop="20261202123000 +0300" channel="78.ru"><title>Другой Петербург (Маяки и навигационные знаки)</title></programme>
+<programme start="20261202123000 +0300" stop="20261202130000 +0300" channel="78.ru"><title>Телекурьер</title></programme>
+<programme start="20261202130000 +0300" stop="20261202131000 +0300" channel="78.ru"><title>Происшествия</title></programme>
+<programme start="20261202131000 +0300" stop="20261202133000 +0300" channel="78.ru"><title>Известия 78</title></programme>
+<programme start="20261202133000 +0300" stop="20261202140000 +0300" channel="78.ru"><title>Актуально</title></programme>
+<programme start="20261202140000 +0300" stop="20261202141000 +0300" channel="78.ru"><title>Происшествия</title></programme>
+<programme start="20261202141000 +0300" stop="20261202143000 +0300" channel="78.ru"><title>Известия 78</title></programme>
+<programme start="20261202143000 +0300" stop="20261202150000 +0300" channel="78.ru"><title>Актуально</title></programme>
+<programme start="20261202150000 +0300" stop="20261202151000 +0300" channel="78.ru"><title>Происшествия</title></programme>
+<programme start="20261202151000 +0300" stop="20261202153000 +0300" channel="78.ru"><title>Известия 78</title></programme>
+<programme start="20261202153000 +0300" stop="20261202160000 +0300" channel="78.ru"><title>д/с Большое кино (Три плюс два)</title></programme>
+<programme start="20261202160000 +0300" stop="20261202163000 +0300" channel="78.ru"><title>Актуально</title></programme>
+<programme start="20261202163000 +0300" stop="20261202170000 +0300" channel="78.ru"><title>Актуально</title></programme>
+<programme start="20261202170000 +0300" stop="20261202171500 +0300" channel="78.ru"><title>Происшествия</title></programme>
+<programme start="20261202171500 +0300" stop="20261202180000 +0300" channel="78.ru"><title>д/с Советские мафии (Глухое дело)</title></programme>
+<programme start="20261202180000 +0300" stop="20261202190000 +0300" channel="78.ru"><title>Известия 78</title></programme>
+<programme start="20261202190000 +0300" stop="20261202191000 +0300" channel="78.ru"><title>Патруль 78</title></programme>
+<programme start="20261202191000 +0300" stop="20261202193000 +0300" channel="78.ru"><title>Происшествия</title></programme>
+<programme start="20261202193000 +0300" stop="20261202200000 +0300" channel="78.ru"><title>д/с Легенды Ленфильма (О фильме Трое в лодке, не считая собаки)</title></programme>
+<programme start="20261202200000 +0300" stop="20261202220000 +0300" channel="78.ru"><title>Вечернее шоу</title></programme>
+<programme start="20261202220000 +0300" stop="20261202223000 +0300" channel="78.ru"><title>Андрей Кивинов. Дело №… ┊ 11</title></programme>
+<programme start="20261202223000 +0300" stop="20261202224000 +0300" channel="78.ru"><title>Патруль 78</title></programme>
+<programme start="20261202224000 +0300" stop="20261202233000 +0300" channel="78.ru"><title>д/с Загадки века (Светлана Аллилуева. Побег по расчету)</title></programme>
+<programme start="20261202233000 +0300" stop="20261203000000 +0300" channel="78.ru"><title>д/с Петербургские маньяки (Потрошительница Яга)</title></programme>
+<programme start="20261203000000 +0300" stop="20261203015500 +0300" channel="78.ru"><title>Вечернее шоу</title></programme>
+<programme start="20261203015500 +0300" stop="20261203023500 +0300" channel="78.ru"><title>д/с Советские мафии (Волшебники Изумрудного города)</title></programme>
+<programme start="20261203023500 +0300" stop="20261203031500 +0300" channel="78.ru"><title>д/с Улика из прошлого (Выстрел с последствиями. Зачем убили Кирова?)</title></programme>
+<programme start="20261203031500 +0300" stop="20261203040000 +0300" channel="78.ru"><title>д/с Загадки века (Последний вираж Фрэнсиса Гэри Пауэрса)</title></programme>
+<programme start="20261203040000 +0300" stop="20261203050000 +0300" channel="78.ru"><title>Актуально</title></programme>
+<programme start="20261203050000 +0300" stop="20261203053000 +0300" channel="78.ru"><title>Не вопрос (Горько, пыль, виноград, сказки, скатертью дорога)</title></programme>
+<programme start="20261203053000 +0300" stop="20261203060000 +0300" channel="78.ru"><title>Дом советов (Пластиковые зажимы, резиновые сапоги, закуска из цукини)</title></programme>
+<programme start="20261203060000 +0300" stop="20261203100000 +0300" channel="78.ru"><title>Утреннее шоу</title></programme>
+<programme start="20261203100000 +0300" stop="20261203101000 +0300" channel="78.ru"><title>Происшествия</title></programme>
+<programme start="20261203101000 +0300" stop="20261203110000 +0300" channel="78.ru"><title>Здоровье ┊ 241</title></programme>
+<programme start="20261203110000 +0300" stop="20261203111000 +0300" channel="78.ru"><title>Известия 78</title></programme>
+<programme start="20261203111000 +0300" stop="20261203114500 +0300" channel="78.ru"><title>Гид 78 (Рестораны Петербурга)</title></programme>
+<programme start="20261203114500 +0300" stop="20261203120000 +0300" channel="78.ru"><title>Другой Петербург (Религиозный стрит-арт)</title></programme>
+<programme start="20261203120000 +0300" stop="20261203121000 +0300" channel="78.ru"><title>Известия 78</title></programme>
+<programme start="20261203121000 +0300" stop="20261203123000 +0300" channel="78.ru"><title>Другой Петербург (Религиозный стрит-арт)</title></programme>
+<programme start="20261203123000 +0300" stop="20261203130000 +0300" channel="78.ru"><title>Телекурьер</title></programme>
+<programme start="20261203130000 +0300" stop="20261203131000 +0300" channel="78.ru"><title>Происшествия</title></programme>
+<programme start="20261203131000 +0300" stop="20261203133000 +0300" channel="78.ru"><title>Известия 78</title></programme>
+<programme start="20261203133000 +0300" stop="20261203140000 +0300" channel="78.ru"><title>Актуально</title></programme>
+<programme start="20261203140000 +0300" stop="20261203141000 +0300" channel="78.ru"><title>Происшествия</title></programme>
+<programme start="20261203141000 +0300" stop="20261203143000 +0300" channel="78.ru"><title>Известия 78</title></programme>
+<programme start="20261203143000 +0300" stop="20261203150000 +0300" channel="78.ru"><title>Актуально</title></programme>
+<programme start="20261203150000 +0300" stop="20261203151000 +0300" channel="78.ru"><title>Происшествия</title></programme>
+<programme start="20261203151000 +0300" stop="20261203153000 +0300" channel="78.ru"><title>Известия 78</title></programme>
+<programme start="20261203153000 +0300" stop="20261203160000 +0300" channel="78.ru"><title>д/с Большое кино (Гусарская баллада)</title></programme>
+<programme start="20261203160000 +0300" stop="20261203163000 +0300" channel="78.ru"><title>Актуально</title></programme>
+<programme start="20261203163000 +0300" stop="20261203170000 +0300" channel="78.ru"><title>Актуально</title></programme>
+<programme start="20261203170000 +0300" stop="20261203171500 +0300" channel="78.ru"><title>Происшествия</title></programme>
+<programme start="20261203171500 +0300" stop="20261203180000 +0300" channel="78.ru"><title>д/с Советские мафии (Волшебники Изумрудного города)</title></programme>
+<programme start="20261203180000 +0300" stop="20261203190000 +0300" channel="78.ru"><title>Известия 78</title></programme>
+<programme start="20261203190000 +0300" stop="20261203191000 +0300" channel="78.ru"><title>Патруль 78</title></programme>
+<programme start="20261203191000 +0300" stop="20261203193000 +0300" channel="78.ru"><title>Происшествия</title></programme>
+<programme start="20261203193000 +0300" stop="20261203200000 +0300" channel="78.ru"><title>д/с Легенды Ленфильма ┊ 27</title></programme>
+<programme start="20261203200000 +0300" stop="20261203220000 +0300" channel="78.ru"><title>Вечернее шоу</title></programme>
+<programme start="20261203220000 +0300" stop="20261203221000 +0300" channel="78.ru"><title>Патруль 78</title></programme>
+<programme start="20261203221000 +0300" stop="20261203224000 +0300" channel="78.ru"><title>д/с Большое кино (Бриллиантовая рука)</title></programme>
+<programme start="20261203224000 +0300" stop="20261203233000 +0300" channel="78.ru"><title>д/с Загадки века (Последний вираж Фрэнсиса Гэри Пауэрса)</title></programme>
+<programme start="20261203233000 +0300" stop="20261204000000 +0300" channel="78.ru"><title>д/с Петербургские маньяки (Таксист-садист)</title></programme>
+<programme start="20261204000000 +0300" stop="20261204015500 +0300" channel="78.ru"><title>Вечернее шоу</title></programme>
+<programme start="20261204015500 +0300" stop="20261204023500 +0300" channel="78.ru"><title>д/с Советские мафии (Война черных антикваров)</title></programme>
+<programme start="20261204023500 +0300" stop="20261204031500 +0300" channel="78.ru"><title>д/с Улика из прошлого (Украденные шедевры. Мародерство под VIP-заказ)</title></programme>
+<programme start="20261204031500 +0300" stop="20261204040000 +0300" channel="78.ru"><title>д/с Загадки века (Никола Тесла. Гений или мистификатор?)</title></programme>
+<programme start="20261204040000 +0300" stop="20261204050000 +0300" channel="78.ru"><title>Актуально</title></programme>
+<programme start="20261204050000 +0300" stop="20261204053000 +0300" channel="78.ru"><title>Не вопрос (Память, брови, вкусные фразеологизмы, мухи)</title></programme>
+<programme start="20261204053000 +0300" stop="20261204060000 +0300" channel="78.ru"><title>Дом советов (Пятна от лака, средства для прочистки труб, французский омлет)</title></programme>
+<programme start="20261204060000 +0300" stop="20261204100000 +0300" channel="78.ru"><title>Утреннее шоу</title></programme>
+<programme start="20261204100000 +0300" stop="20261204101000 +0300" channel="78.ru"><title>Происшествия</title></programme>
+<programme start="20261204101000 +0300" stop="20261204110000 +0300" channel="78.ru"><title>Здоровье ┊ 261</title></programme>
+<programme start="20261204110000 +0300" stop="20261204111000 +0300" channel="78.ru"><title>Известия 78</title></programme>
+<programme start="20261204111000 +0300" stop="20261204114500 +0300" channel="78.ru"><title>Дом советов (Выбираем домашний фарш и готовим фрикадельки)</title></programme>
+<programme start="20261204114500 +0300" stop="20261204120000 +0300" channel="78.ru"><title>Другой Петербург (Кладбища)</title></programme>
+<programme start="20261204120000 +0300" stop="20261204121000 +0300" channel="78.ru"><title>Известия 78</title></programme>
+<programme start="20261204121000 +0300" stop="20261204123000 +0300" channel="78.ru"><title>Другой Петербург (Кладбища)</title></programme>
+<programme start="20261204123000 +0300" stop="20261204130000 +0300" channel="78.ru"><title>Телекурьер</title></programme>
+<programme start="20261204130000 +0300" stop="20261204131000 +0300" channel="78.ru"><title>Происшествия</title></programme>
+<programme start="20261204131000 +0300" stop="20261204133000 +0300" channel="78.ru"><title>Известия 78</title></programme>
+<programme start="20261204133000 +0300" stop="20261204140000 +0300" channel="78.ru"><title>Актуально</title></programme>
+<programme start="20261204140000 +0300" stop="20261204141000 +0300" channel="78.ru"><title>Происшествия</title></programme>
+<programme start="20261204141000 +0300" stop="20261204143000 +0300" channel="78.ru"><title>Известия 78</title></programme>
+<programme start="20261204143000 +0300" stop="20261204150000 +0300" channel="78.ru"><title>Актуально</title></programme>
+<programme start="20261204150000 +0300" stop="20261204151000 +0300" channel="78.ru"><title>Происшествия</title></programme>
+<programme start="20261204151000 +0300" stop="20261204153000 +0300" channel="78.ru"><title>Известия 78</title></programme>
+<programme start="20261204153000 +0300" stop="20261204160000 +0300" channel="78.ru"><title>д/с Большое кино (Человек-амфибия)</title></programme>
+<programme start="20261204160000 +0300" stop="20261204163000 +0300" channel="78.ru"><title>Актуально</title></programme>
+<programme start="20261204163000 +0300" stop="20261204170000 +0300" channel="78.ru"><title>Актуально</title></programme>
+<programme start="20261204170000 +0300" stop="20261204171500 +0300" channel="78.ru"><title>Происшествия</title></programme>
+<programme start="20261204171500 +0300" stop="20261204180000 +0300" channel="78.ru"><title>д/с Советские мафии (Война черных антикваров)</title></programme>
+<programme start="20261204180000 +0300" stop="20261204190000 +0300" channel="78.ru"><title>Известия 78</title></programme>
+<programme start="20261204190000 +0300" stop="20261204191000 +0300" channel="78.ru"><title>Патруль 78</title></programme>
+<programme start="20261204191000 +0300" stop="20261204193000 +0300" channel="78.ru"><title>Происшествия</title></programme>
+<programme start="20261204193000 +0300" stop="20261204200000 +0300" channel="78.ru"><title>д/с Легенды Ленфильма (О фильме Труффальдино из Бергамо)</title></programme>
+<programme start="20261204200000 +0300" stop="20261204220000 +0300" channel="78.ru"><title>Вечернее шоу</title></programme>
+<programme start="20261202110500 +0300" stop="20261202113000 +0300" channel="Che.ru"><title>Улетная семейка ┊ 17</title></programme>
+<programme start="20261202113000 +0300" stop="20261202120000 +0300" channel="Che.ru"><title>Улетная семейка ┊ 22</title></programme>
+<programme start="20261202120000 +0300" stop="20261202123000 +0300" channel="Che.ru"><title>Улетное видео ┊ 24</title></programme>
+<programme start="20261202123000 +0300" stop="20261202130000 +0300" channel="Che.ru"><title>Улетное видео ┊ 5</title></programme>
+<programme start="20261202130000 +0300" stop="20261202140000 +0300" channel="Che.ru"><title>Решала ┊ 273</title></programme>
+<programme start="20261202140000 +0300" stop="20261202150000 +0300" channel="Che.ru"><title>Решала ┊ 171</title></programme>
+<programme start="20261202150000 +0300" stop="20261202160000 +0300" channel="Che.ru"><title>Решала ┊ 194</title></programme>
+<programme start="20261202160000 +0300" stop="20261202170000 +0300" channel="Che.ru"><title>Охотники ┊ 151</title></programme>
+<programme start="20261202170000 +0300" stop="20261202180000 +0300" channel="Che.ru"><title>Охотники ┊ 59</title></programme>
+<programme start="20261202180000 +0300" stop="20261202190000 +0300" channel="Che.ru"><title>Решала ┊ 316</title></programme>
+<programme start="20261202190000 +0300" stop="20261202200000 +0300" channel="Che.ru"><title>Решала ┊ 287</title></programme>
+<programme start="20261202200000 +0300" stop="20261202202500 +0300" channel="Che.ru"><title>+100500 ┊ 5</title></programme>
+<programme start="20261202202500 +0300" stop="20261202210500 +0300" channel="Che.ru"><title>+100500 ┊ 15</title></programme>
+<programme start="20261202210500 +0300" stop="20261202213500 +0300" channel="Che.ru"><title>+100500 (Перемонтаж)</title></programme>
+<programme start="20261202213500 +0300" stop="20261202220500 +0300" channel="Che.ru"><title>+100500 ┊ 5</title></programme>
+<programme start="20261202220500 +0300" stop="20261202223000 +0300" channel="Che.ru"><title>+100500 ┊ 17</title></programme>
+<programme start="20261202223000 +0300" stop="20261202230000 +0300" channel="Che.ru"><title>+100500 ┊ 11</title></programme>
+<programme start="20261202230000 +0300" stop="20261202233000 +0300" channel="Che.ru"><title>+100500 ┊ 35</title></programme>
+<programme start="20261202233000 +0300" stop="20261203000000 +0300" channel="Che.ru"><title>+100500 ┊ 32</title></programme>
+<programme start="20261203000000 +0300" stop="20261203005500 +0300" channel="Che.ru"><title>Опасные связи ┊ 289</title></programme>
+<programme start="20261203005500 +0300" stop="20261203015500 +0300" channel="Che.ru"><title>Опасные связи ┊ 328</title></programme>
+<programme start="20261203015500 +0300" stop="20261203024000 +0300" channel="Che.ru"><title>Опасные связи ┊ 235</title></programme>
+<programme start="20261203024000 +0300" stop="20261203032500 +0300" channel="Che.ru"><title>Опасные связи ┊ 141</title></programme>
+<programme start="20261203032500 +0300" stop="20261203035000 +0300" channel="Che.ru"><title>Дорожные драмы (Лихая девятка)</title></programme>
+<programme start="20261203035000 +0300" stop="20261203041500 +0300" channel="Che.ru"><title>Дорожные драмы (Отчаянный маршруточник)</title></programme>
+<programme start="20261203041500 +0300" stop="20261203044000 +0300" channel="Che.ru"><title>Дорожные драмы (Опасный маневр)</title></programme>
+<programme start="20261203044000 +0300" stop="20261203052500 +0300" channel="Che.ru"><title>Решала ┊ 95</title></programme>
+<programme start="20261203052500 +0300" stop="20261203061000 +0300" channel="Che.ru"><title>Решала ┊ 96</title></programme>
+<programme start="20261203061000 +0300" stop="20261203070500 +0300" channel="Che.ru"><title>т/с Шелест ┊ 10</title></programme>
+<programme start="20261203070500 +0300" stop="20261203080500 +0300" channel="Che.ru"><title>т/с Шелест ┊ 11</title></programme>
+<programme start="20261203080500 +0300" stop="20261203091000 +0300" channel="Che.ru"><title>т/с Шелест ┊ 12</title></programme>
+<programme start="20261203091000 +0300" stop="20261203093500 +0300" channel="Che.ru"><title>Улетное видео ┊ 29</title></programme>
+<programme start="20261203093500 +0300" stop="20261203100500 +0300" channel="Che.ru"><title>Улетное видео ┊ 30</title></programme>
+<programme start="20261203100500 +0300" stop="20261203103500 +0300" channel="Che.ru"><title>Улетное видео ┊ 66</title></programme>
+<programme start="20261203103500 +0300" stop="20261203110500 +0300" channel="Che.ru"><title>Улетное видео ┊ 52</title></programme>
+<programme start="20261203110500 +0300" stop="20261203113000 +0300" channel="Che.ru"><title>Улетная семейка ┊ 16</title></programme>
+<programme start="20261203113000 +0300" stop="20261203120500 +0300" channel="Che.ru"><title>Улетная семейка ┊ 23</title></programme>
+<programme start="20261203120500 +0300" stop="20261203123000 +0300" channel="Che.ru"><title>Улетное видео ┊ 31</title></programme>
+<programme start="20261203123000 +0300" stop="20261203130500 +0300" channel="Che.ru"><title>Улетное видео ┊ 8</title></programme>
+<programme start="20261203130500 +0300" stop="20261203140500 +0300" channel="Che.ru"><title>Решала ┊ 175</title></programme>
+<programme start="20261203140500 +0300" stop="20261203150500 +0300" channel="Che.ru"><title>Решала ┊ 172</title></programme>
+<programme start="20261203150500 +0300" stop="20261203160500 +0300" channel="Che.ru"><title>Решала ┊ 195</title></programme>
+<programme start="20261203160500 +0300" stop="20261203170500 +0300" channel="Che.ru"><title>Охотники ┊ 152</title></programme>
+<programme start="20261203170500 +0300" stop="20261203180000 +0300" channel="Che.ru"><title>Охотники ┊ 60</title></programme>
+<programme start="20261203180000 +0300" stop="20261203190000 +0300" channel="Che.ru"><title>Решала ┊ 317</title></programme>
+<programme start="20261203190000 +0300" stop="20261203200000 +0300" channel="Che.ru"><title>Решала ┊ 297</title></programme>
+<programme start="20261203200000 +0300" stop="20261203202500 +0300" channel="Che.ru"><title>+100500 ┊ 6</title></programme>
+<programme start="20261203202500 +0300" stop="20261203210500 +0300" channel="Che.ru"><title>+100500 ┊ 17</title></programme>
+<programme start="20261203210500 +0300" stop="20261203213500 +0300" channel="Che.ru"><title>+100500 ┊ 2</title></programme>
+<programme start="20261203213500 +0300" stop="20261203220500 +0300" channel="Che.ru"><title>+100500 ┊ 19</title></programme>
+<programme start="20261203220500 +0300" stop="20261203223500 +0300" channel="Che.ru"><title>+100500 ┊ 7</title></programme>
+<programme start="20261203223500 +0300" stop="20261203230000 +0300" channel="Che.ru"><title>+100500 ┊ 12</title></programme>
+<programme start="20261203230000 +0300" stop="20261203233000 +0300" channel="Che.ru"><title>+100500 ┊ 9</title></programme>
+<programme start="20261203233000 +0300" stop="20261204000000 +0300" channel="Che.ru"><title>+100500 ┊ 29</title></programme>
+<programme start="20261204000000 +0300" stop="20261204005500 +0300" channel="Che.ru"><title>Опасные связи ┊ 290</title></programme>
+<programme start="20261204005500 +0300" stop="20261204015500 +0300" channel="Che.ru"><title>Опасные связи ┊ 245</title></programme>
+<programme start="20261204015500 +0300" stop="20261204024000 +0300" channel="Che.ru"><title>Опасные связи ┊ 228</title></programme>
+<programme start="20261204024000 +0300" stop="20261204032500 +0300" channel="Che.ru"><title>Опасные связи ┊ 142</title></programme>
+<programme start="20261204032500 +0300" stop="20261204035000 +0300" channel="Che.ru"><title>Дорожные драмы (Игра в шашки)</title></programme>
+<programme start="20261204035000 +0300" stop="20261204041500 +0300" channel="Che.ru"><title>Дорожные драмы (Убийца поневоле)</title></programme>
+<programme start="20261204041500 +0300" stop="20261204044000 +0300" channel="Che.ru"><title>Дорожные драмы (Страшный сон)</title></programme>
+<programme start="20261204044000 +0300" stop="20261204052500 +0300" channel="Che.ru"><title>Решала ┊ 97</title></programme>
+<programme start="20261204052500 +0300" stop="20261204061000 +0300" channel="Che.ru"><title>Решала ┊ 98</title></programme>
+<programme start="20261204061000 +0300" stop="20261204070000 +0300" channel="Che.ru"><title>т/с Шелест ┊ 13</title></programme>
+<programme start="20261204070000 +0300" stop="20261204080000 +0300" channel="Che.ru"><title>т/с Шелест ┊ 14</title></programme>
+<programme start="20261204080000 +0300" stop="20261204090500 +0300" channel="Che.ru"><title>т/с Шелест ┊ 15</title></programme>
+<programme start="20261204090500 +0300" stop="20261204100500 +0300" channel="Che.ru"><title>т/с Шелест ┊ 16</title></programme>
+<programme start="20261204100500 +0300" stop="20261204103500 +0300" channel="Che.ru"><title>Улетное видео ┊ 49</title></programme>
+<programme start="20261204103500 +0300" stop="20261204110500 +0300" channel="Che.ru"><title>Улетное видео ┊ 63</title></programme>
+<programme start="20261204110500 +0300" stop="20261204113500 +0300" channel="Che.ru"><title>Улетное видео ┊ 23</title></programme>
+<programme start="20261204113500 +0300" stop="20261204120500 +0300" channel="Che.ru"><title>Улетное видео ┊ 48</title></programme>
+<programme start="20261204120500 +0300" stop="20261204123000 +0300" channel="Che.ru"><title>Улетное видео ┊ 59</title></programme>
+<programme start="20261204123000 +0300" stop="20261204130000 +0300" channel="Che.ru"><title>Улетное видео ┊ 47</title></programme>
+<programme start="20261204130000 +0300" stop="20261204140000 +0300" channel="Che.ru"><title>Решала (Семейная реликвия)</title></programme>
+<programme start="20261204140000 +0300" stop="20261204150000 +0300" channel="Che.ru"><title>Решала ┊ 197</title></programme>
+<programme start="20261204150000 +0300" stop="20261204160000 +0300" channel="Che.ru"><title>Решала ┊ 230</title></programme>
+<programme start="20261204160000 +0300" stop="20261204170000 +0300" channel="Che.ru"><title>Решала ┊ 222</title></programme>
+<programme start="20261204170000 +0300" stop="20261204180000 +0300" channel="Che.ru"><title>Решала ┊ 315</title></programme>
+<programme start="20261204180000 +0300" stop="20261204190000 +0300" channel="Che.ru"><title>Решала ┊ 309</title></programme>
+<programme start="20261204190000 +0300" stop="20261204192500 +0300" channel="Che.ru"><title>+100500 ┊ 7</title></programme>
+<programme start="20261204192500 +0300" stop="20261204195500 +0300" channel="Che.ru"><title>+100500 ┊ 6</title></programme>
+<programme start="20261204195500 +0300" stop="20261204202500 +0300" channel="Che.ru"><title>+100500 ┊ 14</title></programme>
+<programme start="20261204202500 +0300" stop="20261204210500 +0300" channel="Che.ru"><title>+100500 ┊ 10</title></programme>
+<programme start="20261204210500 +0300" stop="20261204213500 +0300" channel="Che.ru"><title>+100500 ┊ 18</title></programme>
+<programme start="20261204213500 +0300" stop="20261204220500 +0300" channel="Che.ru"><title>+100500 ┊ 8</title></programme>
 <programme start="20261202110000 +0300" stop="20261202113400 +0300" channel="Domashniy.ru"><title>т/с Прости меня… (Второй номер)</title></programme>
 <programme start="20261202113400 +0300" stop="20261202120500 +0300" channel="Domashniy.ru"><title>т/с Прости меня… (Кулинарная звезда)</title></programme>
 <programme start="20261202120500 +0300" stop="20261202122900 +0300" channel="Domashniy.ru"><title>т/с Беду отведу (Молот гнева)</title></programme>
@@ -185,7 +377,537 @@
 <programme start="20261204194800 +0300" stop="20261204203600 +0300" channel="Domashniy.ru"><title>т/с Весна на школьной улице ┊ 2</title></programme>
 <programme start="20261204203600 +0300" stop="20261204212400 +0300" channel="Domashniy.ru"><title>т/с Весна на школьной улице ┊ 3</title></programme>
 <programme start="20261204212400 +0300" stop="20261204230500 +0300" channel="Domashniy.ru"><title>т/с Весна на школьной улице ┊ 4</title></programme>
-<programme start="20261202104500 +0300" stop="20261202111000 +0300" channel="Karusel.ru"><title>Все, что вы хотели знать… ┊ 21</title></programme>
+<programme start="20261202110000 +0300" stop="20261202111900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261202111900 +0300" stop="20261202112000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261202112000 +0300" stop="20261202112900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261202112900 +0300" stop="20261202113000 +0300" channel="Izvestia.ru"><title>Торги на мосбирже</title></programme>
+<programme start="20261202113000 +0300" stop="20261202113900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261202113900 +0300" stop="20261202114000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261202114000 +0300" stop="20261202115800 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261202115800 +0300" stop="20261202115900 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261202115900 +0300" stop="20261202120000 +0300" channel="Izvestia.ru"><title>Погода</title></programme>
+<programme start="20261202120000 +0300" stop="20261202121900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261202121900 +0300" stop="20261202122000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261202122000 +0300" stop="20261202122900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261202122900 +0300" stop="20261202123000 +0300" channel="Izvestia.ru"><title>Торги на мосбирже</title></programme>
+<programme start="20261202123000 +0300" stop="20261202123900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261202123900 +0300" stop="20261202124000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261202124000 +0300" stop="20261202125800 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261202125800 +0300" stop="20261202125900 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261202125900 +0300" stop="20261202130000 +0300" channel="Izvestia.ru"><title>Погода</title></programme>
+<programme start="20261202130000 +0300" stop="20261202131900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261202131900 +0300" stop="20261202132000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261202132000 +0300" stop="20261202132900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261202132900 +0300" stop="20261202133000 +0300" channel="Izvestia.ru"><title>Торги на мосбирже</title></programme>
+<programme start="20261202133000 +0300" stop="20261202133900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261202133900 +0300" stop="20261202134000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261202134000 +0300" stop="20261202135800 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261202135800 +0300" stop="20261202135900 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261202135900 +0300" stop="20261202140000 +0300" channel="Izvestia.ru"><title>Погода</title></programme>
+<programme start="20261202140000 +0300" stop="20261202141900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261202141900 +0300" stop="20261202142000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261202142000 +0300" stop="20261202142900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261202142900 +0300" stop="20261202143000 +0300" channel="Izvestia.ru"><title>Торги на мосбирже</title></programme>
+<programme start="20261202143000 +0300" stop="20261202143900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261202143900 +0300" stop="20261202144000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261202144000 +0300" stop="20261202145800 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261202145800 +0300" stop="20261202145900 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261202145900 +0300" stop="20261202150000 +0300" channel="Izvestia.ru"><title>Погода</title></programme>
+<programme start="20261202150000 +0300" stop="20261202151900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261202151900 +0300" stop="20261202152000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261202152000 +0300" stop="20261202152900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261202152900 +0300" stop="20261202153000 +0300" channel="Izvestia.ru"><title>Торги на мосбирже</title></programme>
+<programme start="20261202153000 +0300" stop="20261202153900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261202153900 +0300" stop="20261202154000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261202154000 +0300" stop="20261202155800 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261202155800 +0300" stop="20261202155900 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261202155900 +0300" stop="20261202160000 +0300" channel="Izvestia.ru"><title>Погода</title></programme>
+<programme start="20261202160000 +0300" stop="20261202161900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261202161900 +0300" stop="20261202162000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261202162000 +0300" stop="20261202162900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261202162900 +0300" stop="20261202163000 +0300" channel="Izvestia.ru"><title>Торги на мосбирже</title></programme>
+<programme start="20261202163000 +0300" stop="20261202163900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261202163900 +0300" stop="20261202164000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261202164000 +0300" stop="20261202165800 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261202165800 +0300" stop="20261202165900 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261202165900 +0300" stop="20261202170000 +0300" channel="Izvestia.ru"><title>Погода</title></programme>
+<programme start="20261202170000 +0300" stop="20261202171900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261202171900 +0300" stop="20261202172000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261202172000 +0300" stop="20261202172900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261202172900 +0300" stop="20261202173000 +0300" channel="Izvestia.ru"><title>Торги на мосбирже</title></programme>
+<programme start="20261202173000 +0300" stop="20261202173900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261202173900 +0300" stop="20261202174000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261202174000 +0300" stop="20261202175800 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261202175800 +0300" stop="20261202175900 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261202175900 +0300" stop="20261202180000 +0300" channel="Izvestia.ru"><title>Погода</title></programme>
+<programme start="20261202180000 +0300" stop="20261202181900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261202181900 +0300" stop="20261202182000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261202182000 +0300" stop="20261202182900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261202182900 +0300" stop="20261202183000 +0300" channel="Izvestia.ru"><title>Торги на мосбирже</title></programme>
+<programme start="20261202183000 +0300" stop="20261202183900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261202183900 +0300" stop="20261202184000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261202184000 +0300" stop="20261202185800 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261202185800 +0300" stop="20261202185900 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261202185900 +0300" stop="20261202190000 +0300" channel="Izvestia.ru"><title>Погода</title></programme>
+<programme start="20261202190000 +0300" stop="20261202191900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261202191900 +0300" stop="20261202192000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261202192000 +0300" stop="20261202192900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261202192900 +0300" stop="20261202193000 +0300" channel="Izvestia.ru"><title>Торги на мосбирже</title></programme>
+<programme start="20261202193000 +0300" stop="20261202193900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261202193900 +0300" stop="20261202194000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261202194000 +0300" stop="20261202195800 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261202195800 +0300" stop="20261202195900 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261202195900 +0300" stop="20261202200000 +0300" channel="Izvestia.ru"><title>Погода</title></programme>
+<programme start="20261202200000 +0300" stop="20261202201900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261202201900 +0300" stop="20261202202000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261202202000 +0300" stop="20261202202900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261202202900 +0300" stop="20261202203000 +0300" channel="Izvestia.ru"><title>Итоги Биржевого дня</title></programme>
+<programme start="20261202203000 +0300" stop="20261202203900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261202203900 +0300" stop="20261202204000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261202204000 +0300" stop="20261202205800 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261202205800 +0300" stop="20261202205900 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261202205900 +0300" stop="20261202210000 +0300" channel="Izvestia.ru"><title>Погода</title></programme>
+<programme start="20261202210000 +0300" stop="20261202211900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261202211900 +0300" stop="20261202212000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261202212000 +0300" stop="20261202212900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261202212900 +0300" stop="20261202213000 +0300" channel="Izvestia.ru"><title>Итоги Биржевого дня</title></programme>
+<programme start="20261202213000 +0300" stop="20261202213900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261202213900 +0300" stop="20261202214000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261202214000 +0300" stop="20261202215800 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261202215800 +0300" stop="20261202215900 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261202215900 +0300" stop="20261202220000 +0300" channel="Izvestia.ru"><title>Погода</title></programme>
+<programme start="20261202220000 +0300" stop="20261202221900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261202221900 +0300" stop="20261202222000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261202222000 +0300" stop="20261202222900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261202222900 +0300" stop="20261202223000 +0300" channel="Izvestia.ru"><title>Итоги Биржевого дня</title></programme>
+<programme start="20261202223000 +0300" stop="20261202223900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261202223900 +0300" stop="20261202224000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261202224000 +0300" stop="20261202225800 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261202225800 +0300" stop="20261202225900 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261202225900 +0300" stop="20261202230000 +0300" channel="Izvestia.ru"><title>Погода</title></programme>
+<programme start="20261202230000 +0300" stop="20261202231900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261202231900 +0300" stop="20261202232000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261202232000 +0300" stop="20261202232900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261202232900 +0300" stop="20261202233000 +0300" channel="Izvestia.ru"><title>Итоги Биржевого дня</title></programme>
+<programme start="20261202233000 +0300" stop="20261202233900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261202233900 +0300" stop="20261202234000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261202234000 +0300" stop="20261202235800 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261202235800 +0300" stop="20261202235900 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261202235900 +0300" stop="20261203000000 +0300" channel="Izvestia.ru"><title>Погода</title></programme>
+<programme start="20261203000000 +0300" stop="20261203001900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203001900 +0300" stop="20261203002000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261203002000 +0300" stop="20261203002900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203002900 +0300" stop="20261203003000 +0300" channel="Izvestia.ru"><title>Итоги Биржевого дня</title></programme>
+<programme start="20261203003000 +0300" stop="20261203003900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203003900 +0300" stop="20261203004000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261203004000 +0300" stop="20261203005800 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203005800 +0300" stop="20261203005900 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261203005900 +0300" stop="20261203010000 +0300" channel="Izvestia.ru"><title>Погода</title></programme>
+<programme start="20261203010000 +0300" stop="20261203011900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203011900 +0300" stop="20261203012000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261203012000 +0300" stop="20261203012900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203012900 +0300" stop="20261203013000 +0300" channel="Izvestia.ru"><title>Итоги Биржевого дня</title></programme>
+<programme start="20261203013000 +0300" stop="20261203013900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203013900 +0300" stop="20261203014000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261203014000 +0300" stop="20261203015800 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203015800 +0300" stop="20261203015900 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261203015900 +0300" stop="20261203020000 +0300" channel="Izvestia.ru"><title>Погода</title></programme>
+<programme start="20261203020000 +0300" stop="20261203021900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203021900 +0300" stop="20261203022000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261203022000 +0300" stop="20261203022900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203022900 +0300" stop="20261203023000 +0300" channel="Izvestia.ru"><title>Итоги Биржевого дня</title></programme>
+<programme start="20261203023000 +0300" stop="20261203023900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203023900 +0300" stop="20261203024000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261203024000 +0300" stop="20261203025800 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203025800 +0300" stop="20261203025900 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261203025900 +0300" stop="20261203030000 +0300" channel="Izvestia.ru"><title>Погода</title></programme>
+<programme start="20261203030000 +0300" stop="20261203031900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203031900 +0300" stop="20261203032000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261203032000 +0300" stop="20261203032900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203032900 +0300" stop="20261203033000 +0300" channel="Izvestia.ru"><title>Итоги Биржевого дня</title></programme>
+<programme start="20261203033000 +0300" stop="20261203033900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203033900 +0300" stop="20261203034000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261203034000 +0300" stop="20261203035800 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203035800 +0300" stop="20261203035900 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261203035900 +0300" stop="20261203040000 +0300" channel="Izvestia.ru"><title>Погода</title></programme>
+<programme start="20261203040000 +0300" stop="20261203041900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203041900 +0300" stop="20261203042000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261203042000 +0300" stop="20261203042900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203042900 +0300" stop="20261203043000 +0300" channel="Izvestia.ru"><title>Итоги Биржевого дня</title></programme>
+<programme start="20261203043000 +0300" stop="20261203043900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203043900 +0300" stop="20261203044000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261203044000 +0300" stop="20261203045800 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203045800 +0300" stop="20261203045900 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261203045900 +0300" stop="20261203050000 +0300" channel="Izvestia.ru"><title>Погода</title></programme>
+<programme start="20261203050000 +0300" stop="20261203051900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203051900 +0300" stop="20261203052000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261203052000 +0300" stop="20261203052900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203052900 +0300" stop="20261203053000 +0300" channel="Izvestia.ru"><title>Итоги Биржевого дня</title></programme>
+<programme start="20261203053000 +0300" stop="20261203053900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203053900 +0300" stop="20261203054000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261203054000 +0300" stop="20261203055800 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203055800 +0300" stop="20261203055900 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261203055900 +0300" stop="20261203060000 +0300" channel="Izvestia.ru"><title>Погода</title></programme>
+<programme start="20261203060000 +0300" stop="20261203061900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203061900 +0300" stop="20261203062000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261203062000 +0300" stop="20261203062900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203062900 +0300" stop="20261203063000 +0300" channel="Izvestia.ru"><title>Итоги Биржевого дня</title></programme>
+<programme start="20261203063000 +0300" stop="20261203063900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203063900 +0300" stop="20261203064000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261203064000 +0300" stop="20261203065800 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203065800 +0300" stop="20261203065900 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261203065900 +0300" stop="20261203070000 +0300" channel="Izvestia.ru"><title>Погода</title></programme>
+<programme start="20261203070000 +0300" stop="20261203071900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203071900 +0300" stop="20261203072000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261203072000 +0300" stop="20261203072900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203072900 +0300" stop="20261203073000 +0300" channel="Izvestia.ru"><title>Торги на мосбирже</title></programme>
+<programme start="20261203073000 +0300" stop="20261203073900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203073900 +0300" stop="20261203074000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261203074000 +0300" stop="20261203075800 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203075800 +0300" stop="20261203075900 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261203075900 +0300" stop="20261203080000 +0300" channel="Izvestia.ru"><title>Погода</title></programme>
+<programme start="20261203080000 +0300" stop="20261203081900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203081900 +0300" stop="20261203082000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261203082000 +0300" stop="20261203082900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203082900 +0300" stop="20261203083000 +0300" channel="Izvestia.ru"><title>Торги на мосбирже</title></programme>
+<programme start="20261203083000 +0300" stop="20261203083900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203083900 +0300" stop="20261203084000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261203084000 +0300" stop="20261203085800 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203085800 +0300" stop="20261203085900 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261203085900 +0300" stop="20261203090000 +0300" channel="Izvestia.ru"><title>Погода</title></programme>
+<programme start="20261203090000 +0300" stop="20261203091900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203091900 +0300" stop="20261203092000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261203092000 +0300" stop="20261203092900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203092900 +0300" stop="20261203093000 +0300" channel="Izvestia.ru"><title>Торги на мосбирже</title></programme>
+<programme start="20261203093000 +0300" stop="20261203093900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203093900 +0300" stop="20261203094000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261203094000 +0300" stop="20261203095800 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203095800 +0300" stop="20261203095900 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261203095900 +0300" stop="20261203100000 +0300" channel="Izvestia.ru"><title>Погода</title></programme>
+<programme start="20261203100000 +0300" stop="20261203101900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203101900 +0300" stop="20261203102000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261203102000 +0300" stop="20261203102900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203102900 +0300" stop="20261203103000 +0300" channel="Izvestia.ru"><title>Торги на мосбирже</title></programme>
+<programme start="20261203103000 +0300" stop="20261203103900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203103900 +0300" stop="20261203104000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261203104000 +0300" stop="20261203105800 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203105800 +0300" stop="20261203105900 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261203105900 +0300" stop="20261203110000 +0300" channel="Izvestia.ru"><title>Погода</title></programme>
+<programme start="20261203110000 +0300" stop="20261203111900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203111900 +0300" stop="20261203112000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261203112000 +0300" stop="20261203112900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203112900 +0300" stop="20261203113000 +0300" channel="Izvestia.ru"><title>Торги на мосбирже</title></programme>
+<programme start="20261203113000 +0300" stop="20261203113900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203113900 +0300" stop="20261203114000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261203114000 +0300" stop="20261203115800 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203115800 +0300" stop="20261203115900 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261203115900 +0300" stop="20261203120000 +0300" channel="Izvestia.ru"><title>Погода</title></programme>
+<programme start="20261203120000 +0300" stop="20261203121900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203121900 +0300" stop="20261203122000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261203122000 +0300" stop="20261203122900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203122900 +0300" stop="20261203123000 +0300" channel="Izvestia.ru"><title>Торги на мосбирже</title></programme>
+<programme start="20261203123000 +0300" stop="20261203123900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203123900 +0300" stop="20261203124000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261203124000 +0300" stop="20261203125800 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203125800 +0300" stop="20261203125900 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261203125900 +0300" stop="20261203130000 +0300" channel="Izvestia.ru"><title>Погода</title></programme>
+<programme start="20261203130000 +0300" stop="20261203131900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203131900 +0300" stop="20261203132000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261203132000 +0300" stop="20261203132900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203132900 +0300" stop="20261203133000 +0300" channel="Izvestia.ru"><title>Торги на мосбирже</title></programme>
+<programme start="20261203133000 +0300" stop="20261203133900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203133900 +0300" stop="20261203134000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261203134000 +0300" stop="20261203135800 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203135800 +0300" stop="20261203135900 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261203135900 +0300" stop="20261203140000 +0300" channel="Izvestia.ru"><title>Погода</title></programme>
+<programme start="20261203140000 +0300" stop="20261203141900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203141900 +0300" stop="20261203142000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261203142000 +0300" stop="20261203142900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203142900 +0300" stop="20261203143000 +0300" channel="Izvestia.ru"><title>Торги на мосбирже</title></programme>
+<programme start="20261203143000 +0300" stop="20261203143900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203143900 +0300" stop="20261203144000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261203144000 +0300" stop="20261203145800 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203145800 +0300" stop="20261203145900 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261203145900 +0300" stop="20261203150000 +0300" channel="Izvestia.ru"><title>Погода</title></programme>
+<programme start="20261203150000 +0300" stop="20261203151900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203151900 +0300" stop="20261203152000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261203152000 +0300" stop="20261203152900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203152900 +0300" stop="20261203153000 +0300" channel="Izvestia.ru"><title>Торги на мосбирже</title></programme>
+<programme start="20261203153000 +0300" stop="20261203153900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203153900 +0300" stop="20261203154000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261203154000 +0300" stop="20261203155800 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203155800 +0300" stop="20261203155900 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261203155900 +0300" stop="20261203160000 +0300" channel="Izvestia.ru"><title>Погода</title></programme>
+<programme start="20261203160000 +0300" stop="20261203161900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203161900 +0300" stop="20261203162000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261203162000 +0300" stop="20261203162900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203162900 +0300" stop="20261203163000 +0300" channel="Izvestia.ru"><title>Торги на мосбирже</title></programme>
+<programme start="20261203163000 +0300" stop="20261203163900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203163900 +0300" stop="20261203164000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261203164000 +0300" stop="20261203165800 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203165800 +0300" stop="20261203165900 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261203165900 +0300" stop="20261203170000 +0300" channel="Izvestia.ru"><title>Погода</title></programme>
+<programme start="20261203170000 +0300" stop="20261203171900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203171900 +0300" stop="20261203172000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261203172000 +0300" stop="20261203172900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203172900 +0300" stop="20261203173000 +0300" channel="Izvestia.ru"><title>Торги на мосбирже</title></programme>
+<programme start="20261203173000 +0300" stop="20261203173900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203173900 +0300" stop="20261203174000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261203174000 +0300" stop="20261203175800 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203175800 +0300" stop="20261203175900 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261203175900 +0300" stop="20261203180000 +0300" channel="Izvestia.ru"><title>Погода</title></programme>
+<programme start="20261203180000 +0300" stop="20261203181900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203181900 +0300" stop="20261203182000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261203182000 +0300" stop="20261203182900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203182900 +0300" stop="20261203183000 +0300" channel="Izvestia.ru"><title>Торги на мосбирже</title></programme>
+<programme start="20261203183000 +0300" stop="20261203183900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203183900 +0300" stop="20261203184000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261203184000 +0300" stop="20261203185800 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203185800 +0300" stop="20261203185900 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261203185900 +0300" stop="20261203190000 +0300" channel="Izvestia.ru"><title>Погода</title></programme>
+<programme start="20261203190000 +0300" stop="20261203191900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203191900 +0300" stop="20261203192000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261203192000 +0300" stop="20261203192900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203192900 +0300" stop="20261203193000 +0300" channel="Izvestia.ru"><title>Торги на мосбирже</title></programme>
+<programme start="20261203193000 +0300" stop="20261203193900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203193900 +0300" stop="20261203194000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261203194000 +0300" stop="20261203195800 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203195800 +0300" stop="20261203195900 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261203195900 +0300" stop="20261203200000 +0300" channel="Izvestia.ru"><title>Погода</title></programme>
+<programme start="20261203200000 +0300" stop="20261203201900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203201900 +0300" stop="20261203202000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261203202000 +0300" stop="20261203202900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203202900 +0300" stop="20261203203000 +0300" channel="Izvestia.ru"><title>Итоги Биржевого дня</title></programme>
+<programme start="20261203203000 +0300" stop="20261203203900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203203900 +0300" stop="20261203204000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261203204000 +0300" stop="20261203205800 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203205800 +0300" stop="20261203205900 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261203205900 +0300" stop="20261203210000 +0300" channel="Izvestia.ru"><title>Погода</title></programme>
+<programme start="20261203210000 +0300" stop="20261203211900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203211900 +0300" stop="20261203212000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261203212000 +0300" stop="20261203212900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203212900 +0300" stop="20261203213000 +0300" channel="Izvestia.ru"><title>Итоги Биржевого дня</title></programme>
+<programme start="20261203213000 +0300" stop="20261203213900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203213900 +0300" stop="20261203214000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261203214000 +0300" stop="20261203215800 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203215800 +0300" stop="20261203215900 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261203215900 +0300" stop="20261203220000 +0300" channel="Izvestia.ru"><title>Погода</title></programme>
+<programme start="20261203220000 +0300" stop="20261203221900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203221900 +0300" stop="20261203222000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261203222000 +0300" stop="20261203222900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203222900 +0300" stop="20261203223000 +0300" channel="Izvestia.ru"><title>Итоги Биржевого дня</title></programme>
+<programme start="20261203223000 +0300" stop="20261203223900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203223900 +0300" stop="20261203224000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261203224000 +0300" stop="20261203225800 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203225800 +0300" stop="20261203225900 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261203225900 +0300" stop="20261203230000 +0300" channel="Izvestia.ru"><title>Погода</title></programme>
+<programme start="20261203230000 +0300" stop="20261203231900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203231900 +0300" stop="20261203232000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261203232000 +0300" stop="20261203232900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203232900 +0300" stop="20261203233000 +0300" channel="Izvestia.ru"><title>Итоги Биржевого дня</title></programme>
+<programme start="20261203233000 +0300" stop="20261203233900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203233900 +0300" stop="20261203234000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261203234000 +0300" stop="20261203235800 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261203235800 +0300" stop="20261203235900 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261203235900 +0300" stop="20261204000000 +0300" channel="Izvestia.ru"><title>Погода</title></programme>
+<programme start="20261204000000 +0300" stop="20261204001900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204001900 +0300" stop="20261204002000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261204002000 +0300" stop="20261204002900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204002900 +0300" stop="20261204003000 +0300" channel="Izvestia.ru"><title>Итоги Биржевого дня</title></programme>
+<programme start="20261204003000 +0300" stop="20261204003900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204003900 +0300" stop="20261204004000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261204004000 +0300" stop="20261204005800 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204005800 +0300" stop="20261204005900 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261204005900 +0300" stop="20261204010000 +0300" channel="Izvestia.ru"><title>Погода</title></programme>
+<programme start="20261204010000 +0300" stop="20261204011900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204011900 +0300" stop="20261204012000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261204012000 +0300" stop="20261204012900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204012900 +0300" stop="20261204013000 +0300" channel="Izvestia.ru"><title>Итоги Биржевого дня</title></programme>
+<programme start="20261204013000 +0300" stop="20261204013900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204013900 +0300" stop="20261204014000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261204014000 +0300" stop="20261204015800 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204015800 +0300" stop="20261204015900 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261204015900 +0300" stop="20261204020000 +0300" channel="Izvestia.ru"><title>Погода</title></programme>
+<programme start="20261204020000 +0300" stop="20261204021900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204021900 +0300" stop="20261204022000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261204022000 +0300" stop="20261204022900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204022900 +0300" stop="20261204023000 +0300" channel="Izvestia.ru"><title>Итоги Биржевого дня</title></programme>
+<programme start="20261204023000 +0300" stop="20261204023900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204023900 +0300" stop="20261204024000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261204024000 +0300" stop="20261204025800 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204025800 +0300" stop="20261204025900 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261204025900 +0300" stop="20261204030000 +0300" channel="Izvestia.ru"><title>Погода</title></programme>
+<programme start="20261204030000 +0300" stop="20261204031900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204031900 +0300" stop="20261204032000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261204032000 +0300" stop="20261204032900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204032900 +0300" stop="20261204033000 +0300" channel="Izvestia.ru"><title>Итоги Биржевого дня</title></programme>
+<programme start="20261204033000 +0300" stop="20261204033900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204033900 +0300" stop="20261204034000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261204034000 +0300" stop="20261204035800 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204035800 +0300" stop="20261204035900 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261204035900 +0300" stop="20261204040000 +0300" channel="Izvestia.ru"><title>Погода</title></programme>
+<programme start="20261204040000 +0300" stop="20261204041900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204041900 +0300" stop="20261204042000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261204042000 +0300" stop="20261204042900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204042900 +0300" stop="20261204043000 +0300" channel="Izvestia.ru"><title>Итоги Биржевого дня</title></programme>
+<programme start="20261204043000 +0300" stop="20261204043900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204043900 +0300" stop="20261204044000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261204044000 +0300" stop="20261204045800 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204045800 +0300" stop="20261204045900 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261204045900 +0300" stop="20261204050000 +0300" channel="Izvestia.ru"><title>Погода</title></programme>
+<programme start="20261204050000 +0300" stop="20261204051900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204051900 +0300" stop="20261204052000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261204052000 +0300" stop="20261204052900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204052900 +0300" stop="20261204053000 +0300" channel="Izvestia.ru"><title>Итоги Биржевого дня</title></programme>
+<programme start="20261204053000 +0300" stop="20261204053900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204053900 +0300" stop="20261204054000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261204054000 +0300" stop="20261204055800 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204055800 +0300" stop="20261204055900 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261204055900 +0300" stop="20261204060000 +0300" channel="Izvestia.ru"><title>Погода</title></programme>
+<programme start="20261204060000 +0300" stop="20261204061900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204061900 +0300" stop="20261204062000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261204062000 +0300" stop="20261204062900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204062900 +0300" stop="20261204063000 +0300" channel="Izvestia.ru"><title>Итоги Биржевого дня</title></programme>
+<programme start="20261204063000 +0300" stop="20261204063900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204063900 +0300" stop="20261204064000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261204064000 +0300" stop="20261204065800 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204065800 +0300" stop="20261204065900 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261204065900 +0300" stop="20261204070000 +0300" channel="Izvestia.ru"><title>Погода</title></programme>
+<programme start="20261204070000 +0300" stop="20261204071900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204071900 +0300" stop="20261204072000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261204072000 +0300" stop="20261204072900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204072900 +0300" stop="20261204073000 +0300" channel="Izvestia.ru"><title>Торги на мосбирже</title></programme>
+<programme start="20261204073000 +0300" stop="20261204073900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204073900 +0300" stop="20261204074000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261204074000 +0300" stop="20261204075800 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204075800 +0300" stop="20261204075900 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261204075900 +0300" stop="20261204080000 +0300" channel="Izvestia.ru"><title>Погода</title></programme>
+<programme start="20261204080000 +0300" stop="20261204081900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204081900 +0300" stop="20261204082000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261204082000 +0300" stop="20261204082900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204082900 +0300" stop="20261204083000 +0300" channel="Izvestia.ru"><title>Торги на мосбирже</title></programme>
+<programme start="20261204083000 +0300" stop="20261204083900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204083900 +0300" stop="20261204084000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261204084000 +0300" stop="20261204085800 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204085800 +0300" stop="20261204085900 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261204085900 +0300" stop="20261204090000 +0300" channel="Izvestia.ru"><title>Погода</title></programme>
+<programme start="20261204090000 +0300" stop="20261204091900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204091900 +0300" stop="20261204092000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261204092000 +0300" stop="20261204092900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204092900 +0300" stop="20261204093000 +0300" channel="Izvestia.ru"><title>Торги на мосбирже</title></programme>
+<programme start="20261204093000 +0300" stop="20261204093900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204093900 +0300" stop="20261204094000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261204094000 +0300" stop="20261204095800 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204095800 +0300" stop="20261204095900 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261204095900 +0300" stop="20261204100000 +0300" channel="Izvestia.ru"><title>Погода</title></programme>
+<programme start="20261204100000 +0300" stop="20261204101900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204101900 +0300" stop="20261204102000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261204102000 +0300" stop="20261204102900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204102900 +0300" stop="20261204103000 +0300" channel="Izvestia.ru"><title>Торги на мосбирже</title></programme>
+<programme start="20261204103000 +0300" stop="20261204103900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204103900 +0300" stop="20261204104000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261204104000 +0300" stop="20261204105800 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204105800 +0300" stop="20261204105900 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261204105900 +0300" stop="20261204110000 +0300" channel="Izvestia.ru"><title>Погода</title></programme>
+<programme start="20261204110000 +0300" stop="20261204111900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204111900 +0300" stop="20261204112000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261204112000 +0300" stop="20261204112900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204112900 +0300" stop="20261204113000 +0300" channel="Izvestia.ru"><title>Торги на мосбирже</title></programme>
+<programme start="20261204113000 +0300" stop="20261204113900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204113900 +0300" stop="20261204114000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261204114000 +0300" stop="20261204115800 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204115800 +0300" stop="20261204115900 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261204115900 +0300" stop="20261204120000 +0300" channel="Izvestia.ru"><title>Погода</title></programme>
+<programme start="20261204120000 +0300" stop="20261204121900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204121900 +0300" stop="20261204122000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261204122000 +0300" stop="20261204122900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204122900 +0300" stop="20261204123000 +0300" channel="Izvestia.ru"><title>Торги на мосбирже</title></programme>
+<programme start="20261204123000 +0300" stop="20261204123900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204123900 +0300" stop="20261204124000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261204124000 +0300" stop="20261204125800 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204125800 +0300" stop="20261204125900 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261204125900 +0300" stop="20261204130000 +0300" channel="Izvestia.ru"><title>Погода</title></programme>
+<programme start="20261204130000 +0300" stop="20261204131900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204131900 +0300" stop="20261204132000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261204132000 +0300" stop="20261204132900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204132900 +0300" stop="20261204133000 +0300" channel="Izvestia.ru"><title>Торги на мосбирже</title></programme>
+<programme start="20261204133000 +0300" stop="20261204133900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204133900 +0300" stop="20261204134000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261204134000 +0300" stop="20261204135800 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204135800 +0300" stop="20261204135900 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261204135900 +0300" stop="20261204140000 +0300" channel="Izvestia.ru"><title>Погода</title></programme>
+<programme start="20261204140000 +0300" stop="20261204141900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204141900 +0300" stop="20261204142000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261204142000 +0300" stop="20261204142900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204142900 +0300" stop="20261204143000 +0300" channel="Izvestia.ru"><title>Торги на мосбирже</title></programme>
+<programme start="20261204143000 +0300" stop="20261204143900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204143900 +0300" stop="20261204144000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261204144000 +0300" stop="20261204145800 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204145800 +0300" stop="20261204145900 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261204145900 +0300" stop="20261204150000 +0300" channel="Izvestia.ru"><title>Погода</title></programme>
+<programme start="20261204150000 +0300" stop="20261204151900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204151900 +0300" stop="20261204152000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261204152000 +0300" stop="20261204152900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204152900 +0300" stop="20261204153000 +0300" channel="Izvestia.ru"><title>Торги на мосбирже</title></programme>
+<programme start="20261204153000 +0300" stop="20261204153900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204153900 +0300" stop="20261204154000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261204154000 +0300" stop="20261204155800 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204155800 +0300" stop="20261204155900 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261204155900 +0300" stop="20261204160000 +0300" channel="Izvestia.ru"><title>Погода</title></programme>
+<programme start="20261204160000 +0300" stop="20261204161900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204161900 +0300" stop="20261204162000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261204162000 +0300" stop="20261204162900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204162900 +0300" stop="20261204163000 +0300" channel="Izvestia.ru"><title>Торги на мосбирже</title></programme>
+<programme start="20261204163000 +0300" stop="20261204163900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204163900 +0300" stop="20261204164000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261204164000 +0300" stop="20261204165800 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204165800 +0300" stop="20261204165900 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261204165900 +0300" stop="20261204170000 +0300" channel="Izvestia.ru"><title>Погода</title></programme>
+<programme start="20261204170000 +0300" stop="20261204171900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204171900 +0300" stop="20261204172000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261204172000 +0300" stop="20261204172900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204172900 +0300" stop="20261204173000 +0300" channel="Izvestia.ru"><title>Торги на мосбирже</title></programme>
+<programme start="20261204173000 +0300" stop="20261204173900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204173900 +0300" stop="20261204174000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261204174000 +0300" stop="20261204175800 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204175800 +0300" stop="20261204175900 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261204175900 +0300" stop="20261204180000 +0300" channel="Izvestia.ru"><title>Погода</title></programme>
+<programme start="20261204180000 +0300" stop="20261204181900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204181900 +0300" stop="20261204182000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261204182000 +0300" stop="20261204182900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204182900 +0300" stop="20261204183000 +0300" channel="Izvestia.ru"><title>Торги на мосбирже</title></programme>
+<programme start="20261204183000 +0300" stop="20261204183900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204183900 +0300" stop="20261204184000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261204184000 +0300" stop="20261204185800 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204185800 +0300" stop="20261204185900 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261204185900 +0300" stop="20261204190000 +0300" channel="Izvestia.ru"><title>Погода</title></programme>
+<programme start="20261204190000 +0300" stop="20261204191900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204191900 +0300" stop="20261204192000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261204192000 +0300" stop="20261204192900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204192900 +0300" stop="20261204193000 +0300" channel="Izvestia.ru"><title>Торги на мосбирже</title></programme>
+<programme start="20261204193000 +0300" stop="20261204193900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204193900 +0300" stop="20261204194000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261204194000 +0300" stop="20261204195800 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204195800 +0300" stop="20261204195900 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261204195900 +0300" stop="20261204200000 +0300" channel="Izvestia.ru"><title>Погода</title></programme>
+<programme start="20261204200000 +0300" stop="20261204201900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204201900 +0300" stop="20261204202000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261204202000 +0300" stop="20261204202900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204202900 +0300" stop="20261204203000 +0300" channel="Izvestia.ru"><title>Итоги Биржевого дня</title></programme>
+<programme start="20261204203000 +0300" stop="20261204203900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204203900 +0300" stop="20261204204000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261204204000 +0300" stop="20261204205800 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204205800 +0300" stop="20261204205900 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261204205900 +0300" stop="20261204210000 +0300" channel="Izvestia.ru"><title>Погода</title></programme>
+<programme start="20261204210000 +0300" stop="20261204211900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204211900 +0300" stop="20261204212000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261204212000 +0300" stop="20261204212900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204212900 +0300" stop="20261204213000 +0300" channel="Izvestia.ru"><title>Итоги Биржевого дня</title></programme>
+<programme start="20261204213000 +0300" stop="20261204213900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204213900 +0300" stop="20261204214000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261204214000 +0300" stop="20261204215800 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
+<programme start="20261204215800 +0300" stop="20261204215900 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
+<programme start="20261204215900 +0300" stop="20261204220000 +0300" channel="Izvestia.ru"><title>Погода</title></programme>
 <programme start="20261202111000 +0300" stop="20261202112500 +0300" channel="Karusel.ru"><title>м/ф Диностер</title></programme>
 <programme start="20261202112500 +0300" stop="20261202124500 +0300" channel="Karusel.ru"><title>м/ф Простоквашино</title></programme>
 <programme start="20261202124500 +0300" stop="20261202135500 +0300" channel="Karusel.ru"><title>м/ф Муся, Чук и Станислав</title></programme>
@@ -317,6 +1039,83 @@
 <programme start="20261204194500 +0300" stop="20261204205000 +0300" channel="RussiaK.ru"><title>Всероссийский открытый телевизионный конкурс юных талантов Синяя Птица</title></programme>
 <programme start="20261204205000 +0300" stop="20261204215000 +0300" channel="RussiaK.ru"><title>Линия жизни (Светлана Сивкова)</title></programme>
 <programme start="20261204215000 +0300" stop="20261204231000 +0300" channel="RussiaK.ru"><title>х/ф Любимая женщина механика Гаврилова</title></programme>
+<programme start="20261202111000 +0300" stop="20261202114000 +0300" channel="Mama.ru"><title>Без химии</title></programme>
+<programme start="20261202114000 +0300" stop="20261202131000 +0300" channel="Mama.ru"><title>Время малышей</title></programme>
+<programme start="20261202131000 +0300" stop="20261202140000 +0300" channel="Mama.ru"><title>Время малышей</title></programme>
+<programme start="20261202140000 +0300" stop="20261202160000 +0300" channel="Mama.ru"><title>Время малышей</title></programme>
+<programme start="20261202160000 +0300" stop="20261202162500 +0300" channel="Mama.ru"><title>У меня лапки</title></programme>
+<programme start="20261202162500 +0300" stop="20261202164500 +0300" channel="Mama.ru"><title>м/ф Джи-Джи Бонд: Супергонщик</title></programme>
+<programme start="20261202164500 +0300" stop="20261202170000 +0300" channel="Mama.ru"><title>Время малышей</title></programme>
+<programme start="20261202170000 +0300" stop="20261202183000 +0300" channel="Mama.ru"><title>м/ф Ми-Ми-Мишки</title></programme>
+<programme start="20261202183000 +0300" stop="20261202185000 +0300" channel="Mama.ru"><title>Съедобное или несъедобное</title></programme>
+<programme start="20261202185000 +0300" stop="20261202193000 +0300" channel="Mama.ru"><title>м/ф Лунтик и его друзья</title></programme>
+<programme start="20261202193000 +0300" stop="20261202200500 +0300" channel="Mama.ru"><title>Время малышей</title></programme>
+<programme start="20261202200500 +0300" stop="20261202203000 +0300" channel="Mama.ru"><title>м/ф Барбоскины</title></programme>
+<programme start="20261202203000 +0300" stop="20261202220000 +0300" channel="Mama.ru"><title>Время малышей (Лео и Тик)</title></programme>
+<programme start="20261202220000 +0300" stop="20261202225000 +0300" channel="Mama.ru"><title>Большие перемены</title></programme>
+<programme start="20261202225000 +0300" stop="20261202233000 +0300" channel="Mama.ru"><title>Друзья на все времена</title></programme>
+<programme start="20261202233000 +0300" stop="20261203010000 +0300" channel="Mama.ru"><title>Время малышей</title></programme>
+<programme start="20261203010000 +0300" stop="20261203025000 +0300" channel="Mama.ru"><title>Время малышей</title></programme>
+<programme start="20261203025000 +0300" stop="20261203030000 +0300" channel="Mama.ru"><title>Мир занимательных игр с ребенком (Учимся, играя вместе)</title></programme>
+<programme start="20261203030000 +0300" stop="20261203033000 +0300" channel="Mama.ru"><title>Без химии</title></programme>
+<programme start="20261203033000 +0300" stop="20261203050000 +0300" channel="Mama.ru"><title>Время малышей</title></programme>
+<programme start="20261203050000 +0300" stop="20261203052000 +0300" channel="Mama.ru"><title>У меня лапки</title></programme>
+<programme start="20261203052000 +0300" stop="20261203060000 +0300" channel="Mama.ru"><title>Время малышей</title></programme>
+<programme start="20261203060000 +0300" stop="20261203063000 +0300" channel="Mama.ru"><title>м/ф Ми-Ми-Мишки</title></programme>
+<programme start="20261203063000 +0300" stop="20261203070000 +0300" channel="Mama.ru"><title>Время малышей</title></programme>
+<programme start="20261203070000 +0300" stop="20261203073000 +0300" channel="Mama.ru"><title>Время малышей</title></programme>
+<programme start="20261203073000 +0300" stop="20261203080000 +0300" channel="Mama.ru"><title>м/ф Лунтик и его друзья</title></programme>
+<programme start="20261203080000 +0300" stop="20261203083000 +0300" channel="Mama.ru"><title>Время малышей (С Малышариками)</title></programme>
+<programme start="20261203083000 +0300" stop="20261203090000 +0300" channel="Mama.ru"><title>Друзья на все времена</title></programme>
+<programme start="20261203090000 +0300" stop="20261203091000 +0300" channel="Mama.ru"><title>Мир занимательных игр с ребенком (Учимся, играя вместе)</title></programme>
+<programme start="20261203091000 +0300" stop="20261203100000 +0300" channel="Mama.ru"><title>Время малышей</title></programme>
+<programme start="20261203100000 +0300" stop="20261203103000 +0300" channel="Mama.ru"><title>Время малышей</title></programme>
+<programme start="20261203103000 +0300" stop="20261203110000 +0300" channel="Mama.ru"><title>м/ф Барбоскины</title></programme>
+<programme start="20261203110000 +0300" stop="20261203111000 +0300" channel="Mama.ru"><title>Мир занимательных игр с ребенком (Учимся, играя вместе)</title></programme>
+<programme start="20261203111000 +0300" stop="20261203114000 +0300" channel="Mama.ru"><title>Без химии</title></programme>
+<programme start="20261203114000 +0300" stop="20261203140000 +0300" channel="Mama.ru"><title>Время малышей</title></programme>
+<programme start="20261203140000 +0300" stop="20261203160000 +0300" channel="Mama.ru"><title>Время малышей</title></programme>
+<programme start="20261203160000 +0300" stop="20261203162500 +0300" channel="Mama.ru"><title>У меня лапки</title></programme>
+<programme start="20261203162500 +0300" stop="20261203164500 +0300" channel="Mama.ru"><title>м/ф Джи-Джи Бонд: Супергонщик</title></programme>
+<programme start="20261203164500 +0300" stop="20261203170000 +0300" channel="Mama.ru"><title>Время малышей</title></programme>
+<programme start="20261203170000 +0300" stop="20261203183000 +0300" channel="Mama.ru"><title>м/ф Ми-Ми-Мишки</title></programme>
+<programme start="20261203183000 +0300" stop="20261203185000 +0300" channel="Mama.ru"><title>Съедобное или несъедобное</title></programme>
+<programme start="20261203185000 +0300" stop="20261203193000 +0300" channel="Mama.ru"><title>м/ф Лунтик и его друзья</title></programme>
+<programme start="20261203193000 +0300" stop="20261203200500 +0300" channel="Mama.ru"><title>Время малышей</title></programme>
+<programme start="20261203200500 +0300" stop="20261203203000 +0300" channel="Mama.ru"><title>м/ф Барбоскины</title></programme>
+<programme start="20261203203000 +0300" stop="20261203220000 +0300" channel="Mama.ru"><title>Время малышей (Лео и Тик)</title></programme>
+<programme start="20261203220000 +0300" stop="20261203225000 +0300" channel="Mama.ru"><title>Большие перемены</title></programme>
+<programme start="20261203225000 +0300" stop="20261203233000 +0300" channel="Mama.ru"><title>Друзья на все времена</title></programme>
+<programme start="20261203233000 +0300" stop="20261204010000 +0300" channel="Mama.ru"><title>Время малышей</title></programme>
+<programme start="20261204010000 +0300" stop="20261204025000 +0300" channel="Mama.ru"><title>Время малышей</title></programme>
+<programme start="20261204025000 +0300" stop="20261204030000 +0300" channel="Mama.ru"><title>Мир занимательных игр с ребенком (Учимся, играя вместе)</title></programme>
+<programme start="20261204030000 +0300" stop="20261204033000 +0300" channel="Mama.ru"><title>Без химии</title></programme>
+<programme start="20261204033000 +0300" stop="20261204050000 +0300" channel="Mama.ru"><title>Время малышей</title></programme>
+<programme start="20261204050000 +0300" stop="20261204052000 +0300" channel="Mama.ru"><title>У меня лапки</title></programme>
+<programme start="20261204052000 +0300" stop="20261204060000 +0300" channel="Mama.ru"><title>Время малышей</title></programme>
+<programme start="20261204060000 +0300" stop="20261204063000 +0300" channel="Mama.ru"><title>м/ф Ми-Ми-Мишки</title></programme>
+<programme start="20261204063000 +0300" stop="20261204070000 +0300" channel="Mama.ru"><title>Время малышей</title></programme>
+<programme start="20261204070000 +0300" stop="20261204073000 +0300" channel="Mama.ru"><title>Время малышей</title></programme>
+<programme start="20261204073000 +0300" stop="20261204080000 +0300" channel="Mama.ru"><title>м/ф Лунтик и его друзья</title></programme>
+<programme start="20261204080000 +0300" stop="20261204083000 +0300" channel="Mama.ru"><title>Время малышей (С Малышариками)</title></programme>
+<programme start="20261204083000 +0300" stop="20261204090000 +0300" channel="Mama.ru"><title>Друзья на все времена</title></programme>
+<programme start="20261204090000 +0300" stop="20261204091000 +0300" channel="Mama.ru"><title>Мир занимательных игр с ребенком (Учимся, играя вместе)</title></programme>
+<programme start="20261204091000 +0300" stop="20261204100000 +0300" channel="Mama.ru"><title>Время малышей</title></programme>
+<programme start="20261204100000 +0300" stop="20261204103000 +0300" channel="Mama.ru"><title>Время малышей</title></programme>
+<programme start="20261204103000 +0300" stop="20261204105500 +0300" channel="Mama.ru"><title>м/ф Барбоскины</title></programme>
+<programme start="20261204105500 +0300" stop="20261204111000 +0300" channel="Mama.ru"><title>Мир занимательных игр с ребенком (Учимся, играя вместе)</title></programme>
+<programme start="20261204111000 +0300" stop="20261204114000 +0300" channel="Mama.ru"><title>Без химии</title></programme>
+<programme start="20261204114000 +0300" stop="20261204140000 +0300" channel="Mama.ru"><title>Время малышей</title></programme>
+<programme start="20261204140000 +0300" stop="20261204160000 +0300" channel="Mama.ru"><title>Время малышей</title></programme>
+<programme start="20261204160000 +0300" stop="20261204162500 +0300" channel="Mama.ru"><title>Классная тема</title></programme>
+<programme start="20261204162500 +0300" stop="20261204164500 +0300" channel="Mama.ru"><title>м/ф Джи-Джи Бонд: Супергонщик</title></programme>
+<programme start="20261204164500 +0300" stop="20261204170000 +0300" channel="Mama.ru"><title>Время малышей</title></programme>
+<programme start="20261204170000 +0300" stop="20261204183000 +0300" channel="Mama.ru"><title>м/ф Ми-Ми-Мишки</title></programme>
+<programme start="20261204183000 +0300" stop="20261204185000 +0300" channel="Mama.ru"><title>Съедобное или несъедобное</title></programme>
+<programme start="20261204185000 +0300" stop="20261204193000 +0300" channel="Mama.ru"><title>м/ф Лунтик и его друзья</title></programme>
+<programme start="20261204193000 +0300" stop="20261204200500 +0300" channel="Mama.ru"><title>Время малышей</title></programme>
+<programme start="20261204200500 +0300" stop="20261204203000 +0300" channel="Mama.ru"><title>м/ф Барбоскины</title></programme>
+<programme start="20261204203000 +0300" stop="20261204220000 +0300" channel="Mama.ru"><title>Время малышей (Лео и Тик)</title></programme>
 <programme start="20261202095500 +0300" stop="20261202112500 +0300" channel="MatchTV.ru"><title>Смешанные единоборства. ACA 200. Артем Резников против Юсупа Зубариева. Александр Маслов против Карлоса Филиппе. Трансляция из Москвы</title></programme>
 <programme start="20261202112500 +0300" stop="20261202115500 +0300" channel="MatchTV.ru"><title>Футбольная нация</title></programme>
 <programme start="20261202115500 +0300" stop="20261202120000 +0300" channel="MatchTV.ru"><title>Новости</title></programme>
@@ -434,6 +1233,87 @@
 <programme start="20261204185000 +0300" stop="20261204194500 +0300" channel="Mir.ru"><title>Дела судебные. Деньги верните!</title></programme>
 <programme start="20261204194500 +0300" stop="20261204210200 +0300" channel="Mir.ru"><title>т/с Государственная граница (Год сорок первый)</title></programme>
 <programme start="20261204210200 +0300" stop="20261204221900 +0300" channel="Mir.ru"><title>т/с Государственная граница (Год сорок первый.: ч. 1)</title></programme>
+<programme start="20261202110000 +0300" stop="20261202120000 +0300" channel="Mult.ru"><title>м/ф Сказочный патруль</title></programme>
+<programme start="20261202120000 +0300" stop="20261202130000 +0300" channel="Mult.ru"><title>м/ф Муся, Чук и Станислав</title></programme>
+<programme start="20261202130000 +0300" stop="20261202131500 +0300" channel="Mult.ru"><title>м/ф Джи-Джи Бонд: Супергонщик</title></programme>
+<programme start="20261202131500 +0300" stop="20261202145000 +0300" channel="Mult.ru"><title>м/ф Простоквашино (С высоты змеиного полета)</title></programme>
+<programme start="20261202145000 +0300" stop="20261202150000 +0300" channel="Mult.ru"><title>Правильный выбор</title></programme>
+<programme start="20261202150000 +0300" stop="20261202153000 +0300" channel="Mult.ru"><title>м/ф Тобот. Герои Дэйдо</title></programme>
+<programme start="20261202153000 +0300" stop="20261202154500 +0300" channel="Mult.ru"><title>м/ф Простоквашино</title></programme>
+<programme start="20261202154500 +0300" stop="20261202160000 +0300" channel="Mult.ru"><title>м/ф Котенок Кнопа и его друзья</title></programme>
+<programme start="20261202160000 +0300" stop="20261202170000 +0300" channel="Mult.ru"><title>м/ф Простоквашино</title></programme>
+<programme start="20261202170000 +0300" stop="20261202182000 +0300" channel="Mult.ru"><title>м/ф Зайка Алило и его друзья</title></programme>
+<programme start="20261202182000 +0300" stop="20261202184000 +0300" channel="Mult.ru"><title>м/ф Буква в деле</title></programme>
+<programme start="20261202184000 +0300" stop="20261202200000 +0300" channel="Mult.ru"><title>м/ф Ми-Ми-Мишки</title></programme>
+<programme start="20261202200000 +0300" stop="20261202210000 +0300" channel="Mult.ru"><title>м/ф Муся, Чук и Станислав</title></programme>
+<programme start="20261202210000 +0300" stop="20261202213000 +0300" channel="Mult.ru"><title>м/ф Барбоскины</title></programme>
+<programme start="20261202213000 +0300" stop="20261202221500 +0300" channel="Mult.ru"><title>м/ф Тюленьки</title></programme>
+<programme start="20261202221500 +0300" stop="20261202224000 +0300" channel="Mult.ru"><title>м/ф Джи-Джи Бонд: Супергонщик</title></programme>
+<programme start="20261202224000 +0300" stop="20261202230000 +0300" channel="Mult.ru"><title>м/ф Горошек и компания</title></programme>
+<programme start="20261202230000 +0300" stop="20261203000000 +0300" channel="Mult.ru"><title>м/ф Простоквашино (Космический рекорд)</title></programme>
+<programme start="20261203000000 +0300" stop="20261203010000 +0300" channel="Mult.ru"><title>м/ф Смешарики</title></programme>
+<programme start="20261203010000 +0300" stop="20261203020000 +0300" channel="Mult.ru"><title>м/ф Фиксики</title></programme>
+<programme start="20261203020000 +0300" stop="20261203023000 +0300" channel="Mult.ru"><title>м/ф Барбоскины</title></programme>
+<programme start="20261203023000 +0300" stop="20261203030000 +0300" channel="Mult.ru"><title>м/ф Лунтик и его друзья</title></programme>
+<programme start="20261203030000 +0300" stop="20261203040000 +0300" channel="Mult.ru"><title>м/ф Буба (Сборник 620)</title></programme>
+<programme start="20261203040000 +0300" stop="20261203050000 +0300" channel="Mult.ru"><title>м/ф Маша и Медведь</title></programme>
+<programme start="20261203050000 +0300" stop="20261203060000 +0300" channel="Mult.ru"><title>м/ф Ми-Ми-Мишки</title></programme>
+<programme start="20261203060000 +0300" stop="20261203070000 +0300" channel="Mult.ru"><title>м/ф Барбоскины</title></programme>
+<programme start="20261203070000 +0300" stop="20261203072000 +0300" channel="Mult.ru"><title>м/ф Говорящий Том и друзья</title></programme>
+<programme start="20261203072000 +0300" stop="20261203090000 +0300" channel="Mult.ru"><title>м/ф Маша и Медведь (Есть контакт!)</title></programme>
+<programme start="20261203090000 +0300" stop="20261203091000 +0300" channel="Mult.ru"><title>м/ф Котенок Кнопа и его друзья</title></programme>
+<programme start="20261203091000 +0300" stop="20261203092000 +0300" channel="Mult.ru"><title>м/ф Чик-Чирикино</title></programme>
+<programme start="20261203092000 +0300" stop="20261203093000 +0300" channel="Mult.ru"><title>Правильный выбор</title></programme>
+<programme start="20261203093000 +0300" stop="20261203103000 +0300" channel="Mult.ru"><title>м/ф Чик-Чирикино</title></programme>
+<programme start="20261203103000 +0300" stop="20261203110000 +0300" channel="Mult.ru"><title>м/ф Супер Крылья. Суперкоманда и мир Динозавров</title></programme>
+<programme start="20261203110000 +0300" stop="20261203120000 +0300" channel="Mult.ru"><title>м/ф Сказочный патруль</title></programme>
+<programme start="20261203120000 +0300" stop="20261203130000 +0300" channel="Mult.ru"><title>м/ф Фиксики. Новенькие</title></programme>
+<programme start="20261203130000 +0300" stop="20261203131000 +0300" channel="Mult.ru"><title>м/ф Джи-Джи Бонд: Супергонщик</title></programme>
+<programme start="20261203131000 +0300" stop="20261203145000 +0300" channel="Mult.ru"><title>м/ф Буба (Сборник 620)</title></programme>
+<programme start="20261203145000 +0300" stop="20261203150000 +0300" channel="Mult.ru"><title>Правильный выбор</title></programme>
+<programme start="20261203150000 +0300" stop="20261203153000 +0300" channel="Mult.ru"><title>м/ф Тобот. Герои Дэйдо</title></programme>
+<programme start="20261203153000 +0300" stop="20261203154500 +0300" channel="Mult.ru"><title>м/ф Простоквашино</title></programme>
+<programme start="20261203154500 +0300" stop="20261203160000 +0300" channel="Mult.ru"><title>м/ф Котенок Кнопа и его друзья</title></programme>
+<programme start="20261203160000 +0300" stop="20261203170000 +0300" channel="Mult.ru"><title>м/ф Простоквашино</title></programme>
+<programme start="20261203170000 +0300" stop="20261203182000 +0300" channel="Mult.ru"><title>Время малышей (С Лунтиком и его друзьями)</title></programme>
+<programme start="20261203182000 +0300" stop="20261203184000 +0300" channel="Mult.ru"><title>м/ф Буква в деле</title></programme>
+<programme start="20261203184000 +0300" stop="20261203200000 +0300" channel="Mult.ru"><title>м/ф Ми-Ми-Мишки</title></programme>
+<programme start="20261203200000 +0300" stop="20261203210000 +0300" channel="Mult.ru"><title>м/ф Маша и Медведь (Машины сказки)</title></programme>
+<programme start="20261203210000 +0300" stop="20261203213000 +0300" channel="Mult.ru"><title>м/ф Барбоскины</title></programme>
+<programme start="20261203213000 +0300" stop="20261203221500 +0300" channel="Mult.ru"><title>м/ф Тюленьки</title></programme>
+<programme start="20261203221500 +0300" stop="20261203224000 +0300" channel="Mult.ru"><title>м/ф Джи-Джи Бонд: Супергонщик</title></programme>
+<programme start="20261203224000 +0300" stop="20261203230000 +0300" channel="Mult.ru"><title>м/ф Горошек и компания</title></programme>
+<programme start="20261203230000 +0300" stop="20261204000000 +0300" channel="Mult.ru"><title>м/ф Простоквашино (Квартирный самурай)</title></programme>
+<programme start="20261204000000 +0300" stop="20261204010000 +0300" channel="Mult.ru"><title>м/ф Смешарики</title></programme>
+<programme start="20261204010000 +0300" stop="20261204020000 +0300" channel="Mult.ru"><title>м/ф Фиксики</title></programme>
+<programme start="20261204020000 +0300" stop="20261204023000 +0300" channel="Mult.ru"><title>м/ф Барбоскины</title></programme>
+<programme start="20261204023000 +0300" stop="20261204030000 +0300" channel="Mult.ru"><title>м/ф Лунтик и его друзья</title></programme>
+<programme start="20261204030000 +0300" stop="20261204040000 +0300" channel="Mult.ru"><title>м/ф Буба (Сборник 620)</title></programme>
+<programme start="20261204040000 +0300" stop="20261204050000 +0300" channel="Mult.ru"><title>м/ф Маша и Медведь</title></programme>
+<programme start="20261204050000 +0300" stop="20261204060000 +0300" channel="Mult.ru"><title>м/ф Ми-Ми-Мишки</title></programme>
+<programme start="20261204060000 +0300" stop="20261204070000 +0300" channel="Mult.ru"><title>м/ф Барбоскины</title></programme>
+<programme start="20261204070000 +0300" stop="20261204072500 +0300" channel="Mult.ru"><title>м/ф Говорящий Том и друзья</title></programme>
+<programme start="20261204072500 +0300" stop="20261204085000 +0300" channel="Mult.ru"><title>м/ф Маша и Медведь (Есть контакт!)</title></programme>
+<programme start="20261204085000 +0300" stop="20261204091000 +0300" channel="Mult.ru"><title>м/ф Котенок Кнопа и его друзья</title></programme>
+<programme start="20261204091000 +0300" stop="20261204092000 +0300" channel="Mult.ru"><title>м/ф Чик-Чирикино</title></programme>
+<programme start="20261204092000 +0300" stop="20261204093000 +0300" channel="Mult.ru"><title>Правильный выбор</title></programme>
+<programme start="20261204093000 +0300" stop="20261204103000 +0300" channel="Mult.ru"><title>м/ф Чик-Чирикино</title></programme>
+<programme start="20261204103000 +0300" stop="20261204110000 +0300" channel="Mult.ru"><title>м/ф Супер Крылья. Суперкоманда и мир Динозавров</title></programme>
+<programme start="20261204110000 +0300" stop="20261204120000 +0300" channel="Mult.ru"><title>м/ф Сказочный патруль</title></programme>
+<programme start="20261204120000 +0300" stop="20261204130000 +0300" channel="Mult.ru"><title>м/ф Фиксики</title></programme>
+<programme start="20261204130000 +0300" stop="20261204131500 +0300" channel="Mult.ru"><title>м/ф Джи-Джи Бонд: Супергонщик</title></programme>
+<programme start="20261204131500 +0300" stop="20261204145000 +0300" channel="Mult.ru"><title>м/ф Буба (Сборник 620)</title></programme>
+<programme start="20261204145000 +0300" stop="20261204150000 +0300" channel="Mult.ru"><title>Правильный выбор</title></programme>
+<programme start="20261204150000 +0300" stop="20261204153000 +0300" channel="Mult.ru"><title>м/ф Тобот. Герои Дэйдо</title></programme>
+<programme start="20261204153000 +0300" stop="20261204154500 +0300" channel="Mult.ru"><title>м/ф Простоквашино</title></programme>
+<programme start="20261204154500 +0300" stop="20261204160000 +0300" channel="Mult.ru"><title>м/ф Котенок Кнопа и его друзья</title></programme>
+<programme start="20261204160000 +0300" stop="20261204170000 +0300" channel="Mult.ru"><title>м/ф Простоквашино</title></programme>
+<programme start="20261204170000 +0300" stop="20261204182000 +0300" channel="Mult.ru"><title>Время малышей (С Лунтиком и его друзьями)</title></programme>
+<programme start="20261204182000 +0300" stop="20261204184000 +0300" channel="Mult.ru"><title>м/ф Буква в деле</title></programme>
+<programme start="20261204184000 +0300" stop="20261204200000 +0300" channel="Mult.ru"><title>м/ф Ми-Ми-Мишки</title></programme>
+<programme start="20261204200000 +0300" stop="20261204210000 +0300" channel="Mult.ru"><title>м/ф Маша и Медведь (Машины сказки)</title></programme>
+<programme start="20261204210000 +0300" stop="20261204213000 +0300" channel="Mult.ru"><title>м/ф Барбоскины</title></programme>
+<programme start="20261204213000 +0300" stop="20261204221500 +0300" channel="Mult.ru"><title>м/ф Тюленьки</title></programme>
 <programme start="20261202110000 +0300" stop="20261202130000 +0300" channel="MuzTV.ru"><title>Top 30: Русский Плейлист Недели</title></programme>
 <programme start="20261202130000 +0300" stop="20261202140000 +0300" channel="MuzTV.ru"><title>Ждите ответа</title></programme>
 <programme start="20261202140000 +0300" stop="20261202150000 +0300" channel="MuzTV.ru"><title>Золотая дюжина. 00-е</title></programme>
@@ -498,7 +1378,6 @@
 <programme start="20261204182000 +0300" stop="20261204190000 +0300" channel="MuzTV.ru"><title>Фан-зона</title></programme>
 <programme start="20261204190000 +0300" stop="20261204210000 +0300" channel="MuzTV.ru"><title>Top 30: Русский Плейлист Недели</title></programme>
 <programme start="20261204210000 +0300" stop="20261204220000 +0300" channel="MuzTV.ru"><title>Народное диско</title></programme>
-<programme start="20261202103500 +0300" stop="20261202111100 +0300" channel="NTV.ru"><title>т/с Морские дьяволы. Вектор атаки (Шкала Рихтера.: ч. 1)</title></programme>
 <programme start="20261202111100 +0300" stop="20261202114700 +0300" channel="NTV.ru"><title>т/с Морские дьяволы. Вектор атаки (Шкала Рихтера.: ч. 2)</title></programme>
 <programme start="20261202114700 +0300" stop="20261202122300 +0300" channel="NTV.ru"><title>т/с Морские дьяволы. Вектор атаки (Яд обмана.: ч. 1)</title></programme>
 <programme start="20261202122300 +0300" stop="20261202130000 +0300" channel="NTV.ru"><title>т/с Морские дьяволы. Вектор атаки (Яд обмана.: ч. 2)</title></programme>
@@ -1058,6 +1937,103 @@
 <programme start="20261204200000 +0300" stop="20261204211000 +0300" channel="Russia1.ru"><title>Вести в 20:00</title></programme>
 <programme start="20261204211000 +0300" stop="20261204213000 +0300" channel="Russia1.ru"><title>Вести-Москва</title></programme>
 <programme start="20261204213000 +0300" stop="20261205010000 +0300" channel="Russia1.ru"><title>Ну-ка, все вместе! (Финал)</title></programme>
+<programme start="20261202085500 +0300" stop="20261202122500 +0300" channel="Solnce.ru"><title>м/ф Три кота</title></programme>
+<programme start="20261202122500 +0300" stop="20261202150000 +0300" channel="Solnce.ru"><title>м/ф Простоквашино</title></programme>
+<programme start="20261202150000 +0300" stop="20261202160000 +0300" channel="Solnce.ru"><title>м/ф Монстромания</title></programme>
+<programme start="20261202160000 +0300" stop="20261202170000 +0300" channel="Solnce.ru"><title>м/ф Академия сверхъестественного</title></programme>
+<programme start="20261202170000 +0300" stop="20261202200000 +0300" channel="Solnce.ru"><title>м/ф Барбоскины</title></programme>
+<programme start="20261202200000 +0300" stop="20261202210000 +0300" channel="Solnce.ru"><title>т/с Папины дочки. Новые</title></programme>
+<programme start="20261202210000 +0300" stop="20261202233500 +0300" channel="Solnce.ru"><title>т/с Родители. Так и живем</title></programme>
+<programme start="20261202233500 +0300" stop="20261203000000 +0300" channel="Solnce.ru"><title>Вопросики</title></programme>
+<programme start="20261203000000 +0300" stop="20261203010500 +0300" channel="Solnce.ru"><title>КВН. Дети</title></programme>
+<programme start="20261203010500 +0300" stop="20261203050000 +0300" channel="Solnce.ru"><title>м/ф Маша и Медведь</title></programme>
+<programme start="20261203050000 +0300" stop="20261203072500 +0300" channel="Solnce.ru"><title>м/ф Маша и Медведь</title></programme>
+<programme start="20261203072500 +0300" stop="20261203085500 +0300" channel="Solnce.ru"><title>м/ф Барбоскины</title></programme>
+<programme start="20261203085500 +0300" stop="20261203122500 +0300" channel="Solnce.ru"><title>м/ф Три кота</title></programme>
+<programme start="20261203122500 +0300" stop="20261203150000 +0300" channel="Solnce.ru"><title>м/ф Простоквашино</title></programme>
+<programme start="20261203150000 +0300" stop="20261203160000 +0300" channel="Solnce.ru"><title>м/ф Монстромания</title></programme>
+<programme start="20261203160000 +0300" stop="20261203170000 +0300" channel="Solnce.ru"><title>м/ф Академия сверхъестественного</title></programme>
+<programme start="20261203170000 +0300" stop="20261203200000 +0300" channel="Solnce.ru"><title>м/ф Барбоскины</title></programme>
+<programme start="20261203200000 +0300" stop="20261203210500 +0300" channel="Solnce.ru"><title>т/с Папины дочки. Новые</title></programme>
+<programme start="20261203210500 +0300" stop="20261203233500 +0300" channel="Solnce.ru"><title>т/с Родители. Так и живем</title></programme>
+<programme start="20261203233500 +0300" stop="20261204000500 +0300" channel="Solnce.ru"><title>Вопросики</title></programme>
+<programme start="20261204000500 +0300" stop="20261204011000 +0300" channel="Solnce.ru"><title>КВН. Дети</title></programme>
+<programme start="20261204011000 +0300" stop="20261204050000 +0300" channel="Solnce.ru"><title>м/ф Маша и Медведь</title></programme>
+<programme start="20261204050000 +0300" stop="20261204072500 +0300" channel="Solnce.ru"><title>м/ф Маша и Медведь</title></programme>
+<programme start="20261204072500 +0300" stop="20261204090000 +0300" channel="Solnce.ru"><title>м/ф Барбоскины</title></programme>
+<programme start="20261204090000 +0300" stop="20261204120000 +0300" channel="Solnce.ru"><title>м/ф Три кота</title></programme>
+<programme start="20261204120000 +0300" stop="20261204150000 +0300" channel="Solnce.ru"><title>м/ф Барбоскины</title></programme>
+<programme start="20261204150000 +0300" stop="20261204180500 +0300" channel="Solnce.ru"><title>м/ф Монстромания</title></programme>
+<programme start="20261204180500 +0300" stop="20261204200000 +0300" channel="Solnce.ru"><title>м/ф Академия сверхъестественного</title></programme>
+<programme start="20261204200000 +0300" stop="20261204210000 +0300" channel="Solnce.ru"><title>т/с Папины дочки. Новые</title></programme>
+<programme start="20261204210000 +0300" stop="20261204233500 +0300" channel="Solnce.ru"><title>т/с Родители. Так и живем</title></programme>
+<programme start="20261202100000 +0300" stop="20261202123000 +0300" channel="Spas.ru"><title>⋗ Божественная литургия</title></programme>
+<programme start="20261202123000 +0300" stop="20261202132500 +0300" channel="Spas.ru"><title>⋗ Прямая линия. Ответ священника</title></programme>
+<programme start="20261202132500 +0300" stop="20261202140500 +0300" channel="Spas.ru"><title>Семейная линия с Натальей Москвитиной</title></programme>
+<programme start="20261202140500 +0300" stop="20261202154500 +0300" channel="Spas.ru"><title>х/ф Встреча перед разлукой</title></programme>
+<programme start="20261202154500 +0300" stop="20261202165000 +0300" channel="Spas.ru"><title>т/с Семнадцать мгновений весны ┊ 1</title></programme>
+<programme start="20261202165000 +0300" stop="20261202175500 +0300" channel="Spas.ru"><title>т/с Семнадцать мгновений весны ┊ 2</title></programme>
+<programme start="20261202175500 +0300" stop="20261202190000 +0300" channel="Spas.ru"><title>т/с Семнадцать мгновений весны ┊ 3</title></programme>
+<programme start="20261202190000 +0300" stop="20261202193000 +0300" channel="Spas.ru"><title>Вечер на Спасе</title></programme>
+<programme start="20261202193000 +0300" stop="20261202203000 +0300" channel="Spas.ru"><title>Мама. Жизнь Богородицы ┊ 1</title></programme>
+<programme start="20261202203000 +0300" stop="20261202215000 +0300" channel="Spas.ru"><title>Бесогон TV</title></programme>
+<programme start="20261202215000 +0300" stop="20261202222000 +0300" channel="Spas.ru"><title>Поле битвы</title></programme>
+<programme start="20261202222000 +0300" stop="20261202232500 +0300" channel="Spas.ru"><title>Вечер на Спасе</title></programme>
+<programme start="20261202232500 +0300" stop="20261202234000 +0300" channel="Spas.ru"><title>От воскресенья до воскресения</title></programme>
+<programme start="20261202234000 +0300" stop="20261203000000 +0300" channel="Spas.ru"><title>⋗ Прямая линия. Ответ священника</title></programme>
+<programme start="20261203000000 +0300" stop="20261203001000 +0300" channel="Spas.ru"><title>День Патриарха</title></programme>
+<programme start="20261203001000 +0300" stop="20261203012500 +0300" channel="Spas.ru"><title>⋗ Прямая линия. Ответ священника</title></programme>
+<programme start="20261203012500 +0300" stop="20261203015500 +0300" channel="Spas.ru"><title>д/с Святые воины (Массовые страдания воинов-мучеников)</title></programme>
+<programme start="20261203015500 +0300" stop="20261203025500 +0300" channel="Spas.ru"><title>Откровение образа</title></programme>
+<programme start="20261203025500 +0300" stop="20261203034000 +0300" channel="Spas.ru"><title>Я ушла на войну</title></programme>
+<programme start="20261203034000 +0300" stop="20261203040500 +0300" channel="Spas.ru"><title>д/с Александрова дорога (Шернский лес. Лосиный остров)</title></programme>
+<programme start="20261203040500 +0300" stop="20261203050000 +0300" channel="Spas.ru"><title>Вечер на Спасе</title></programme>
+<programme start="20261203050000 +0300" stop="20261203051000 +0300" channel="Spas.ru"><title>День Патриарха</title></programme>
+<programme start="20261203051000 +0300" stop="20261203052500 +0300" channel="Spas.ru"><title>От воскресенья до воскресенья</title></programme>
+<programme start="20261203052500 +0300" stop="20261203063500 +0300" channel="Spas.ru"><title>Спецпроект Юбилей Патриарха</title></programme>
+<programme start="20261203063500 +0300" stop="20261203072000 +0300" channel="Spas.ru"><title>м/ф Mультфильмы на Спасe</title></programme>
+<programme start="20261203072000 +0300" stop="20261203082500 +0300" channel="Spas.ru"><title>Вечер на Спасе</title></programme>
+<programme start="20261203082500 +0300" stop="20261203090500 +0300" channel="Spas.ru"><title>Семейная линия с Натальей Москвитиной</title></programme>
+<programme start="20261203090500 +0300" stop="20261203093500 +0300" channel="Spas.ru"><title>Монастырская кухня</title></programme>
+<programme start="20261203093500 +0300" stop="20261203100000 +0300" channel="Spas.ru"><title>Монастырская кухня</title></programme>
+<programme start="20261203100000 +0300" stop="20261203110000 +0300" channel="Spas.ru"><title>Мама. Жизнь Богородицы ┊ 1</title></programme>
+<programme start="20261203110000 +0300" stop="20261203120000 +0300" channel="Spas.ru"><title>Русский ковчег с Яном Таксюром</title></programme>
+<programme start="20261203120000 +0300" stop="20261203121000 +0300" channel="Spas.ru"><title>День Патриарха</title></programme>
+<programme start="20261203121000 +0300" stop="20261203132500 +0300" channel="Spas.ru"><title>⋗ Прямая линия. Ответ священника</title></programme>
+<programme start="20261203132500 +0300" stop="20261203140500 +0300" channel="Spas.ru"><title>Семейная линия с Натальей Москвитиной</title></programme>
+<programme start="20261203140500 +0300" stop="20261203155500 +0300" channel="Spas.ru"><title>х/ф Про Лелю и Миньку</title></programme>
+<programme start="20261203155500 +0300" stop="20261203165500 +0300" channel="Spas.ru"><title>т/с Семнадцать мгновений весны ┊ 3</title></programme>
+<programme start="20261203165500 +0300" stop="20261203180000 +0300" channel="Spas.ru"><title>т/с Семнадцать мгновений весны ┊ 4</title></programme>
+<programme start="20261203180000 +0300" stop="20261203203000 +0300" channel="Spas.ru"><title>⋗ Всенощное бдение</title></programme>
+<programme start="20261203203000 +0300" stop="20261203210500 +0300" channel="Spas.ru"><title>д/с Лики Богородицы (Иконы Отрада и Утешение, Неувядаемый Цвет)</title></programme>
+<programme start="20261203210500 +0300" stop="20261203215500 +0300" channel="Spas.ru"><title>Бесогон TV</title></programme>
+<programme start="20261203215500 +0300" stop="20261203222500 +0300" channel="Spas.ru"><title>Поле битвы</title></programme>
+<programme start="20261203222500 +0300" stop="20261203233000 +0300" channel="Spas.ru"><title>Вечер на Спасе</title></programme>
+<programme start="20261203233000 +0300" stop="20261203234500 +0300" channel="Spas.ru"><title>От воскресенья до воскресенья</title></programme>
+<programme start="20261203234500 +0300" stop="20261204000000 +0300" channel="Spas.ru"><title>⋗ Прямая линия. Ответ священника</title></programme>
+<programme start="20261204000000 +0300" stop="20261204001000 +0300" channel="Spas.ru"><title>День Патриарха</title></programme>
+<programme start="20261204001000 +0300" stop="20261204012500 +0300" channel="Spas.ru"><title>⋗ Прямая линия. Ответ священника</title></programme>
+<programme start="20261204012500 +0300" stop="20261204022000 +0300" channel="Spas.ru"><title>Самое главное – любовь</title></programme>
+<programme start="20261204022000 +0300" stop="20261204031500 +0300" channel="Spas.ru"><title>Елизавета</title></programme>
+<programme start="20261204031500 +0300" stop="20261204034000 +0300" channel="Spas.ru"><title>Трoпaми Алании (Свято-Вознесенский Собор в Алагире)</title></programme>
+<programme start="20261204034000 +0300" stop="20261204040500 +0300" channel="Spas.ru"><title>д/с Александрова дорога (Волоколамск. Старица)</title></programme>
+<programme start="20261204040500 +0300" stop="20261204050000 +0300" channel="Spas.ru"><title>Вечер на Спасе</title></programme>
+<programme start="20261204050000 +0300" stop="20261204051000 +0300" channel="Spas.ru"><title>День Патриарха</title></programme>
+<programme start="20261204051000 +0300" stop="20261204052500 +0300" channel="Spas.ru"><title>От воскресенья до воскресенья</title></programme>
+<programme start="20261204052500 +0300" stop="20261204063500 +0300" channel="Spas.ru"><title>Спецпроект Юбилей Патриарха</title></programme>
+<programme start="20261204063500 +0300" stop="20261204071500 +0300" channel="Spas.ru"><title>м/ф Mультфильмы на Спасe</title></programme>
+<programme start="20261204071500 +0300" stop="20261204082000 +0300" channel="Spas.ru"><title>Вечер на Спасе</title></programme>
+<programme start="20261204082000 +0300" stop="20261204090000 +0300" channel="Spas.ru"><title>Семейная линия с Натальей Москвитиной</title></programme>
+<programme start="20261204090000 +0300" stop="20261204100000 +0300" channel="Spas.ru"><title>Мама. Жизнь Богородицы ┊ 2</title></programme>
+<programme start="20261204100000 +0300" stop="20261204123000 +0300" channel="Spas.ru"><title>⋗ Божественная литургия</title></programme>
+<programme start="20261204123000 +0300" stop="20261204141000 +0300" channel="Spas.ru"><title>д/с Лето Господне (Введение во храм Богородицы)</title></programme>
+<programme start="20261204141000 +0300" stop="20261204154000 +0300" channel="Spas.ru"><title>х/ф Мамино письмо</title></programme>
+<programme start="20261204154000 +0300" stop="20261204165000 +0300" channel="Spas.ru"><title>т/с Семнадцать мгновений весны ┊ 4</title></programme>
+<programme start="20261204165000 +0300" stop="20261204175500 +0300" channel="Spas.ru"><title>т/с Семнадцать мгновений весны ┊ 5</title></programme>
+<programme start="20261204175500 +0300" stop="20261204190000 +0300" channel="Spas.ru"><title>т/с Семнадцать мгновений весны ┊ 6</title></programme>
+<programme start="20261204190000 +0300" stop="20261204193000 +0300" channel="Spas.ru"><title>Вечер на Спасе</title></programme>
+<programme start="20261204193000 +0300" stop="20261204200500 +0300" channel="Spas.ru"><title>д/с Святые воины (Русские князья)</title></programme>
+<programme start="20261204200500 +0300" stop="20261204220000 +0300" channel="Spas.ru"><title>х/ф Остановился поезд</title></programme>
 <programme start="20261202090500 +0300" stop="20261202112000 +0300" channel="STS.ru"><title>х/ф Непослушник 2</title></programme>
 <programme start="20261202112000 +0300" stop="20261202133500 +0300" channel="STS.ru"><title>х/ф Холоп</title></programme>
 <programme start="20261202133500 +0300" stop="20261202175000 +0300" channel="STS.ru"><title>т/с Виноделы</title></programme>
@@ -1089,6 +2065,21 @@
 <programme start="20261204090000 +0300" stop="20261204193000 +0300" channel="STS.ru"><title>Шоу Уральских пельменей</title></programme>
 <programme start="20261204193000 +0300" stop="20261204210000 +0300" channel="STS.ru"><title>Шоу Уральских пельменей (Загореть не встать)</title></programme>
 <programme start="20261204210000 +0300" stop="20261205050000 +0300" channel="STS.ru"><title>Шоу Уральских пельменей</title></programme>
+<programme start="20261202094000 +0300" stop="20261202140500 +0300" channel="STSLove.ru"><title>т/с Отель Элеон</title></programme>
+<programme start="20261202140500 +0300" stop="20261202203500 +0300" channel="STSLove.ru"><title>т/с Ивановы-Ивановы</title></programme>
+<programme start="20261202203500 +0300" stop="20261203023000 +0300" channel="STSLove.ru"><title>т/с Метод Лавровой</title></programme>
+<programme start="20261203023000 +0300" stop="20261203060000 +0300" channel="STSLove.ru"><title>Даешь молодежь!</title></programme>
+<programme start="20261203060000 +0300" stop="20261203070000 +0300" channel="STSLove.ru"><title>Даешь молодежь!</title></programme>
+<programme start="20261203070000 +0300" stop="20261203094500 +0300" channel="STSLove.ru"><title>м/ф Три кота</title></programme>
+<programme start="20261203094500 +0300" stop="20261203140500 +0300" channel="STSLove.ru"><title>т/с Отель Элеон</title></programme>
+<programme start="20261203140500 +0300" stop="20261203203500 +0300" channel="STSLove.ru"><title>т/с Ивановы-Ивановы</title></programme>
+<programme start="20261203203500 +0300" stop="20261204023000 +0300" channel="STSLove.ru"><title>т/с Метод Лавровой</title></programme>
+<programme start="20261204023000 +0300" stop="20261204060000 +0300" channel="STSLove.ru"><title>Даешь молодежь!</title></programme>
+<programme start="20261204060000 +0300" stop="20261204070000 +0300" channel="STSLove.ru"><title>Даешь молодежь!</title></programme>
+<programme start="20261204070000 +0300" stop="20261204094500 +0300" channel="STSLove.ru"><title>м/ф Три кота</title></programme>
+<programme start="20261204094500 +0300" stop="20261204140500 +0300" channel="STSLove.ru"><title>т/с Отель Элеон</title></programme>
+<programme start="20261204140500 +0300" stop="20261204203000 +0300" channel="STSLove.ru"><title>т/с Ивановы-Ивановы</title></programme>
+<programme start="20261204203000 +0300" stop="20261205022500 +0300" channel="STSLove.ru"><title>т/с Метод Лавровой</title></programme>
 <programme start="20261202110000 +0300" stop="20261202113000 +0300" channel="TNT.ru"><title>т/с СашаТаня ┊ 32</title></programme>
 <programme start="20261202113000 +0300" stop="20261202120000 +0300" channel="TNT.ru"><title>т/с СашаТаня ┊ 33</title></programme>
 <programme start="20261202120000 +0300" stop="20261202123000 +0300" channel="TNT.ru"><title>т/с СашаТаня ┊ 34</title></programme>

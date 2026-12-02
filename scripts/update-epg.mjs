@@ -161,6 +161,14 @@ const channels = [
     { epg: 'mir', name: 'Мир', id: 'Mir.ru' },
     { epg: 'tnt', name: 'ТНТ', id: 'TNT.ru' },
     { epg: 'muztv', name: 'Муз-ТВ', id: 'MuzTV.ru' },
+    { epg: 'spas', name: 'Спас', id: 'Spas.ru' },
+    { epg: 'che', name: 'Че', id: 'Che.ru' },
+    { epg: 'sts-love', name: 'СТС Love', id: 'STSLove.ru' },
+    { epg: '78kanal', name: '78', id: '78.ru' },
+    { epg: 'izvestia', name: 'Известия', id: 'Izvestia.ru' },
+    { epg: 'solnce', name: 'Солнце', id: 'Solnce.ru' },
+    { epg: 'mama', name: 'Мама', id: 'Mama.ru' },
+    { epg: 'mult', name: 'Мульт', id: 'Mult.ru' },
     { epg: 'yu', name: 'Ю', id: 'U.ru' }
 ];
 
