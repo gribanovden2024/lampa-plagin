@@ -624,6 +624,7 @@ body.light--version .tvo-row__bar i{background:#111}
             if (moveChannel(channels, index, delta)) {
                 persistOrder(channels);
                 renderRows();
+                Lampa.Controller.collectionSet(root[0]);
                 focusChannel(moveChannelObj);
             }
         }
