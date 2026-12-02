@@ -190,7 +190,7 @@ try {
 .tvo__tablehead{flex-shrink:0;padding:.2em .45em 0}
 .tvo__scrollbox{flex:1;min-height:0;position:relative}
 .tvo__scroll{height:100%}
-.tvo__scroll .scroll__content{padding:.2em .45em 1.2em}
+.tvo__scroll .scroll__content{padding:.5em .45em .5em}
 .tvo-row{position:relative;display:grid;grid-template-columns:13em minmax(14em,1.15fr) minmax(12em,1fr) minmax(12em,1fr) minmax(12em,1fr);gap:1em;align-items:center;padding:.42em .7em;margin-bottom:.3em;border-radius:.6em;background:rgba(255,255,255,.045);cursor:pointer}
 .tvo-row--head{background:none;cursor:default;margin-bottom:.15em;padding:.15em .7em .4em}
 .tvo-row--head .tvo-cell{font-size:.72em;letter-spacing:.08em;text-transform:uppercase;opacity:.45}
@@ -603,12 +603,13 @@ body.light--version .tvo-row__bar i{background:#111}
             if (scroller && typeof scroll.shift === 'function') {
                 var sRect = scroller.getBoundingClientRect();
                 var rRect = row[0].getBoundingClientRect();
+                var margin = 8;
                 var delta = 0;
 
-                if (rRect.top < sRect.top) {
-                    delta = rRect.top - sRect.top;
-                } else if (rRect.bottom > sRect.bottom) {
-                    delta = rRect.bottom - sRect.bottom;
+                if (rRect.top < sRect.top + margin) {
+                    delta = rRect.top - sRect.top - margin;
+                } else if (rRect.bottom > sRect.bottom - margin) {
+                    delta = rRect.bottom - sRect.bottom + margin;
                 }
 
                 if (delta) scroll.shift(delta);
