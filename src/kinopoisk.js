@@ -110,7 +110,9 @@ try {
     var ENRICH_LIMIT = 2;
     var REQUEST_TIMEOUT = 15000;
     var PAGE_TIMEOUT = 100000;
-    var PAGE_CONCURRENCY = 2;
+    // Столько же страниц параллельно тянет и Worker при полной загрузке
+    // (PARALLEL=6). Раньше плагин брал по 2 — большой список грузился втрое дольше.
+    var PAGE_CONCURRENCY = 6;
     var MAX_SYNC_PAGES = 60;
     var MAX_AUTO_RESUMES = 12;
     var COLD_TIMEOUT = 12000;
@@ -356,6 +358,51 @@ try {
         return userData && userData.plannedToWatch && userData.plannedToWatch.movies;
     }
 
+    // Разбор ответа Worker. Один и тот же формат у постраничной загрузки
+    // и у полного списка: differs только meta.complete/hasMore.
+    function parseListPage(kind, data) {
+        var movies = getWatchlist(data);
+        var meta;
+        var items;
+        var is_old;
+        var page_total;
+        var has_more;
+        var page_complete;
+
+        if (!movies || !Array.isArray(movies.items)) return null;
+
+        meta = (data && data.meta) || {};
+        items = movies.items;
+        is_old = !data.meta;
+
+        // Старый Worker не знает про WATCHED и молча вернет «Буду смотреть».
+        // Принимаем ответ, только если он явно помечен нужным списком.
+        if (kind === LIST_WATCHED && meta.list !== LIST_WATCHED) {
+            return { unsupported: true };
+        }
+
+        // meta.total, а не movies.total: у старого Worker там длина страницы
+        page_total = Number(meta.total) || 0;
+
+        if (is_old) {
+            // старый Worker без limit/offset вернул сразу весь список
+            has_more = false;
+            page_complete = true;
+        } else {
+            has_more = typeof meta.hasMore === 'boolean' ? meta.hasMore : items.length >= QUICK_SIZE;
+            page_complete = typeof meta.complete === 'boolean' ? meta.complete : items.length < QUICK_SIZE;
+        }
+
+        return {
+            items: items,
+            total: page_total,
+            hasMore: has_more,
+            complete: page_complete,
+            truncated: !!meta.truncated,
+            old: is_old
+        };
+    }
+
     function requestList(kind, mode, offset, callback, fresh) {
         var conf = listConf(kind);
         var oauth = Lampa.Storage.get('kinopoisk_access_token');
@@ -398,6 +445,11 @@ try {
             payload.offset = Number(offset) || 0;
             payload.limit = QUICK_SIZE;
 
+            if (fresh) payload.fresh = true;
+        } else if (mode === 'full') {
+            // Без limit/offset Worker сам собирает весь список: страницы
+            // качаются по 6 параллельно на его стороне, одним запросом
+            // вместо десятков запросов из браузера.
             if (fresh) payload.fresh = true;
         }
 
@@ -1071,48 +1123,6 @@ try {
         var checked_no_change = false;
         var failure_message = '';
 
-        function parsePage(data) {
-            var movies = getWatchlist(data);
-            var meta;
-            var items;
-            var is_old;
-            var page_total;
-            var has_more;
-            var page_complete;
-
-            if (!movies || !Array.isArray(movies.items)) return null;
-
-            meta = (data && data.meta) || {};
-            items = movies.items;
-            is_old = !data.meta;
-
-            // Старый Worker не знает про WATCHED и молча вернет «Буду смотреть».
-            // Принимаем ответ, только если он явно помечен нужным списком.
-            if (kind === LIST_WATCHED && meta.list !== LIST_WATCHED) {
-                return { unsupported: true };
-            }
-
-            // meta.total, а не movies.total: у старого Worker там длина страницы
-            page_total = Number(meta.total) || 0;
-
-            if (is_old) {
-                // старый Worker без limit/offset вернул сразу весь список
-                has_more = false;
-                page_complete = true;
-            } else {
-                has_more = typeof meta.hasMore === 'boolean' ? meta.hasMore : items.length >= QUICK_SIZE;
-                page_complete = typeof meta.complete === 'boolean' ? meta.complete : items.length < QUICK_SIZE;
-            }
-
-            return {
-                items: items,
-                total: page_total,
-                hasMore: has_more,
-                complete: page_complete,
-                old: is_old
-            };
-        }
-
         function listStructureChanged() {
             var seen = {};
             var i;
@@ -1295,7 +1305,7 @@ try {
                         return;
                     }
 
-                    page = error ? null : parsePage(data);
+                    page = error ? null : parseListPage(kind, data);
                     retryable = error
                         ? (!error.status || error.status >= 500)
                         : !page;
@@ -1368,6 +1378,87 @@ try {
         // первая страница отдельно: она нужна для первого экрана и не должна
         // конкурировать за Кинопоиск с остальными
         requestPage(0, force || check);
+    }
+
+    // Полное обновление одним запросом: Worker сам параллелит страницы.
+    // Используется ручной кнопкой — раньше она заново тянула все страницы
+    // из браузера по две.
+    function syncFull(kind, options) {
+        var conf = listConf(kind);
+        var state = syncState(kind);
+
+        options = options || {};
+
+        kind = conf.kind;
+
+        if (state.running) {
+            notify('Кинопоиск: обновление уже идёт');
+            return;
+        }
+
+        state.running = true;
+        state.waiters = [];
+
+        Lampa.Storage.set(conf.lastAttempt, Date.now());
+
+        if (options.manual) updateRefreshState(true);
+
+        function serveWaiters() {
+            var waiters = state.waiters;
+            var cache = getCachedMovies(kind);
+
+            state.waiters = [];
+
+            waiters.forEach(function (fn) {
+                try {
+                    fn(apiResponse(cache));
+                } catch (e) {
+                    console.error('Kinopoisk', e);
+                }
+            });
+        }
+
+        requestList(kind, 'full', 0, function (error, data) {
+            var page = error ? null : parseListPage(kind, data);
+            var complete;
+
+            state.running = false;
+            updateRefreshState(false);
+            serveWaiters();
+
+            if (error) {
+                notify(proxyMessage(error));
+                return;
+            }
+
+            if (!page || page.unsupported) {
+                notify(page && page.unsupported
+                    ? 'Просмотрено: обновите прокси Worker до версии 7'
+                    : (graphqlMessage(data) || 'Не удалось обновить список'));
+                return;
+            }
+
+            // Обрезанный Worker'ом список (лимит 700) не считаем ошибкой:
+            // иначе плагин будет бесконечно пытаться добрать остаток.
+            complete = page.complete || page.truncated;
+
+            mergeList(kind, page.items, complete);
+
+            if (complete) {
+                state.auto_resume_count = 0;
+                Lampa.Storage.set(conf.lastSync, Date.now());
+            }
+
+            startEnrichment(kind);
+
+            if (options.manual) {
+                notify(complete ? 'Список Кинопоиска обновлён' : 'Не удалось обновить список полностью');
+            }
+
+            // Полный ответ пришёл целиком: перерисовываем экран из кэша,
+            // чтобы применить новый порядок и удалённые позиции.
+            refreshActive();
+        }, !!options.fresh);
     }
 
     function full(kind, params, oncomplete, onerror) {
@@ -1554,7 +1645,7 @@ try {
         }
 
         updateRefreshState(true);
-        syncList(kind, { force: true, manual: true });
+        syncFull(kind, { fresh: true, manual: true });
     }
 
     function prepareRender(items) {

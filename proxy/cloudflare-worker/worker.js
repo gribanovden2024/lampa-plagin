@@ -205,7 +205,10 @@ async function kinopoisk(operationName, query, variables, oauth) {
                 query: query,
                 variables: variables
             }),
-            signal: AbortSignal.timeout(45000)
+            // 15 секунд на страницу из 20 реакций более чем достаточно.
+            // Прежние 45 секунд (и повтор) превращали одну залипшую страницу
+            // в минуты ожидания, хотя соседние страницы уже были готовы.
+            signal: AbortSignal.timeout(15000)
         }
     );
 
