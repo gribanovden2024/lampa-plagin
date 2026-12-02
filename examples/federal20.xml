@@ -377,8 +377,6 @@
 <programme start="20261204194800 +0300" stop="20261204203600 +0300" channel="Domashniy.ru"><title>т/с Весна на школьной улице ┊ 2</title></programme>
 <programme start="20261204203600 +0300" stop="20261204212400 +0300" channel="Domashniy.ru"><title>т/с Весна на школьной улице ┊ 3</title></programme>
 <programme start="20261204212400 +0300" stop="20261204230500 +0300" channel="Domashniy.ru"><title>т/с Весна на школьной улице ┊ 4</title></programme>
-<programme start="20261202110000 +0300" stop="20261202111900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
-<programme start="20261202111900 +0300" stop="20261202112000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
 <programme start="20261202112000 +0300" stop="20261202112900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
 <programme start="20261202112900 +0300" stop="20261202113000 +0300" channel="Izvestia.ru"><title>Торги на мосбирже</title></programme>
 <programme start="20261202113000 +0300" stop="20261202113900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
@@ -968,7 +966,6 @@
 <programme start="20261204195500 +0300" stop="20261204210000 +0300" channel="Karusel.ru"><title>м/ф Геройчики. Незваный гость</title></programme>
 <programme start="20261204210000 +0300" stop="20261204211500 +0300" channel="Karusel.ru"><title>Спокойной ночи, малыши!</title></programme>
 <programme start="20261204211500 +0300" stop="20261204220500 +0300" channel="Karusel.ru"><title>м/ф Буква в деле</title></programme>
-<programme start="20261202101500 +0300" stop="20261202111500 +0300" channel="RussiaK.ru"><title>Наблюдатель (Балет в Большом)</title></programme>
 <programme start="20261202111500 +0300" stop="20261202131500 +0300" channel="RussiaK.ru"><title>⋗ XXVII Международный телевизионный конкурс юных музыкантов Щелкунчик. (II тур. Струнные инструменты)</title></programme>
 <programme start="20261202131500 +0300" stop="20261202133000 +0300" channel="RussiaK.ru"><title>Новости культуры</title></programme>
 <programme start="20261202133000 +0300" stop="20261202134500 +0300" channel="RussiaK.ru"><title>Новости. Подробно (Кино)</title></programme>
@@ -2034,7 +2031,6 @@
 <programme start="20261204190000 +0300" stop="20261204193000 +0300" channel="Spas.ru"><title>Вечер на Спасе</title></programme>
 <programme start="20261204193000 +0300" stop="20261204200500 +0300" channel="Spas.ru"><title>д/с Святые воины (Русские князья)</title></programme>
 <programme start="20261204200500 +0300" stop="20261204220000 +0300" channel="Spas.ru"><title>х/ф Остановился поезд</title></programme>
-<programme start="20261202090500 +0300" stop="20261202112000 +0300" channel="STS.ru"><title>х/ф Непослушник 2</title></programme>
 <programme start="20261202112000 +0300" stop="20261202133500 +0300" channel="STS.ru"><title>х/ф Холоп</title></programme>
 <programme start="20261202133500 +0300" stop="20261202175000 +0300" channel="STS.ru"><title>т/с Виноделы</title></programme>
 <programme start="20261202175000 +0300" stop="20261202200000 +0300" channel="STS.ru"><title>Родственные души</title></programme>
@@ -2374,4 +2370,87 @@
 <programme start="20261204143000 +0300" stop="20261204150000 +0300" channel="U.ru"><title>Правда или Хайп?</title></programme>
 <programme start="20261204150000 +0300" stop="20261204210000 +0300" channel="U.ru"><title>Мама в 16</title></programme>
 <programme start="20261204210000 +0300" stop="20261205000500 +0300" channel="U.ru"><title>Дом-2. Новая жизнь</title></programme>
+<programme start="20261202130000 +0300" stop="20261202141500 +0300" channel="TelekanalZvezda.ru"><title>Новости дня</title></programme>
+<programme start="20261202141500 +0300" stop="20261202144800 +0300" channel="TelekanalZvezda.ru"><title>т/с Призвание ┊ 1</title></programme>
+<programme start="20261202144800 +0300" stop="20261202152100 +0300" channel="TelekanalZvezda.ru"><title>т/с Призвание ┊ 2</title></programme>
+<programme start="20261202152100 +0300" stop="20261202155400 +0300" channel="TelekanalZvezda.ru"><title>т/с Призвание ┊ 3</title></programme>
+<programme start="20261202155400 +0300" stop="20261202162700 +0300" channel="TelekanalZvezda.ru"><title>т/с Призвание ┊ 4</title></programme>
+<programme start="20261202162700 +0300" stop="20261202170000 +0300" channel="TelekanalZvezda.ru"><title>т/с Призвание ┊ 5</title></programme>
+<programme start="20261202170000 +0300" stop="20261202171000 +0300" channel="TelekanalZvezda.ru"><title>Военные новости</title></programme>
+<programme start="20261202171000 +0300" stop="20261202172000 +0300" channel="TelekanalZvezda.ru"><title>т/с Призвание ┊ 1</title></programme>
+<programme start="20261202172000 +0300" stop="20261202173000 +0300" channel="TelekanalZvezda.ru"><title>т/с Призвание ┊ 2</title></programme>
+<programme start="20261202173000 +0300" stop="20261202174000 +0300" channel="TelekanalZvezda.ru"><title>т/с Призвание ┊ 3</title></programme>
+<programme start="20261202174000 +0300" stop="20261202175000 +0300" channel="TelekanalZvezda.ru"><title>т/с Призвание ┊ 4</title></programme>
+<programme start="20261202175000 +0300" stop="20261202180000 +0300" channel="TelekanalZvezda.ru"><title>т/с Призвание ┊ 5</title></programme>
+<programme start="20261202180000 +0300" stop="20261202180500 +0300" channel="TelekanalZvezda.ru"><title>Новости дня</title></programme>
+<programme start="20261202180500 +0300" stop="20261202182600 +0300" channel="TelekanalZvezda.ru"><title>т/с Призвание ┊ 1</title></programme>
+<programme start="20261202182600 +0300" stop="20261202184700 +0300" channel="TelekanalZvezda.ru"><title>т/с Призвание ┊ 2</title></programme>
+<programme start="20261202184700 +0300" stop="20261202190800 +0300" channel="TelekanalZvezda.ru"><title>т/с Призвание ┊ 3</title></programme>
+<programme start="20261202190800 +0300" stop="20261202192900 +0300" channel="TelekanalZvezda.ru"><title>т/с Призвание ┊ 4</title></programme>
+<programme start="20261202192900 +0300" stop="20261202195000 +0300" channel="TelekanalZvezda.ru"><title>т/с Призвание ┊ 5</title></programme>
+<programme start="20261202195000 +0300" stop="20261202200000 +0300" channel="TelekanalZvezda.ru"><title>Специальный репортаж</title></programme>
+<programme start="20261202200000 +0300" stop="20261202205000 +0300" channel="TelekanalZvezda.ru"><title>д/с Секретные материалы</title></programme>
+<programme start="20261202205000 +0300" stop="20261202223500 +0300" channel="TelekanalZvezda.ru"><title>Открытый эфир</title></programme>
+<programme start="20261202223500 +0300" stop="20261202230500 +0300" channel="TelekanalZvezda.ru"><title>Между тем с Наталией Метлиной</title></programme>
+<programme start="20261202230500 +0300" stop="20261202232500 +0300" channel="TelekanalZvezda.ru"><title>По горячим следам</title></programme>
+<programme start="20261202232500 +0300" stop="20261203012000 +0300" channel="TelekanalZvezda.ru"><title>х/ф Сицилианская защита</title></programme>
+<programme start="20261203012000 +0300" stop="20261203024000 +0300" channel="TelekanalZvezda.ru"><title>х/ф Морской охотник</title></programme>
+<programme start="20261203024000 +0300" stop="20261203033000 +0300" channel="TelekanalZvezda.ru"><title>т/с Призвание ┊ 1</title></programme>
+<programme start="20261203033000 +0300" stop="20261203042000 +0300" channel="TelekanalZvezda.ru"><title>т/с Призвание ┊ 2</title></programme>
+<programme start="20261203042000 +0300" stop="20261203051000 +0300" channel="TelekanalZvezda.ru"><title>т/с Призвание ┊ 3</title></programme>
+<programme start="20261203051000 +0300" stop="20261203060500 +0300" channel="TelekanalZvezda.ru"><title>т/с Призвание ┊ 4</title></programme>
+<programme start="20261203060500 +0300" stop="20261203070000 +0300" channel="TelekanalZvezda.ru"><title>т/с Призвание ┊ 5</title></programme>
+<programme start="20261203070000 +0300" stop="20261203090000 +0300" channel="TelekanalZvezda.ru"><title>Сегодня утром</title></programme>
+<programme start="20261203090000 +0300" stop="20261203091500 +0300" channel="TelekanalZvezda.ru"><title>Новости дня</title></programme>
+<programme start="20261203091500 +0300" stop="20261203110000 +0300" channel="TelekanalZvezda.ru"><title>Открытый эфир</title></programme>
+<programme start="20261203110000 +0300" stop="20261203115500 +0300" channel="TelekanalZvezda.ru"><title>д/с Российские прорывы. Восемь шагов к величию (Александр I. Русский мир Европы)</title></programme>
+<programme start="20261203115500 +0300" stop="20261203130000 +0300" channel="TelekanalZvezda.ru"><title>д/с Российские прорывы. Восемь шагов к величию (Александр III. Военные реформы и мирные победы)</title></programme>
+<programme start="20261203130000 +0300" stop="20261203141500 +0300" channel="TelekanalZvezda.ru"><title>Новости дня</title></programme>
+<programme start="20261203141500 +0300" stop="20261203144800 +0300" channel="TelekanalZvezda.ru"><title>т/с Призвание ┊ 6</title></programme>
+<programme start="20261203144800 +0300" stop="20261203152100 +0300" channel="TelekanalZvezda.ru"><title>т/с Призвание ┊ 7</title></programme>
+<programme start="20261203152100 +0300" stop="20261203155400 +0300" channel="TelekanalZvezda.ru"><title>т/с Призвание ┊ 8</title></programme>
+<programme start="20261203155400 +0300" stop="20261203162700 +0300" channel="TelekanalZvezda.ru"><title>т/с Призвание ┊ 9</title></programme>
+<programme start="20261203162700 +0300" stop="20261203170000 +0300" channel="TelekanalZvezda.ru"><title>т/с Призвание ┊ 10</title></programme>
+<programme start="20261203170000 +0300" stop="20261203171000 +0300" channel="TelekanalZvezda.ru"><title>Военные новости</title></programme>
+<programme start="20261203171000 +0300" stop="20261203172000 +0300" channel="TelekanalZvezda.ru"><title>т/с Призвание ┊ 6</title></programme>
+<programme start="20261203172000 +0300" stop="20261203173000 +0300" channel="TelekanalZvezda.ru"><title>т/с Призвание ┊ 7</title></programme>
+<programme start="20261203173000 +0300" stop="20261203174000 +0300" channel="TelekanalZvezda.ru"><title>т/с Призвание ┊ 8</title></programme>
+<programme start="20261203174000 +0300" stop="20261203175000 +0300" channel="TelekanalZvezda.ru"><title>т/с Призвание ┊ 9</title></programme>
+<programme start="20261203175000 +0300" stop="20261203180000 +0300" channel="TelekanalZvezda.ru"><title>т/с Призвание ┊ 10</title></programme>
+<programme start="20261203180000 +0300" stop="20261203180500 +0300" channel="TelekanalZvezda.ru"><title>Новости дня</title></programme>
+<programme start="20261203180500 +0300" stop="20261203182600 +0300" channel="TelekanalZvezda.ru"><title>т/с Призвание ┊ 6</title></programme>
+<programme start="20261203182600 +0300" stop="20261203184700 +0300" channel="TelekanalZvezda.ru"><title>т/с Призвание ┊ 7</title></programme>
+<programme start="20261203184700 +0300" stop="20261203190800 +0300" channel="TelekanalZvezda.ru"><title>т/с Призвание ┊ 8</title></programme>
+<programme start="20261203190800 +0300" stop="20261203192900 +0300" channel="TelekanalZvezda.ru"><title>т/с Призвание ┊ 9</title></programme>
+<programme start="20261203192900 +0300" stop="20261203195000 +0300" channel="TelekanalZvezda.ru"><title>т/с Призвание ┊ 10</title></programme>
+<programme start="20261203195000 +0300" stop="20261203200000 +0300" channel="TelekanalZvezda.ru"><title>Специальный репортаж</title></programme>
+<programme start="20261203200000 +0300" stop="20261203205000 +0300" channel="TelekanalZvezda.ru"><title>д/с Код доступа</title></programme>
+<programme start="20261203205000 +0300" stop="20261203223500 +0300" channel="TelekanalZvezda.ru"><title>Открытый эфир</title></programme>
+<programme start="20261203223500 +0300" stop="20261203230500 +0300" channel="TelekanalZvezda.ru"><title>Между тем с Наталией Метлиной</title></programme>
+<programme start="20261203230500 +0300" stop="20261203232500 +0300" channel="TelekanalZvezda.ru"><title>По горячим следам</title></programme>
+<programme start="20261203232500 +0300" stop="20261204010000 +0300" channel="TelekanalZvezda.ru"><title>х/ф Гость с Кубани</title></programme>
+<programme start="20261204010000 +0300" stop="20261204022500 +0300" channel="TelekanalZvezda.ru"><title>х/ф Девушка с характером</title></programme>
+<programme start="20261204022500 +0300" stop="20261204031500 +0300" channel="TelekanalZvezda.ru"><title>д/с Военное образование</title></programme>
+<programme start="20261204031500 +0300" stop="20261204040500 +0300" channel="TelekanalZvezda.ru"><title>т/с Призвание ┊ 6</title></programme>
+<programme start="20261204040500 +0300" stop="20261204045500 +0300" channel="TelekanalZvezda.ru"><title>т/с Призвание ┊ 7</title></programme>
+<programme start="20261204045500 +0300" stop="20261204054500 +0300" channel="TelekanalZvezda.ru"><title>т/с Призвание ┊ 8</title></programme>
+<programme start="20261204054500 +0300" stop="20261204065700 +0300" channel="TelekanalZvezda.ru"><title>т/с Призвание ┊ 9</title></programme>
+<programme start="20261204065700 +0300" stop="20261204081000 +0300" channel="TelekanalZvezda.ru"><title>т/с Призвание ┊ 10</title></programme>
+<programme start="20261204081000 +0300" stop="20261204090000 +0300" channel="TelekanalZvezda.ru"><title>х/ф В квадрате 45</title></programme>
+<programme start="20261204090000 +0300" stop="20261204092500 +0300" channel="TelekanalZvezda.ru"><title>Новости дня</title></programme>
+<programme start="20261204092500 +0300" stop="20261204111500 +0300" channel="TelekanalZvezda.ru"><title>х/ф В квадрате 45</title></programme>
+<programme start="20261204111500 +0300" stop="20261204130000 +0300" channel="TelekanalZvezda.ru"><title>х/ф Ошибка резидента</title></programme>
+<programme start="20261204130000 +0300" stop="20261204132500 +0300" channel="TelekanalZvezda.ru"><title>Новости дня</title></programme>
+<programme start="20261204132500 +0300" stop="20261204145000 +0300" channel="TelekanalZvezda.ru"><title>х/ф Ошибка резидента</title></programme>
+<programme start="20261204145000 +0300" stop="20261204170000 +0300" channel="TelekanalZvezda.ru"><title>х/ф Судьба резидента</title></programme>
+<programme start="20261204170000 +0300" stop="20261204171000 +0300" channel="TelekanalZvezda.ru"><title>Военные новости</title></programme>
+<programme start="20261204171000 +0300" stop="20261204180000 +0300" channel="TelekanalZvezda.ru"><title>х/ф Судьба резидента</title></programme>
+<programme start="20261204180000 +0300" stop="20261204180500 +0300" channel="TelekanalZvezda.ru"><title>Новости дня</title></programme>
+<programme start="20261204180500 +0300" stop="20261204182000 +0300" channel="TelekanalZvezda.ru"><title>х/ф Судьба резидента</title></programme>
+<programme start="20261204182000 +0300" stop="20261204191500 +0300" channel="TelekanalZvezda.ru"><title>т/с Снайпер. Оружие возмездия ┊ 1</title></programme>
+<programme start="20261204191500 +0300" stop="20261204201000 +0300" channel="TelekanalZvezda.ru"><title>т/с Снайпер. Оружие возмездия ┊ 2</title></programme>
+<programme start="20261204201000 +0300" stop="20261204210500 +0300" channel="TelekanalZvezda.ru"><title>т/с Снайпер. Оружие возмездия ┊ 3</title></programme>
+<programme start="20261204210500 +0300" stop="20261204220000 +0300" channel="TelekanalZvezda.ru"><title>т/с Снайпер. Оружие возмездия ┊ 4</title></programme>
+<programme start="20261204220000 +0300" stop="20261204233000 +0300" channel="TelekanalZvezda.ru"><title>Здравствуйте, товарищи!</title></programme>
+<programme start="20261204233000 +0300" stop="20261205012000 +0300" channel="TelekanalZvezda.ru"><title>х/ф Человек с бульвара Капуцинов</title></programme>
 </tv>

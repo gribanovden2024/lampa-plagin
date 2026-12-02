@@ -157,7 +157,7 @@ const channels = [
     { epg: 'domashny', name: 'Домашний', id: 'Domashniy.ru' },
     { epg: 'tv3-ru', name: 'ТВ-3', id: 'TV3.ru' },
     { epg: 'piatnica', name: 'Пятница!', id: 'Pyatnitsa.ru' },
-    { epg: 'zvezda', name: 'Звезда', id: 'TelekanalZvezda.ru' },
+    { epg: 'zvezda-pl2', name: 'Звезда', id: 'TelekanalZvezda.ru', offset: 2 },
     { epg: 'mir', name: 'Мир', id: 'Mir.ru' },
     { epg: 'tnt', name: 'ТНТ', id: 'TNT.ru' },
     { epg: 'muztv', name: 'Муз-ТВ', id: 'MuzTV.ru' },
@@ -192,6 +192,16 @@ function parseTime(value) {
     }
 
     return new Date(+y, +mo - 1, +d, +h, +mi, +s).getTime();
+}
+
+function formatMsk(timestamp) {
+    const date = new Date(timestamp + 3 * 60 * 60 * 1000);
+    const pad = (n) => String(n).padStart(2, '0');
+
+    return date.getUTCFullYear() +
+        pad(date.getUTCMonth() + 1) + pad(date.getUTCDate()) +
+        pad(date.getUTCHours()) + pad(date.getUTCMinutes()) + pad(date.getUTCSeconds()) +
+        ' +0300';
 }
 
 function escapeXml(value) {
@@ -458,8 +468,12 @@ for await (const line of lines) {
     const titleMatch = line.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
     if (!titleMatch) continue;
 
+    const offsetMs = (channel.offset || 0) * 3600000;
+    const startOut = offsetMs ? formatMsk(start + offsetMs) : startMatch[1];
+    const stopOut = offsetMs ? formatMsk(stop + offsetMs) : stopMatch[1];
+
     output.write(
-        `<programme start="${startMatch[1]}" stop="${stopMatch[1]}" channel="${channel.id}">` +
+        `<programme start="${startOut}" stop="${stopOut}" channel="${channel.id}">` +
         `<title>${titleMatch[1].trim()}</title></programme>\n`
     );
     programs++;
