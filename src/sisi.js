@@ -1,3 +1,10 @@
+/* ========================================================================
+ * Strawberry / sisi (si.skaz.tv)
+ * регистрирует: раздел настроек sisi_settings (по умолчанию выключен); при включении — компоненты sisi_lampac и sisi_view_lampac, источник поиска, кнопка в левом меню
+ * примечание: тянет данные с si.skaz.tv по HTTP и содержит канал удалённого управления (eval)
+ * ======================================================================== */
+
+try {
 (function() {
   'use strict';
 
@@ -1441,3 +1448,6 @@ window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection)
   }
 
 })();
+} catch (e) {
+    console.error('[lampa-plagin] Strawberry / sisi (si.skaz.tv) не загрузился:', e);
+}

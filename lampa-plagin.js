@@ -2,16 +2,16 @@
  * lampa-plagin — установщик.
  *
  * В Лампу добавляется только этот файл: Настройки -> Расширения -> Добавить плагин.
- * Он последовательно подгружает отдельные плагины из папки plugins/.
+ * Он последовательно подгружает отдельные плагины из папки src/.
  *
  * Список того, что будет загружено:
- *   1) Unlocked — разблокировка LGBT-контента  ->  plugins/lgbt.js
- *   2) Кинопоиск — «Буду смотреть»  ->  plugins/kinopoisk.js
- *   3) Strawberry / sisi (si.skaz.tv)  ->  plugins/sisi.js
- *   4) Телевидение — IPTV (M3U + XMLTV)  ->  plugins/tv.js
- *   5) ТВ онлайн — федеральные и другие каналы  ->  plugins/tvonline.js
+ *   1) Unlocked — разблокировка LGBT-контента  ->  src/lgbt.js
+ *   2) Кинопоиск — «Буду смотреть»  ->  src/kinopoisk.js
+ *   3) Strawberry / sisi (si.skaz.tv)  ->  src/sisi.js
+ *   4) Телевидение — IPTV (M3U + XMLTV)  ->  src/tv.js
+ *   5) ТВ онлайн — федеральные и другие каналы  ->  src/tvonline.js
  *
- * Собрано: 20261202193951
+ * Собрано: 20261202200348
  */
 
 (function () {
@@ -31,7 +31,7 @@
 
     window.lampa_plagin_installer = true;
 
-    var VERSION = '20261202193951';
+    var VERSION = '20261202200348';
 
     // Папка, из которой загружен этот файл. Нужна, чтобы плагины подхватывались
     // с того же адреса (GitHub Pages, свой сервер, локальная папка).
@@ -48,11 +48,11 @@
     })();
 
     var PLUGINS = [
-        { name: 'Unlocked — разблокировка LGBT-контента', file: 'plugins/lgbt.js' },
-        { name: 'Кинопоиск — «Буду смотреть»', file: 'plugins/kinopoisk.js' },
-        { name: 'Strawberry / sisi (si.skaz.tv)', file: 'plugins/sisi.js' },
-        { name: 'Телевидение — IPTV (M3U + XMLTV)', file: 'plugins/tv.js' },
-        { name: 'ТВ онлайн — федеральные и другие каналы', file: 'plugins/tvonline.js' }
+        { name: 'Unlocked — разблокировка LGBT-контента', file: 'src/lgbt.js' },
+        { name: 'Кинопоиск — «Буду смотреть»', file: 'src/kinopoisk.js' },
+        { name: 'Strawberry / sisi (si.skaz.tv)', file: 'src/sisi.js' },
+        { name: 'Телевидение — IPTV (M3U + XMLTV)', file: 'src/tv.js' },
+        { name: 'ТВ онлайн — федеральные и другие каналы', file: 'src/tvonline.js' }
     ];
 
     // Разделы настроек, которые собираются в «Мои плагины».

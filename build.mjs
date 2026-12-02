@@ -1,14 +1,15 @@
 /**
- * Сборка:
- *   src/kinopoisk.js -> plugins/kinopoisk.js
- *   src/sisi.js      -> plugins/sisi.js
- *   шаблон           -> lampa-plagin.js (установщик)
+ * Сборка установщика lampa-plagin.js.
  *
- * В Лампу добавляется только lampa-plagin.js, он подтягивает остальные.
+ * Плагины хранятся в единственном экземпляре — в src/*.js, и именно их
+ * подгружает Лампа. Эта сборка только:
+ *   - проставляет метку версии (сброс кеша браузера);
+ *   - встраивает src/my-plugins.js (раздел «Мои плагины»);
+ *   - генерирует установщик lampa-plagin.js со списком плагинов.
  *
  * Запуск: node build.mjs
  */
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 
 const version = new Date().toISOString().replace(/[-:TZ.]/g, '').slice(0, 14);
 
@@ -16,10 +17,7 @@ const plugins = [
     {
         num: 1,
         name: 'Unlocked — разблокировка LGBT-контента',
-        src: 'src/lgbt.js',
-        out: 'plugins/lgbt.js',
-        registers: 'раздел настроек lgbt_settings с режимом Unlocked; флаг window.lampa_settings.disable_features.lgbt',
-        note: 'по умолчанию встроенная блокировка не отключена; изменение применяется после перезапуска Лампы',
+        file: 'src/lgbt.js',
         settings: {
             order: 50,
             component: 'lgbt_settings',
@@ -29,10 +27,7 @@ const plugins = [
     {
         num: 2,
         name: 'Кинопоиск — «Буду смотреть»',
-        src: 'src/kinopoisk.js',
-        out: 'plugins/kinopoisk.js',
-        registers: 'компонент kinopoisk, раздел настроек kinopoisk_settings, кнопка в левом меню',
-        note: 'по умолчанию выключен; список показывается из кэша, TMDB-идентификаторы догружаются в фоне; OAuth-токен уходит только в собственный Cloudflare Worker',
+        file: 'src/kinopoisk.js',
         settings: {
             order: 10,
             component: 'kinopoisk_settings',
@@ -42,10 +37,7 @@ const plugins = [
     {
         num: 3,
         name: 'Strawberry / sisi (si.skaz.tv)',
-        src: 'src/sisi.js',
-        out: 'plugins/sisi.js',
-        registers: 'раздел настроек sisi_settings (по умолчанию выключен); при включении — компоненты sisi_lampac и sisi_view_lampac, источник поиска, кнопка в левом меню',
-        note: 'тянет данные с si.skaz.tv по HTTP и содержит канал удалённого управления (eval)',
+        file: 'src/sisi.js',
         settings: {
             order: 40,
             component: 'sisi_settings',
@@ -55,10 +47,7 @@ const plugins = [
     {
         num: 4,
         name: 'Телевидение — IPTV (M3U + XMLTV)',
-        src: 'src/tv.js',
-        out: 'plugins/tv.js',
-        registers: 'компонент tv, раздел настроек tv_settings, кнопка «ТВ» в левом меню',
-        note: 'по умолчанию выключено; встроенный плейлист и программа передач; данные кэшируются в памяти на 15 минут',
+        file: 'src/tv.js',
         settings: {
             order: 20,
             component: 'tv_settings',
@@ -68,10 +57,7 @@ const plugins = [
     {
         num: 5,
         name: 'ТВ онлайн — федеральные и другие каналы',
-        src: 'src/tvonline.js',
-        out: 'plugins/tvonline.js',
-        registers: 'компонент tvonline, раздел настроек tvonline_settings, кнопка «ТВ онлайн»',
-        note: 'по умолчанию выключен; 20 эфирных + дополнительные MediaVitrina; все потоки в МСК+0',
+        file: 'src/tvonline.js',
         settings: {
             order: 30,
             component: 'tvonline_settings',
@@ -88,52 +74,18 @@ const pluginSettings = plugins
 
 // Исходник раздела «Мои плагины» встраивается в установщик.
 const myPluginsSource = readFileSync('src/my-plugins.js', 'utf8')
-    .replace(/^\uFEFF/, '')
+    .replace(/^﻿/, '')
     .trim()
     .replace(/\n/g, '\n    ');
-
-const rule = '='.repeat(72);
-
-mkdirSync('plugins', { recursive: true });
-
-let built = 0;
-
-plugins.forEach((plugin) => {
-    let code = readFileSync(plugin.src, 'utf8').replace(/^\uFEFF/, '').trim();
-
-    if (!code.endsWith(';')) {
-        code += ';';
-    }
-
-    const head = `/* ${rule}
- * ${plugin.name}
- * файл-источник: ${plugin.src}
- * регистрирует: ${plugin.registers}
- * примечание: ${plugin.note}
- * ${rule} */
-
-try {
-`;
-    const tail = `
-} catch (e) {
-    console.error('[lampa-plagin] ${plugin.name} не загрузился:', e);
-}
-`;
-
-    writeFileSync(plugin.out, head + code + tail, 'utf8');
-    built++;
-
-    console.log(`${plugin.out}: ${(head + code + tail).length} bytes`);
-});
 
 const installer = `/*
  * lampa-plagin — установщик.
  *
  * В Лампу добавляется только этот файл: Настройки -> Расширения -> Добавить плагин.
- * Он последовательно подгружает отдельные плагины из папки plugins/.
+ * Он последовательно подгружает отдельные плагины из папки src/.
  *
  * Список того, что будет загружено:
-${plugins.map((p) => ` *   ${p.num}) ${p.name}  ->  ${p.out}`).join('\n')}
+${plugins.map((p) => ` *   ${p.num}) ${p.name}  ->  ${p.file}`).join('\n')}
  *
  * Собрано: ${version}
  */
@@ -172,7 +124,7 @@ ${plugins.map((p) => ` *   ${p.num}) ${p.name}  ->  ${p.out}`).join('\n')}
     })();
 
     var PLUGINS = [
-${plugins.map((p) => `        { name: '${p.name.replace(/'/g, "\\'")}', file: '${p.out}' }`).join(',\n')}
+${plugins.map((p) => `        { name: '${p.name.replace(/'/g, "\\'")}', file: '${p.file}' }`).join(',\n')}
     ];
 
     // Разделы настроек, которые собираются в «Мои плагины».
@@ -229,4 +181,4 @@ ${pluginSettings.map((p) => `        { component: '${p.settings.component}', nam
 
 writeFileSync('lampa-plagin.js', installer, 'utf8');
 
-console.log(`lampa-plagin.js: ${installer.length} bytes (установщик, плагинов: ${built})`);
+console.log(`lampa-plagin.js: ${installer.length} bytes (установщик, плагинов: ${plugins.length})`);
