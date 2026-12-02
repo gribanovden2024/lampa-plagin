@@ -196,12 +196,12 @@ try {
 .tvo-row--head .tvo-cell{font-size:.72em;letter-spacing:.08em;text-transform:uppercase;opacity:.45}
 .tvo-row--head .tvo-cell--next{grid-column:3 / 6}
 .tvo-cell{min-width:0}
-.tvo-cell--channel{display:flex;flex-direction:row;align-items:stretch;gap:.7em;min-width:0;align-self:stretch}
-.tvo-row__logowrap{position:relative;width:4em;flex-shrink:0}
-.tvo-row__logo{width:100%;height:100%;border-radius:.5em;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.09);display:flex;align-items:center;justify-content:center;padding:.3em;overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.tvo-cell--channel{display:flex;flex-direction:row;align-items:center;gap:.6em;min-width:0}
+.tvo-row__logowrap{width:6em;height:2.6em;flex-shrink:0}
+.tvo-row__logo{width:100%;height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .tvo-row__logo img{max-width:100%;max-height:100%;object-fit:contain}
-.tvo-row__code{font-size:1em;font-weight:900;text-align:center;white-space:nowrap}
-.tvo-row__text{display:flex;flex-direction:column;justify-content:center;gap:.2em;flex:1;min-width:0}
+.tvo-row__code{font-size:1.2em;font-weight:900;text-align:center;white-space:nowrap}
+.tvo-row__text{display:flex;flex-direction:column;justify-content:center;gap:.15em;flex:1;min-width:0}
 .tvo-row__name{font-size:.95em;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tvo-row__quality{font-size:.7em;letter-spacing:.05em;text-transform:uppercase;opacity:.5}
 .tvo-cell--now{display:flex;flex-direction:column;gap:.22em}
@@ -222,12 +222,11 @@ try {
 @media screen and (max-width:767px){
 .tvo{padding:1.2em 1em 1em}
 .tvo-row{gap:.6em;padding:.5em .6em}
-.tvo-row__logowrap{width:3em}
+.tvo-row__logowrap{width:5em;height:2em}
 }
 body.light--version .tvo-row{background:rgba(0,0,0,.05)}
 body.light--version .tvo-row--head{background:none}
 body.light--version .tvo-row.focus{background:rgba(0,0,0,.1)}
-body.light--version .tvo-row__logo{background:rgba(0,0,0,.05);border-color:rgba(0,0,0,.08)}
 body.light--version .tvo-row__bar{background:rgba(0,0,0,.14)}
 body.light--version .tvo-row__bar i{background:#111}
 `;
