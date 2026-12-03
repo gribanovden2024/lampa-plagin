@@ -28,13 +28,6 @@
 <channel id="Mama.ru"><display-name>Мама</display-name></channel>
 <channel id="Mult.ru"><display-name>Мульт</display-name></channel>
 <channel id="U.ru"><display-name>Ю</display-name></channel>
-<programme start="20261202110000 +0300" stop="20261202115500 +0300" channel="5Kanal.ru"><title>т/с Наш спецназ (Прямая наводка)</title></programme>
-<programme start="20261202115500 +0300" stop="20261202124500 +0300" channel="5Kanal.ru"><title>т/с Наш спецназ (Призрак)</title></programme>
-<programme start="20261202124500 +0300" stop="20261202130000 +0300" channel="5Kanal.ru"><title>т/с Наш спецназ (Месть)</title></programme>
-<programme start="20261202130000 +0300" stop="20261202133000 +0300" channel="5Kanal.ru"><title>Известия</title></programme>
-<programme start="20261202133000 +0300" stop="20261202141500 +0300" channel="5Kanal.ru"><title>т/с Наш спецназ (Месть)</title></programme>
-<programme start="20261202141500 +0300" stop="20261202150500 +0300" channel="5Kanal.ru"><title>т/с Наш спецназ (Охотник за брюнетками)</title></programme>
-<programme start="20261202150500 +0300" stop="20261202160500 +0300" channel="5Kanal.ru"><title>т/с Наш спецназ (Под подозрением)</title></programme>
 <programme start="20261202160500 +0300" stop="20261202170000 +0300" channel="5Kanal.ru"><title>т/с Наш спецназ (Ренегат)</title></programme>
 <programme start="20261202170000 +0300" stop="20261202173000 +0300" channel="5Kanal.ru"><title>Известия</title></programme>
 <programme start="20261202173000 +0300" stop="20261202182000 +0300" channel="5Kanal.ru"><title>т/с Наш спецназ (Кровная месть)</title></programme>
@@ -112,21 +105,6 @@
 <programme start="20261204200500 +0300" stop="20261204204500 +0300" channel="5Kanal.ru"><title>т/с След (Мистер Икс)</title></programme>
 <programme start="20261204204500 +0300" stop="20261204213500 +0300" channel="5Kanal.ru"><title>т/с След (Гарденмарины)</title></programme>
 <programme start="20261204213500 +0300" stop="20261204222000 +0300" channel="5Kanal.ru"><title>т/с След (Кукловод)</title></programme>
-<programme start="20261202111000 +0300" stop="20261202114500 +0300" channel="78.ru"><title>Дом советов ┊ 313</title></programme>
-<programme start="20261202114500 +0300" stop="20261202120000 +0300" channel="78.ru"><title>Другой Петербург (Маяки и навигационные знаки)</title></programme>
-<programme start="20261202120000 +0300" stop="20261202121000 +0300" channel="78.ru"><title>Известия 78</title></programme>
-<programme start="20261202121000 +0300" stop="20261202123000 +0300" channel="78.ru"><title>Другой Петербург (Маяки и навигационные знаки)</title></programme>
-<programme start="20261202123000 +0300" stop="20261202130000 +0300" channel="78.ru"><title>Телекурьер</title></programme>
-<programme start="20261202130000 +0300" stop="20261202131000 +0300" channel="78.ru"><title>Происшествия</title></programme>
-<programme start="20261202131000 +0300" stop="20261202133000 +0300" channel="78.ru"><title>Известия 78</title></programme>
-<programme start="20261202133000 +0300" stop="20261202140000 +0300" channel="78.ru"><title>Актуально</title></programme>
-<programme start="20261202140000 +0300" stop="20261202141000 +0300" channel="78.ru"><title>Происшествия</title></programme>
-<programme start="20261202141000 +0300" stop="20261202143000 +0300" channel="78.ru"><title>Известия 78</title></programme>
-<programme start="20261202143000 +0300" stop="20261202150000 +0300" channel="78.ru"><title>Актуально</title></programme>
-<programme start="20261202150000 +0300" stop="20261202151000 +0300" channel="78.ru"><title>Происшествия</title></programme>
-<programme start="20261202151000 +0300" stop="20261202153000 +0300" channel="78.ru"><title>Известия 78</title></programme>
-<programme start="20261202153000 +0300" stop="20261202160000 +0300" channel="78.ru"><title>д/с Большое кино (Три плюс два)</title></programme>
-<programme start="20261202160000 +0300" stop="20261202163000 +0300" channel="78.ru"><title>Актуально</title></programme>
 <programme start="20261202163000 +0300" stop="20261202170000 +0300" channel="78.ru"><title>Актуально</title></programme>
 <programme start="20261202170000 +0300" stop="20261202171500 +0300" channel="78.ru"><title>Происшествия</title></programme>
 <programme start="20261202171500 +0300" stop="20261202180000 +0300" channel="78.ru"><title>д/с Советские мафии (Глухое дело)</title></programme>
@@ -211,13 +189,6 @@
 <programme start="20261204191000 +0300" stop="20261204193000 +0300" channel="78.ru"><title>Происшествия</title></programme>
 <programme start="20261204193000 +0300" stop="20261204200000 +0300" channel="78.ru"><title>д/с Легенды Ленфильма (О фильме Труффальдино из Бергамо)</title></programme>
 <programme start="20261204200000 +0300" stop="20261204220000 +0300" channel="78.ru"><title>Вечернее шоу</title></programme>
-<programme start="20261202110500 +0300" stop="20261202113000 +0300" channel="Che.ru"><title>Улетная семейка ┊ 17</title></programme>
-<programme start="20261202113000 +0300" stop="20261202120000 +0300" channel="Che.ru"><title>Улетная семейка ┊ 22</title></programme>
-<programme start="20261202120000 +0300" stop="20261202123000 +0300" channel="Che.ru"><title>Улетное видео ┊ 24</title></programme>
-<programme start="20261202123000 +0300" stop="20261202130000 +0300" channel="Che.ru"><title>Улетное видео ┊ 5</title></programme>
-<programme start="20261202130000 +0300" stop="20261202140000 +0300" channel="Che.ru"><title>Решала ┊ 273</title></programme>
-<programme start="20261202140000 +0300" stop="20261202150000 +0300" channel="Che.ru"><title>Решала ┊ 171</title></programme>
-<programme start="20261202150000 +0300" stop="20261202160000 +0300" channel="Che.ru"><title>Решала ┊ 194</title></programme>
 <programme start="20261202160000 +0300" stop="20261202170000 +0300" channel="Che.ru"><title>Охотники ┊ 151</title></programme>
 <programme start="20261202170000 +0300" stop="20261202180000 +0300" channel="Che.ru"><title>Охотники ┊ 59</title></programme>
 <programme start="20261202180000 +0300" stop="20261202190000 +0300" channel="Che.ru"><title>Решала ┊ 316</title></programme>
@@ -296,15 +267,6 @@
 <programme start="20261204202500 +0300" stop="20261204210500 +0300" channel="Che.ru"><title>+100500 ┊ 10</title></programme>
 <programme start="20261204210500 +0300" stop="20261204213500 +0300" channel="Che.ru"><title>+100500 ┊ 18</title></programme>
 <programme start="20261204213500 +0300" stop="20261204220500 +0300" channel="Che.ru"><title>+100500 ┊ 8</title></programme>
-<programme start="20261202110000 +0300" stop="20261202113400 +0300" channel="Domashniy.ru"><title>т/с Прости меня… (Второй номер)</title></programme>
-<programme start="20261202113400 +0300" stop="20261202120500 +0300" channel="Domashniy.ru"><title>т/с Прости меня… (Кулинарная звезда)</title></programme>
-<programme start="20261202120500 +0300" stop="20261202122900 +0300" channel="Domashniy.ru"><title>т/с Беду отведу (Молот гнева)</title></programme>
-<programme start="20261202122900 +0300" stop="20261202131500 +0300" channel="Domashniy.ru"><title>т/с Беду отведу (Деловые люди)</title></programme>
-<programme start="20261202131500 +0300" stop="20261202135000 +0300" channel="Domashniy.ru"><title>д/с Знахарка (Свадебное платье)</title></programme>
-<programme start="20261202135000 +0300" stop="20261202142500 +0300" channel="Domashniy.ru"><title>Верну любимого (Курица с яйцом)</title></programme>
-<programme start="20261202142500 +0300" stop="20261202150000 +0300" channel="Domashniy.ru"><title>д/с Голocа ушедших душ (Мачеха)</title></programme>
-<programme start="20261202150000 +0300" stop="20261202154500 +0300" channel="Domashniy.ru"><title>х/ф Камея из Ватикана ┊ 1</title></programme>
-<programme start="20261202154500 +0300" stop="20261202163000 +0300" channel="Domashniy.ru"><title>х/ф Камея из Ватикана ┊ 2</title></programme>
 <programme start="20261202163000 +0300" stop="20261202171500 +0300" channel="Domashniy.ru"><title>х/ф Камея из Ватикана ┊ 3</title></programme>
 <programme start="20261202171500 +0300" stop="20261202190000 +0300" channel="Domashniy.ru"><title>х/ф Камея из Ватикана ┊ 4</title></programme>
 <programme start="20261202190000 +0300" stop="20261202194800 +0300" channel="Domashniy.ru"><title>т/с Все равно ты моя ┊ 1</title></programme>
@@ -377,53 +339,6 @@
 <programme start="20261204194800 +0300" stop="20261204203600 +0300" channel="Domashniy.ru"><title>т/с Весна на школьной улице ┊ 2</title></programme>
 <programme start="20261204203600 +0300" stop="20261204212400 +0300" channel="Domashniy.ru"><title>т/с Весна на школьной улице ┊ 3</title></programme>
 <programme start="20261204212400 +0300" stop="20261204230500 +0300" channel="Domashniy.ru"><title>т/с Весна на школьной улице ┊ 4</title></programme>
-<programme start="20261202112000 +0300" stop="20261202112900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
-<programme start="20261202112900 +0300" stop="20261202113000 +0300" channel="Izvestia.ru"><title>Торги на мосбирже</title></programme>
-<programme start="20261202113000 +0300" stop="20261202113900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
-<programme start="20261202113900 +0300" stop="20261202114000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
-<programme start="20261202114000 +0300" stop="20261202115800 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
-<programme start="20261202115800 +0300" stop="20261202115900 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
-<programme start="20261202115900 +0300" stop="20261202120000 +0300" channel="Izvestia.ru"><title>Погода</title></programme>
-<programme start="20261202120000 +0300" stop="20261202121900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
-<programme start="20261202121900 +0300" stop="20261202122000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
-<programme start="20261202122000 +0300" stop="20261202122900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
-<programme start="20261202122900 +0300" stop="20261202123000 +0300" channel="Izvestia.ru"><title>Торги на мосбирже</title></programme>
-<programme start="20261202123000 +0300" stop="20261202123900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
-<programme start="20261202123900 +0300" stop="20261202124000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
-<programme start="20261202124000 +0300" stop="20261202125800 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
-<programme start="20261202125800 +0300" stop="20261202125900 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
-<programme start="20261202125900 +0300" stop="20261202130000 +0300" channel="Izvestia.ru"><title>Погода</title></programme>
-<programme start="20261202130000 +0300" stop="20261202131900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
-<programme start="20261202131900 +0300" stop="20261202132000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
-<programme start="20261202132000 +0300" stop="20261202132900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
-<programme start="20261202132900 +0300" stop="20261202133000 +0300" channel="Izvestia.ru"><title>Торги на мосбирже</title></programme>
-<programme start="20261202133000 +0300" stop="20261202133900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
-<programme start="20261202133900 +0300" stop="20261202134000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
-<programme start="20261202134000 +0300" stop="20261202135800 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
-<programme start="20261202135800 +0300" stop="20261202135900 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
-<programme start="20261202135900 +0300" stop="20261202140000 +0300" channel="Izvestia.ru"><title>Погода</title></programme>
-<programme start="20261202140000 +0300" stop="20261202141900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
-<programme start="20261202141900 +0300" stop="20261202142000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
-<programme start="20261202142000 +0300" stop="20261202142900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
-<programme start="20261202142900 +0300" stop="20261202143000 +0300" channel="Izvestia.ru"><title>Торги на мосбирже</title></programme>
-<programme start="20261202143000 +0300" stop="20261202143900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
-<programme start="20261202143900 +0300" stop="20261202144000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
-<programme start="20261202144000 +0300" stop="20261202145800 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
-<programme start="20261202145800 +0300" stop="20261202145900 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
-<programme start="20261202145900 +0300" stop="20261202150000 +0300" channel="Izvestia.ru"><title>Погода</title></programme>
-<programme start="20261202150000 +0300" stop="20261202151900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
-<programme start="20261202151900 +0300" stop="20261202152000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
-<programme start="20261202152000 +0300" stop="20261202152900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
-<programme start="20261202152900 +0300" stop="20261202153000 +0300" channel="Izvestia.ru"><title>Торги на мосбирже</title></programme>
-<programme start="20261202153000 +0300" stop="20261202153900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
-<programme start="20261202153900 +0300" stop="20261202154000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
-<programme start="20261202154000 +0300" stop="20261202155800 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
-<programme start="20261202155800 +0300" stop="20261202155900 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
-<programme start="20261202155900 +0300" stop="20261202160000 +0300" channel="Izvestia.ru"><title>Погода</title></programme>
-<programme start="20261202160000 +0300" stop="20261202161900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
-<programme start="20261202161900 +0300" stop="20261202162000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
-<programme start="20261202162000 +0300" stop="20261202162900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
-<programme start="20261202162900 +0300" stop="20261202163000 +0300" channel="Izvestia.ru"><title>Торги на мосбирже</title></programme>
 <programme start="20261202163000 +0300" stop="20261202163900 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
 <programme start="20261202163900 +0300" stop="20261202164000 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
 <programme start="20261202164000 +0300" stop="20261202165800 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
@@ -906,11 +821,6 @@
 <programme start="20261204214000 +0300" stop="20261204215800 +0300" channel="Izvestia.ru"><title>Новости</title></programme>
 <programme start="20261204215800 +0300" stop="20261204215900 +0300" channel="Izvestia.ru"><title>Курсы дня</title></programme>
 <programme start="20261204215900 +0300" stop="20261204220000 +0300" channel="Izvestia.ru"><title>Погода</title></programme>
-<programme start="20261202111000 +0300" stop="20261202112500 +0300" channel="Karusel.ru"><title>м/ф Диностер</title></programme>
-<programme start="20261202112500 +0300" stop="20261202124500 +0300" channel="Karusel.ru"><title>м/ф Простоквашино</title></programme>
-<programme start="20261202124500 +0300" stop="20261202135500 +0300" channel="Karusel.ru"><title>м/ф Муся, Чук и Станислав</title></programme>
-<programme start="20261202135500 +0300" stop="20261202143000 +0300" channel="Karusel.ru"><title>м/ф Карбот</title></programme>
-<programme start="20261202143000 +0300" stop="20261202144000 +0300" channel="Karusel.ru"><title>Навигатор. Новости</title></programme>
 <programme start="20261202144000 +0300" stop="20261202164500 +0300" channel="Karusel.ru"><title>м/ф Гроша и мистер Ви</title></programme>
 <programme start="20261202164500 +0300" stop="20261202165500 +0300" channel="Karusel.ru"><title>м/ф ЛОЛ Сюрпрайз. Шпионы (Шпионы)</title></programme>
 <programme start="20261202165500 +0300" stop="20261202192500 +0300" channel="Karusel.ru"><title>м/ф Ми-Ми-Мишки</title></programme>
@@ -966,11 +876,6 @@
 <programme start="20261204195500 +0300" stop="20261204210000 +0300" channel="Karusel.ru"><title>м/ф Геройчики. Незваный гость</title></programme>
 <programme start="20261204210000 +0300" stop="20261204211500 +0300" channel="Karusel.ru"><title>Спокойной ночи, малыши!</title></programme>
 <programme start="20261204211500 +0300" stop="20261204220500 +0300" channel="Karusel.ru"><title>м/ф Буква в деле</title></programme>
-<programme start="20261202111500 +0300" stop="20261202131500 +0300" channel="RussiaK.ru"><title>⋗ XXVII Международный телевизионный конкурс юных музыкантов Щелкунчик. (II тур. Струнные инструменты)</title></programme>
-<programme start="20261202131500 +0300" stop="20261202133000 +0300" channel="RussiaK.ru"><title>Новости культуры</title></programme>
-<programme start="20261202133000 +0300" stop="20261202134500 +0300" channel="RussiaK.ru"><title>Новости. Подробно (Кино)</title></programme>
-<programme start="20261202134500 +0300" stop="20261202142500 +0300" channel="RussiaK.ru"><title>Королевство кривых зеркал. Королю все прилично!</title></programme>
-<programme start="20261202142500 +0300" stop="20261202163000 +0300" channel="RussiaK.ru"><title>⋗ ХХVII Международный телевизионный конкурс юных музыкантов Щелкунчик. II тур. Духовые и ударные инструменты</title></programme>
 <programme start="20261202163000 +0300" stop="20261202164500 +0300" channel="RussiaK.ru"><title>д/с Сказки из глины и дерева (Богородская игрушка)</title></programme>
 <programme start="20261202164500 +0300" stop="20261202170000 +0300" channel="RussiaK.ru"><title>Новости культуры</title></programme>
 <programme start="20261202170000 +0300" stop="20261202190000 +0300" channel="RussiaK.ru"><title>⋗ XXVII Международный телевизионный конкурс юных музыкантов Щелкунчик. (II тур. Фортепиано)</title></programme>
@@ -1036,11 +941,6 @@
 <programme start="20261204194500 +0300" stop="20261204205000 +0300" channel="RussiaK.ru"><title>Всероссийский открытый телевизионный конкурс юных талантов Синяя Птица</title></programme>
 <programme start="20261204205000 +0300" stop="20261204215000 +0300" channel="RussiaK.ru"><title>Линия жизни (Светлана Сивкова)</title></programme>
 <programme start="20261204215000 +0300" stop="20261204231000 +0300" channel="RussiaK.ru"><title>х/ф Любимая женщина механика Гаврилова</title></programme>
-<programme start="20261202111000 +0300" stop="20261202114000 +0300" channel="Mama.ru"><title>Без химии</title></programme>
-<programme start="20261202114000 +0300" stop="20261202131000 +0300" channel="Mama.ru"><title>Время малышей</title></programme>
-<programme start="20261202131000 +0300" stop="20261202140000 +0300" channel="Mama.ru"><title>Время малышей</title></programme>
-<programme start="20261202140000 +0300" stop="20261202160000 +0300" channel="Mama.ru"><title>Время малышей</title></programme>
-<programme start="20261202160000 +0300" stop="20261202162500 +0300" channel="Mama.ru"><title>У меня лапки</title></programme>
 <programme start="20261202162500 +0300" stop="20261202164500 +0300" channel="Mama.ru"><title>м/ф Джи-Джи Бонд: Супергонщик</title></programme>
 <programme start="20261202164500 +0300" stop="20261202170000 +0300" channel="Mama.ru"><title>Время малышей</title></programme>
 <programme start="20261202170000 +0300" stop="20261202183000 +0300" channel="Mama.ru"><title>м/ф Ми-Ми-Мишки</title></programme>
@@ -1113,12 +1013,6 @@
 <programme start="20261204193000 +0300" stop="20261204200500 +0300" channel="Mama.ru"><title>Время малышей</title></programme>
 <programme start="20261204200500 +0300" stop="20261204203000 +0300" channel="Mama.ru"><title>м/ф Барбоскины</title></programme>
 <programme start="20261204203000 +0300" stop="20261204220000 +0300" channel="Mama.ru"><title>Время малышей (Лео и Тик)</title></programme>
-<programme start="20261202095500 +0300" stop="20261202112500 +0300" channel="MatchTV.ru"><title>Смешанные единоборства. ACA 200. Артем Резников против Юсупа Зубариева. Александр Маслов против Карлоса Филиппе. Трансляция из Москвы</title></programme>
-<programme start="20261202112500 +0300" stop="20261202115500 +0300" channel="MatchTV.ru"><title>Футбольная нация</title></programme>
-<programme start="20261202115500 +0300" stop="20261202120000 +0300" channel="MatchTV.ru"><title>Новости</title></programme>
-<programme start="20261202120000 +0300" stop="20261202131000 +0300" channel="MatchTV.ru"><title>⋗ Есть тема!</title></programme>
-<programme start="20261202131000 +0300" stop="20261202133000 +0300" channel="MatchTV.ru"><title>Специальный репортаж</title></programme>
-<programme start="20261202133000 +0300" stop="20261202162500 +0300" channel="MatchTV.ru"><title>⋗ Плавание. Чемпионат мира (бассейн 25 м). Трансляция из Китая</title></programme>
 <programme start="20261202162500 +0300" stop="20261202165500 +0300" channel="MatchTV.ru"><title>⋗ Все на Матч!</title></programme>
 <programme start="20261202165500 +0300" stop="20261202190000 +0300" channel="MatchTV.ru"><title>⋗ Волейбол. Россия. Рольф Суперлига. Мужчины. Факел Ямал (Новый Уренгой) – Белогорье (Белгород)</title></programme>
 <programme start="20261202190000 +0300" stop="20261202193000 +0300" channel="MatchTV.ru"><title>Вид сверху</title></programme>
@@ -1164,13 +1058,6 @@
 <programme start="20261204133000 +0300" stop="20261204163000 +0300" channel="MatchTV.ru"><title>⋗ Плавание. Чемпионат мира (бассейн 25 м). Трансляция из Китая</title></programme>
 <programme start="20261204163000 +0300" stop="20261204210000 +0300" channel="MatchTV.ru"><title>⋗ Смешанные единоборства. АСА. Трансляция из Киргизии</title></programme>
 <programme start="20261204210000 +0300" stop="20261204223500 +0300" channel="MatchTV.ru"><title>⋗ Все на Матч!</title></programme>
-<programme start="20261202110600 +0300" stop="20261202120200 +0300" channel="Mir.ru"><title>т/с Апостол ┊ 11</title></programme>
-<programme start="20261202120200 +0300" stop="20261202130000 +0300" channel="Mir.ru"><title>т/с Апостол ┊ 12</title></programme>
-<programme start="20261202130000 +0300" stop="20261202131500 +0300" channel="Mir.ru"><title>Вместе каждый день</title></programme>
-<programme start="20261202131500 +0300" stop="20261202141000 +0300" channel="Mir.ru"><title>Мировое соглашение</title></programme>
-<programme start="20261202141000 +0300" stop="20261202150500 +0300" channel="Mir.ru"><title>Дела судебные. Битва за будущее</title></programme>
-<programme start="20261202150500 +0300" stop="20261202160000 +0300" channel="Mir.ru"><title>Дела судебные. Новые истории</title></programme>
-<programme start="20261202160000 +0300" stop="20261202161500 +0300" channel="Mir.ru"><title>Вместе каждый день</title></programme>
 <programme start="20261202161500 +0300" stop="20261202180000 +0300" channel="Mir.ru"><title>Дела судебные. Яблоко раздора</title></programme>
 <programme start="20261202180000 +0300" stop="20261202182000 +0300" channel="Mir.ru"><title>Вместе каждый день</title></programme>
 <programme start="20261202182000 +0300" stop="20261202185000 +0300" channel="Mir.ru"><title>Дела судебные. Яблоко раздора</title></programme>
@@ -1230,14 +1117,6 @@
 <programme start="20261204185000 +0300" stop="20261204194500 +0300" channel="Mir.ru"><title>Дела судебные. Деньги верните!</title></programme>
 <programme start="20261204194500 +0300" stop="20261204210200 +0300" channel="Mir.ru"><title>т/с Государственная граница (Год сорок первый)</title></programme>
 <programme start="20261204210200 +0300" stop="20261204221900 +0300" channel="Mir.ru"><title>т/с Государственная граница (Год сорок первый.: ч. 1)</title></programme>
-<programme start="20261202110000 +0300" stop="20261202120000 +0300" channel="Mult.ru"><title>м/ф Сказочный патруль</title></programme>
-<programme start="20261202120000 +0300" stop="20261202130000 +0300" channel="Mult.ru"><title>м/ф Муся, Чук и Станислав</title></programme>
-<programme start="20261202130000 +0300" stop="20261202131500 +0300" channel="Mult.ru"><title>м/ф Джи-Джи Бонд: Супергонщик</title></programme>
-<programme start="20261202131500 +0300" stop="20261202145000 +0300" channel="Mult.ru"><title>м/ф Простоквашино (С высоты змеиного полета)</title></programme>
-<programme start="20261202145000 +0300" stop="20261202150000 +0300" channel="Mult.ru"><title>Правильный выбор</title></programme>
-<programme start="20261202150000 +0300" stop="20261202153000 +0300" channel="Mult.ru"><title>м/ф Тобот. Герои Дэйдо</title></programme>
-<programme start="20261202153000 +0300" stop="20261202154500 +0300" channel="Mult.ru"><title>м/ф Простоквашино</title></programme>
-<programme start="20261202154500 +0300" stop="20261202160000 +0300" channel="Mult.ru"><title>м/ф Котенок Кнопа и его друзья</title></programme>
 <programme start="20261202160000 +0300" stop="20261202170000 +0300" channel="Mult.ru"><title>м/ф Простоквашино</title></programme>
 <programme start="20261202170000 +0300" stop="20261202182000 +0300" channel="Mult.ru"><title>м/ф Зайка Алило и его друзья</title></programme>
 <programme start="20261202182000 +0300" stop="20261202184000 +0300" channel="Mult.ru"><title>м/ф Буква в деле</title></programme>
@@ -1311,11 +1190,6 @@
 <programme start="20261204200000 +0300" stop="20261204210000 +0300" channel="Mult.ru"><title>м/ф Маша и Медведь (Машины сказки)</title></programme>
 <programme start="20261204210000 +0300" stop="20261204213000 +0300" channel="Mult.ru"><title>м/ф Барбоскины</title></programme>
 <programme start="20261204213000 +0300" stop="20261204221500 +0300" channel="Mult.ru"><title>м/ф Тюленьки</title></programme>
-<programme start="20261202110000 +0300" stop="20261202130000 +0300" channel="MuzTV.ru"><title>Top 30: Русский Плейлист Недели</title></programme>
-<programme start="20261202130000 +0300" stop="20261202140000 +0300" channel="MuzTV.ru"><title>Ждите ответа</title></programme>
-<programme start="20261202140000 +0300" stop="20261202150000 +0300" channel="MuzTV.ru"><title>Золотая дюжина. 00-е</title></programme>
-<programme start="20261202150000 +0300" stop="20261202152000 +0300" channel="MuzTV.ru"><title>PRO-Новости</title></programme>
-<programme start="20261202152000 +0300" stop="20261202160000 +0300" channel="MuzTV.ru"><title>Хиты по-русски</title></programme>
 <programme start="20261202160000 +0300" stop="20261202170000 +0300" channel="MuzTV.ru"><title>Народный микрофон</title></programme>
 <programme start="20261202170000 +0300" stop="20261202180000 +0300" channel="MuzTV.ru"><title>Яндекс.Музыка чарт</title></programme>
 <programme start="20261202180000 +0300" stop="20261202182000 +0300" channel="MuzTV.ru"><title>PRO-Новости</title></programme>
@@ -1375,12 +1249,6 @@
 <programme start="20261204182000 +0300" stop="20261204190000 +0300" channel="MuzTV.ru"><title>Фан-зона</title></programme>
 <programme start="20261204190000 +0300" stop="20261204210000 +0300" channel="MuzTV.ru"><title>Top 30: Русский Плейлист Недели</title></programme>
 <programme start="20261204210000 +0300" stop="20261204220000 +0300" channel="MuzTV.ru"><title>Народное диско</title></programme>
-<programme start="20261202111100 +0300" stop="20261202114700 +0300" channel="NTV.ru"><title>т/с Морские дьяволы. Вектор атаки (Шкала Рихтера.: ч. 2)</title></programme>
-<programme start="20261202114700 +0300" stop="20261202122300 +0300" channel="NTV.ru"><title>т/с Морские дьяволы. Вектор атаки (Яд обмана.: ч. 1)</title></programme>
-<programme start="20261202122300 +0300" stop="20261202130000 +0300" channel="NTV.ru"><title>т/с Морские дьяволы. Вектор атаки (Яд обмана.: ч. 2)</title></programme>
-<programme start="20261202130000 +0300" stop="20261202132500 +0300" channel="NTV.ru"><title>Сегодня</title></programme>
-<programme start="20261202132500 +0300" stop="20261202140000 +0300" channel="NTV.ru"><title>Чрезвычайное происшествие</title></programme>
-<programme start="20261202140000 +0300" stop="20261202160000 +0300" channel="NTV.ru"><title>Место встречи</title></programme>
 <programme start="20261202160000 +0300" stop="20261202164500 +0300" channel="NTV.ru"><title>Сегодня</title></programme>
 <programme start="20261202164500 +0300" stop="20261202175000 +0300" channel="NTV.ru"><title>За гранью</title></programme>
 <programme start="20261202175000 +0300" stop="20261202190000 +0300" channel="NTV.ru"><title>ДНК</title></programme>
@@ -1446,12 +1314,6 @@
 <programme start="20261204190000 +0300" stop="20261204200000 +0300" channel="NTV.ru"><title>Сегодня</title></programme>
 <programme start="20261204200000 +0300" stop="20261204210500 +0300" channel="NTV.ru"><title>т/с Скорая помощь ┊ 19</title></programme>
 <programme start="20261204210500 +0300" stop="20261204221500 +0300" channel="NTV.ru"><title>т/с Скорая помощь ┊ 20</title></programme>
-<programme start="20261202110000 +0300" stop="20261202120000 +0300" channel="OTR.ru"><title>Битва за берег</title></programme>
-<programme start="20261202120000 +0300" stop="20261202121000 +0300" channel="OTR.ru"><title>Новости</title></programme>
-<programme start="20261202121000 +0300" stop="20261202130000 +0300" channel="OTR.ru"><title>⋗ ОТРажение</title></programme>
-<programme start="20261202130000 +0300" stop="20261202131000 +0300" channel="OTR.ru"><title>Новости</title></programme>
-<programme start="20261202131000 +0300" stop="20261202150000 +0300" channel="OTR.ru"><title>⋗ ОТРажение</title></programme>
-<programme start="20261202150000 +0300" stop="20261202151500 +0300" channel="OTR.ru"><title>Новости</title></programme>
 <programme start="20261202151500 +0300" stop="20261202170000 +0300" channel="OTR.ru"><title>х/ф Черная вуаль</title></programme>
 <programme start="20261202170000 +0300" stop="20261202171500 +0300" channel="OTR.ru"><title>Отчий дом</title></programme>
 <programme start="20261202171500 +0300" stop="20261202173000 +0300" channel="OTR.ru"><title>Песня остается с человеком</title></programme>
@@ -1536,12 +1398,6 @@
 <programme start="20261204200000 +0300" stop="20261204201500 +0300" channel="OTR.ru"><title>Новости</title></programme>
 <programme start="20261204201500 +0300" stop="20261204204500 +0300" channel="OTR.ru"><title>Календарь</title></programme>
 <programme start="20261204204500 +0300" stop="20261204222000 +0300" channel="OTR.ru"><title>х/ф Табор уходит в небо</title></programme>
-<programme start="20261202110000 +0300" stop="20261202120000 +0300" channel="ChannelOne.ru"><title>Время покажет</title></programme>
-<programme start="20261202120000 +0300" stop="20261202121500 +0300" channel="ChannelOne.ru"><title>Новости</title></programme>
-<programme start="20261202121500 +0300" stop="20261202140000 +0300" channel="ChannelOne.ru"><title>Время покажет</title></programme>
-<programme start="20261202140000 +0300" stop="20261202150000 +0300" channel="ChannelOne.ru"><title>Большая игра</title></programme>
-<programme start="20261202150000 +0300" stop="20261202151500 +0300" channel="ChannelOne.ru"><title>Новости</title></programme>
-<programme start="20261202151500 +0300" stop="20261202160500 +0300" channel="ChannelOne.ru"><title>Давай поженимся!</title></programme>
 <programme start="20261202160500 +0300" stop="20261202170000 +0300" channel="ChannelOne.ru"><title>Мужское / Женское</title></programme>
 <programme start="20261202170000 +0300" stop="20261202180000 +0300" channel="ChannelOne.ru"><title>Большая игра</title></programme>
 <programme start="20261202180000 +0300" stop="20261202183000 +0300" channel="ChannelOne.ru"><title>Вечерние новости</title></programme>
@@ -1604,9 +1460,6 @@
 <programme start="20261204194500 +0300" stop="20261204210000 +0300" channel="ChannelOne.ru"><title>Поле чудес</title></programme>
 <programme start="20261204210000 +0300" stop="20261204214500 +0300" channel="ChannelOne.ru"><title>Время</title></programme>
 <programme start="20261204214500 +0300" stop="20261204235000 +0300" channel="ChannelOne.ru"><title>«Голос. Дети». Новый сезон</title></programme>
-<programme start="20261202104000 +0300" stop="20261202134000 +0300" channel="Pyatnitsa.ru"><title>Адский шеф ┊ 14</title></programme>
-<programme start="20261202134000 +0300" stop="20261202145000 +0300" channel="Pyatnitsa.ru"><title>Нa ножаx (Москва. Территория)</title></programme>
-<programme start="20261202145000 +0300" stop="20261202160000 +0300" channel="Pyatnitsa.ru"><title>Нa ножаx (Королев. Roll Поинт)</title></programme>
 <programme start="20261202160000 +0300" stop="20261202170000 +0300" channel="Pyatnitsa.ru"><title>Черный список. На кухне (Москва. Опята)</title></programme>
 <programme start="20261202170000 +0300" stop="20261202180000 +0300" channel="Pyatnitsa.ru"><title>Черный список. На кухне (Москва. Стамбул Сити)</title></programme>
 <programme start="20261202180000 +0300" stop="20261202190000 +0300" channel="Pyatnitsa.ru"><title>Черный список. На кухне (Ростов-на-Дону. Живаго)</title></programme>
@@ -1654,13 +1507,6 @@
 <programme start="20261204152000 +0300" stop="20261204162000 +0300" channel="Pyatnitsa.ru"><title>Черный список. На кухне (Панчо Вилла)</title></programme>
 <programme start="20261204162000 +0300" stop="20261204190000 +0300" channel="Pyatnitsa.ru"><title>Выживалити. Легенда Альфа ┊ 10</title></programme>
 <programme start="20261204190000 +0300" stop="20261205023000 +0300" channel="Pyatnitsa.ru"><title>Ставка на любовь ┊ 8</title></programme>
-<programme start="20261202110000 +0300" stop="20261202120000 +0300" channel="RENTV.ru"><title>Как устроен мир с Тимофеем Баженовым</title></programme>
-<programme start="20261202120000 +0300" stop="20261202123000 +0300" channel="RENTV.ru"><title>Инфопрограмма 112</title></programme>
-<programme start="20261202123000 +0300" stop="20261202130000 +0300" channel="RENTV.ru"><title>Новости</title></programme>
-<programme start="20261202130000 +0300" stop="20261202140000 +0300" channel="RENTV.ru"><title>Загадки человечества с Олегом Шишкиным</title></programme>
-<programme start="20261202140000 +0300" stop="20261202150000 +0300" channel="RENTV.ru"><title>Невероятно интересные истории</title></programme>
-<programme start="20261202150000 +0300" stop="20261202160000 +0300" channel="RENTV.ru"><title>Момент в истории</title></programme>
-<programme start="20261202160000 +0300" stop="20261202163000 +0300" channel="RENTV.ru"><title>Инфопрограмма 112</title></programme>
 <programme start="20261202163000 +0300" stop="20261202170000 +0300" channel="RENTV.ru"><title>Новости</title></programme>
 <programme start="20261202170000 +0300" stop="20261202180000 +0300" channel="RENTV.ru"><title>Тайны Чапман</title></programme>
 <programme start="20261202180000 +0300" stop="20261202190000 +0300" channel="RENTV.ru"><title>Самые шокирующие гипотезы</title></programme>
@@ -1713,27 +1559,6 @@
 <programme start="20261204193000 +0300" stop="20261204200000 +0300" channel="RENTV.ru"><title>Новости</title></programme>
 <programme start="20261204200000 +0300" stop="20261204205000 +0300" channel="RENTV.ru"><title>Безумные факты</title></programme>
 <programme start="20261204205000 +0300" stop="20261204223500 +0300" channel="RENTV.ru"><title>х/ф Стрела возмездия</title></programme>
-<programme start="20261202105600 +0300" stop="20261202112200 +0300" channel="Russia24.ru"><title>Вести</title></programme>
-<programme start="20261202112200 +0300" stop="20261202113600 +0300" channel="Russia24.ru"><title>Экономика</title></programme>
-<programme start="20261202113600 +0300" stop="20261202114900 +0300" channel="Russia24.ru"><title>Вести</title></programme>
-<programme start="20261202114900 +0300" stop="20261202115600 +0300" channel="Russia24.ru"><title>Репортаж (Алназарова – Дом.РФ – От умного дома к датаполису: Как платформенная экономика меняет города)</title></programme>
-<programme start="20261202115600 +0300" stop="20261202122400 +0300" channel="Russia24.ru"><title>Вести</title></programme>
-<programme start="20261202122400 +0300" stop="20261202123600 +0300" channel="Russia24.ru"><title>Погода 24</title></programme>
-<programme start="20261202123600 +0300" stop="20261202124100 +0300" channel="Russia24.ru"><title>Вести.Net</title></programme>
-<programme start="20261202124100 +0300" stop="20261202125100 +0300" channel="Russia24.ru"><title>Вести</title></programme>
-<programme start="20261202125100 +0300" stop="20261202125600 +0300" channel="Russia24.ru"><title>Инфографика (Борьба тяжеловесов)</title></programme>
-<programme start="20261202125600 +0300" stop="20261202134900 +0300" channel="Russia24.ru"><title>Вести</title></programme>
-<programme start="20261202134900 +0300" stop="20261202135600 +0300" channel="Russia24.ru"><title>Репортаж (Алназарова – Дом.РФ – От умного дома к датаполису: Как платформенная экономика меняет города)</title></programme>
-<programme start="20261202135600 +0300" stop="20261202142600 +0300" channel="Russia24.ru"><title>Вести</title></programme>
-<programme start="20261202142600 +0300" stop="20261202143300 +0300" channel="Russia24.ru"><title>Вести</title></programme>
-<programme start="20261202143300 +0300" stop="20261202144400 +0300" channel="Russia24.ru"><title>Вести</title></programme>
-<programme start="20261202144400 +0300" stop="20261202150000 +0300" channel="Russia24.ru"><title>Репортаж (ШЕВЧЕНКО – ВЫДЕРЖКА ПО-РУССКИ. КАК МЕНЯЕТСЯ РЫНОК И ГЕОГРАФИЯ ОТЕЧЕСТВЕННЫХ КРЕПКИХ НАПИТКОВ)</title></programme>
-<programme start="20261202150000 +0300" stop="20261202152300 +0300" channel="Russia24.ru"><title>Вести</title></programme>
-<programme start="20261202152300 +0300" stop="20261202153800 +0300" channel="Russia24.ru"><title>Вести</title></programme>
-<programme start="20261202153800 +0300" stop="20261202155200 +0300" channel="Russia24.ru"><title>Вести</title></programme>
-<programme start="20261202155200 +0300" stop="20261202160000 +0300" channel="Russia24.ru"><title>Репортаж (Алназарова – Дом.РФ – От умного дома к датаполису: Как платформенная экономика меняет города)</title></programme>
-<programme start="20261202160000 +0300" stop="20261202162300 +0300" channel="Russia24.ru"><title>Вести</title></programme>
-<programme start="20261202162300 +0300" stop="20261202163500 +0300" channel="Russia24.ru"><title>Погода 24</title></programme>
 <programme start="20261202163500 +0300" stop="20261202173100 +0300" channel="Russia24.ru"><title>Вести</title></programme>
 <programme start="20261202173100 +0300" stop="20261202173600 +0300" channel="Russia24.ru"><title>Вести</title></programme>
 <programme start="20261202173600 +0300" stop="20261202183500 +0300" channel="Russia24.ru"><title>Вести</title></programme>
@@ -1885,11 +1710,6 @@
 <programme start="20261204200000 +0300" stop="20261204200200 +0300" channel="Russia24.ru"><title>Вести</title></programme>
 <programme start="20261204200200 +0300" stop="20261204213200 +0300" channel="Russia24.ru"><title>Вести с Александром Кареевским</title></programme>
 <programme start="20261204213200 +0300" stop="20261204220000 +0300" channel="Russia24.ru"><title>Вести. Дежурная часть</title></programme>
-<programme start="20261202110000 +0300" stop="20261202113000 +0300" channel="Russia1.ru"><title>Вести</title></programme>
-<programme start="20261202113000 +0300" stop="20261202120000 +0300" channel="Russia1.ru"><title>Вести-Москва</title></programme>
-<programme start="20261202120000 +0300" stop="20261202140000 +0300" channel="Russia1.ru"><title>60 минут</title></programme>
-<programme start="20261202140000 +0300" stop="20261202143000 +0300" channel="Russia1.ru"><title>Вести</title></programme>
-<programme start="20261202143000 +0300" stop="20261202163000 +0300" channel="Russia1.ru"><title>т/с Райский</title></programme>
 <programme start="20261202163000 +0300" stop="20261202170000 +0300" channel="Russia1.ru"><title>Вести</title></programme>
 <programme start="20261202170000 +0300" stop="20261202180000 +0300" channel="Russia1.ru"><title>Малахов</title></programme>
 <programme start="20261202180000 +0300" stop="20261202200000 +0300" channel="Russia1.ru"><title>60 минут</title></programme>
@@ -1934,9 +1754,6 @@
 <programme start="20261204200000 +0300" stop="20261204211000 +0300" channel="Russia1.ru"><title>Вести в 20:00</title></programme>
 <programme start="20261204211000 +0300" stop="20261204213000 +0300" channel="Russia1.ru"><title>Вести-Москва</title></programme>
 <programme start="20261204213000 +0300" stop="20261205010000 +0300" channel="Russia1.ru"><title>Ну-ка, все вместе! (Финал)</title></programme>
-<programme start="20261202085500 +0300" stop="20261202122500 +0300" channel="Solnce.ru"><title>м/ф Три кота</title></programme>
-<programme start="20261202122500 +0300" stop="20261202150000 +0300" channel="Solnce.ru"><title>м/ф Простоквашино</title></programme>
-<programme start="20261202150000 +0300" stop="20261202160000 +0300" channel="Solnce.ru"><title>м/ф Монстромания</title></programme>
 <programme start="20261202160000 +0300" stop="20261202170000 +0300" channel="Solnce.ru"><title>м/ф Академия сверхъестественного</title></programme>
 <programme start="20261202170000 +0300" stop="20261202200000 +0300" channel="Solnce.ru"><title>м/ф Барбоскины</title></programme>
 <programme start="20261202200000 +0300" stop="20261202210000 +0300" channel="Solnce.ru"><title>т/с Папины дочки. Новые</title></programme>
@@ -1964,10 +1781,6 @@
 <programme start="20261204180500 +0300" stop="20261204200000 +0300" channel="Solnce.ru"><title>м/ф Академия сверхъестественного</title></programme>
 <programme start="20261204200000 +0300" stop="20261204210000 +0300" channel="Solnce.ru"><title>т/с Папины дочки. Новые</title></programme>
 <programme start="20261204210000 +0300" stop="20261204233500 +0300" channel="Solnce.ru"><title>т/с Родители. Так и живем</title></programme>
-<programme start="20261202100000 +0300" stop="20261202123000 +0300" channel="Spas.ru"><title>⋗ Божественная литургия</title></programme>
-<programme start="20261202123000 +0300" stop="20261202132500 +0300" channel="Spas.ru"><title>⋗ Прямая линия. Ответ священника</title></programme>
-<programme start="20261202132500 +0300" stop="20261202140500 +0300" channel="Spas.ru"><title>Семейная линия с Натальей Москвитиной</title></programme>
-<programme start="20261202140500 +0300" stop="20261202154500 +0300" channel="Spas.ru"><title>х/ф Встреча перед разлукой</title></programme>
 <programme start="20261202154500 +0300" stop="20261202165000 +0300" channel="Spas.ru"><title>т/с Семнадцать мгновений весны ┊ 1</title></programme>
 <programme start="20261202165000 +0300" stop="20261202175500 +0300" channel="Spas.ru"><title>т/с Семнадцать мгновений весны ┊ 2</title></programme>
 <programme start="20261202175500 +0300" stop="20261202190000 +0300" channel="Spas.ru"><title>т/с Семнадцать мгновений весны ┊ 3</title></programme>
@@ -2031,7 +1844,6 @@
 <programme start="20261204190000 +0300" stop="20261204193000 +0300" channel="Spas.ru"><title>Вечер на Спасе</title></programme>
 <programme start="20261204193000 +0300" stop="20261204200500 +0300" channel="Spas.ru"><title>д/с Святые воины (Русские князья)</title></programme>
 <programme start="20261204200500 +0300" stop="20261204220000 +0300" channel="Spas.ru"><title>х/ф Остановился поезд</title></programme>
-<programme start="20261202112000 +0300" stop="20261202133500 +0300" channel="STS.ru"><title>х/ф Холоп</title></programme>
 <programme start="20261202133500 +0300" stop="20261202175000 +0300" channel="STS.ru"><title>т/с Виноделы</title></programme>
 <programme start="20261202175000 +0300" stop="20261202200000 +0300" channel="STS.ru"><title>Родственные души</title></programme>
 <programme start="20261202200000 +0300" stop="20261202203000 +0300" channel="STS.ru"><title>Родственные души</title></programme>
@@ -2061,7 +1873,6 @@
 <programme start="20261204090000 +0300" stop="20261204193000 +0300" channel="STS.ru"><title>Шоу Уральских пельменей</title></programme>
 <programme start="20261204193000 +0300" stop="20261204210000 +0300" channel="STS.ru"><title>Шоу Уральских пельменей (Загореть не встать)</title></programme>
 <programme start="20261204210000 +0300" stop="20261205050000 +0300" channel="STS.ru"><title>Шоу Уральских пельменей</title></programme>
-<programme start="20261202094000 +0300" stop="20261202140500 +0300" channel="STSLove.ru"><title>т/с Отель Элеон</title></programme>
 <programme start="20261202140500 +0300" stop="20261202203500 +0300" channel="STSLove.ru"><title>т/с Ивановы-Ивановы</title></programme>
 <programme start="20261202203500 +0300" stop="20261203023000 +0300" channel="STSLove.ru"><title>т/с Метод Лавровой</title></programme>
 <programme start="20261203023000 +0300" stop="20261203060000 +0300" channel="STSLove.ru"><title>Даешь молодежь!</title></programme>
@@ -2076,17 +1887,6 @@
 <programme start="20261204094500 +0300" stop="20261204140500 +0300" channel="STSLove.ru"><title>т/с Отель Элеон</title></programme>
 <programme start="20261204140500 +0300" stop="20261204203000 +0300" channel="STSLove.ru"><title>т/с Ивановы-Ивановы</title></programme>
 <programme start="20261204203000 +0300" stop="20261205022500 +0300" channel="STSLove.ru"><title>т/с Метод Лавровой</title></programme>
-<programme start="20261202110000 +0300" stop="20261202113000 +0300" channel="TNT.ru"><title>т/с СашаТаня ┊ 32</title></programme>
-<programme start="20261202113000 +0300" stop="20261202120000 +0300" channel="TNT.ru"><title>т/с СашаТаня ┊ 33</title></programme>
-<programme start="20261202120000 +0300" stop="20261202123000 +0300" channel="TNT.ru"><title>т/с СашаТаня ┊ 34</title></programme>
-<programme start="20261202123000 +0300" stop="20261202130000 +0300" channel="TNT.ru"><title>т/с СашаТаня ┊ 35</title></programme>
-<programme start="20261202130000 +0300" stop="20261202133000 +0300" channel="TNT.ru"><title>т/с СашаТаня ┊ 36</title></programme>
-<programme start="20261202133000 +0300" stop="20261202140000 +0300" channel="TNT.ru"><title>т/с СашаТаня ┊ 37</title></programme>
-<programme start="20261202140000 +0300" stop="20261202143000 +0300" channel="TNT.ru"><title>т/с СашаТаня ┊ 38</title></programme>
-<programme start="20261202143000 +0300" stop="20261202150000 +0300" channel="TNT.ru"><title>т/с СашаТаня ┊ 39</title></programme>
-<programme start="20261202150000 +0300" stop="20261202153000 +0300" channel="TNT.ru"><title>т/с СашаТаня ┊ 40</title></programme>
-<programme start="20261202153000 +0300" stop="20261202160000 +0300" channel="TNT.ru"><title>т/с СашаТаня ┊ 1</title></programme>
-<programme start="20261202160000 +0300" stop="20261202163000 +0300" channel="TNT.ru"><title>т/с СашаТаня ┊ 2</title></programme>
 <programme start="20261202163000 +0300" stop="20261202170000 +0300" channel="TNT.ru"><title>т/с СашаТаня ┊ 3</title></programme>
 <programme start="20261202170000 +0300" stop="20261202173000 +0300" channel="TNT.ru"><title>т/с СашаТаня ┊ 4</title></programme>
 <programme start="20261202173000 +0300" stop="20261202180000 +0300" channel="TNT.ru"><title>т/с СашаТаня ┊ 5</title></programme>
@@ -2176,16 +1976,6 @@
 <programme start="20261204190000 +0300" stop="20261204200000 +0300" channel="TNT.ru"><title>Comedy club. Лучшее ┊ 1</title></programme>
 <programme start="20261204200000 +0300" stop="20261204210000 +0300" channel="TNT.ru"><title>Камеди Клаб ┊ 875</title></programme>
 <programme start="20261204210000 +0300" stop="20261204220000 +0300" channel="TNT.ru"><title>Камеди Клаб ┊ 23</title></programme>
-<programme start="20261202110000 +0300" stop="20261202113000 +0300" channel="TV3.ru"><title>д/с Гадалка (Смерть на санскрите)</title></programme>
-<programme start="20261202113000 +0300" stop="20261202120000 +0300" channel="TV3.ru"><title>д/с Гадалка (Единственная)</title></programme>
-<programme start="20261202120000 +0300" stop="20261202124500 +0300" channel="TV3.ru"><title>д/с Гадалка (Спаси мою маму)</title></programme>
-<programme start="20261202124500 +0300" stop="20261202131500 +0300" channel="TV3.ru"><title>д/с Гадалка (Чары жрицы)</title></programme>
-<programme start="20261202131500 +0300" stop="20261202134500 +0300" channel="TV3.ru"><title>д/с Гадалка (Дух чистоты)</title></programme>
-<programme start="20261202134500 +0300" stop="20261202141500 +0300" channel="TV3.ru"><title>д/с Гадалка (В поисках Маши)</title></programme>
-<programme start="20261202141500 +0300" stop="20261202150000 +0300" channel="TV3.ru"><title>д/с Гадалка (Икотка)</title></programme>
-<programme start="20261202150000 +0300" stop="20261202153000 +0300" channel="TV3.ru"><title>д/с Гадалка (Свадьба насмерть)</title></programme>
-<programme start="20261202153000 +0300" stop="20261202160000 +0300" channel="TV3.ru"><title>д/с Порча (Уроки жизни)</title></programme>
-<programme start="20261202160000 +0300" stop="20261202163000 +0300" channel="TV3.ru"><title>Слепая (Две сестры)</title></programme>
 <programme start="20261202163000 +0300" stop="20261202170000 +0300" channel="TV3.ru"><title>Слепая (Часы без боя)</title></programme>
 <programme start="20261202170000 +0300" stop="20261202173000 +0300" channel="TV3.ru"><title>Слепая (Жаркий день)</title></programme>
 <programme start="20261202173000 +0300" stop="20261202180000 +0300" channel="TV3.ru"><title>Слепая (Бонус)</title></programme>
@@ -2269,14 +2059,6 @@
 <programme start="20261204183000 +0300" stop="20261204190000 +0300" channel="TV3.ru"><title>Слепая (Лыко)</title></programme>
 <programme start="20261204190000 +0300" stop="20261204204500 +0300" channel="TV3.ru"><title>х/ф Шеф под прикрытием</title></programme>
 <programme start="20261204204500 +0300" stop="20261204224500 +0300" channel="TV3.ru"><title>х/ф Гость</title></programme>
-<programme start="20261202103500 +0300" stop="20261202113000 +0300" channel="TVCentr.ru"><title>д/с Актерские драмы (После катастрофы)</title></programme>
-<programme start="20261202113000 +0300" stop="20261202115000 +0300" channel="TVCentr.ru"><title>События</title></programme>
-<programme start="20261202115000 +0300" stop="20261202125000 +0300" channel="TVCentr.ru"><title>т/с Дела житейские ┊ 1</title></programme>
-<programme start="20261202125000 +0300" stop="20261202134500 +0300" channel="TVCentr.ru"><title>т/с Дела житейские ┊ 2</title></programme>
-<programme start="20261202134500 +0300" stop="20261202143000 +0300" channel="TVCentr.ru"><title>Мой герой (Геннадий Хазанов)</title></programme>
-<programme start="20261202143000 +0300" stop="20261202145000 +0300" channel="TVCentr.ru"><title>События</title></programme>
-<programme start="20261202145000 +0300" stop="20261202150500 +0300" channel="TVCentr.ru"><title>Город новостей</title></programme>
-<programme start="20261202150500 +0300" stop="20261202160000 +0300" channel="TVCentr.ru"><title>х/ф Золотая кровь. Чертолье ┊ 1</title></programme>
 <programme start="20261202160000 +0300" stop="20261202165500 +0300" channel="TVCentr.ru"><title>х/ф Золотая кровь. Чертолье ┊ 2</title></programme>
 <programme start="20261202165500 +0300" stop="20261202175000 +0300" channel="TVCentr.ru"><title>Самый ужасный папа</title></programme>
 <programme start="20261202175000 +0300" stop="20261202180000 +0300" channel="TVCentr.ru"><title>События</title></programme>
@@ -2344,9 +2126,6 @@
 <programme start="20261204190500 +0300" stop="20261204200000 +0300" channel="TVCentr.ru"><title>х/ф Подарок от бывшего ┊ 2</title></programme>
 <programme start="20261204200000 +0300" stop="20261204210000 +0300" channel="TVCentr.ru"><title>х/ф Подарок от бывшего ┊ 3</title></programme>
 <programme start="20261204210000 +0300" stop="20261204220000 +0300" channel="TVCentr.ru"><title>х/ф Подарок от бывшего ┊ 4</title></programme>
-<programme start="20261202105500 +0300" stop="20261202120000 +0300" channel="U.ru"><title>Зови меня мамой</title></programme>
-<programme start="20261202120000 +0300" stop="20261202132500 +0300" channel="U.ru"><title>Мама в 16</title></programme>
-<programme start="20261202132500 +0300" stop="20261202163500 +0300" channel="U.ru"><title>Моя свекровь – монстр</title></programme>
 <programme start="20261202163500 +0300" stop="20261202210000 +0300" channel="U.ru"><title>Беременна по обману</title></programme>
 <programme start="20261202210000 +0300" stop="20261203000000 +0300" channel="U.ru"><title>Дом-2. Новая жизнь</title></programme>
 <programme start="20261203000000 +0300" stop="20261203015000 +0300" channel="U.ru"><title>Измены</title></programme>
@@ -2370,20 +2149,6 @@
 <programme start="20261204143000 +0300" stop="20261204150000 +0300" channel="U.ru"><title>Правда или Хайп?</title></programme>
 <programme start="20261204150000 +0300" stop="20261204210000 +0300" channel="U.ru"><title>Мама в 16</title></programme>
 <programme start="20261204210000 +0300" stop="20261205000500 +0300" channel="U.ru"><title>Дом-2. Новая жизнь</title></programme>
-<programme start="20261202130000 +0300" stop="20261202141500 +0300" channel="TelekanalZvezda.ru"><title>Новости дня</title></programme>
-<programme start="20261202141500 +0300" stop="20261202144800 +0300" channel="TelekanalZvezda.ru"><title>т/с Призвание ┊ 1</title></programme>
-<programme start="20261202144800 +0300" stop="20261202152100 +0300" channel="TelekanalZvezda.ru"><title>т/с Призвание ┊ 2</title></programme>
-<programme start="20261202152100 +0300" stop="20261202155400 +0300" channel="TelekanalZvezda.ru"><title>т/с Призвание ┊ 3</title></programme>
-<programme start="20261202155400 +0300" stop="20261202162700 +0300" channel="TelekanalZvezda.ru"><title>т/с Призвание ┊ 4</title></programme>
-<programme start="20261202162700 +0300" stop="20261202170000 +0300" channel="TelekanalZvezda.ru"><title>т/с Призвание ┊ 5</title></programme>
-<programme start="20261202170000 +0300" stop="20261202171000 +0300" channel="TelekanalZvezda.ru"><title>Военные новости</title></programme>
-<programme start="20261202171000 +0300" stop="20261202172000 +0300" channel="TelekanalZvezda.ru"><title>т/с Призвание ┊ 1</title></programme>
-<programme start="20261202172000 +0300" stop="20261202173000 +0300" channel="TelekanalZvezda.ru"><title>т/с Призвание ┊ 2</title></programme>
-<programme start="20261202173000 +0300" stop="20261202174000 +0300" channel="TelekanalZvezda.ru"><title>т/с Призвание ┊ 3</title></programme>
-<programme start="20261202174000 +0300" stop="20261202175000 +0300" channel="TelekanalZvezda.ru"><title>т/с Призвание ┊ 4</title></programme>
-<programme start="20261202175000 +0300" stop="20261202180000 +0300" channel="TelekanalZvezda.ru"><title>т/с Призвание ┊ 5</title></programme>
-<programme start="20261202180000 +0300" stop="20261202180500 +0300" channel="TelekanalZvezda.ru"><title>Новости дня</title></programme>
-<programme start="20261202180500 +0300" stop="20261202182600 +0300" channel="TelekanalZvezda.ru"><title>т/с Призвание ┊ 1</title></programme>
 <programme start="20261202182600 +0300" stop="20261202184700 +0300" channel="TelekanalZvezda.ru"><title>т/с Призвание ┊ 2</title></programme>
 <programme start="20261202184700 +0300" stop="20261202190800 +0300" channel="TelekanalZvezda.ru"><title>т/с Призвание ┊ 3</title></programme>
 <programme start="20261202190800 +0300" stop="20261202192900 +0300" channel="TelekanalZvezda.ru"><title>т/с Призвание ┊ 4</title></programme>
