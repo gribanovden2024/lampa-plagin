@@ -11,6 +11,12 @@
  *  - токен нигде не логируется;
  *  - необязательный ключ PROXY_KEY, чтобы прокси не использовали посторонние.
  *
+ * Что нового в версии 8:
+ *  - действие { action: "watched", movieId, rate }: фильм убирается из «Буду смотреть»,
+ *    отмечается просмотренным и получает оценку 1-10 (0 - без оценки);
+ *  - после изменения списков кэш этого пользователя инвалидируется через ревизию;
+ *  - документы мутаций взяты из JS-бандла kinopoisk.ru и входят в белый список шлюза.
+ *
  * Что нового в версии 7:
  *  - поле list в теле запроса: «Буду смотреть» (PLANNED_TO_WATCH, по умолчанию)
  *    или «Просмотрено» (WATCHED);
@@ -46,6 +52,64 @@ const ID_QUERY = `query UserCanCreateKid { userProfile { ... on UserProfile { ..
  * socialAlias у Кинопоиска - это kpId из шага 1.
  */
 const WATCHLIST_QUERY = `query UserReactionMoviesPage($isAuthorized: Boolean!, $socialAlias: String!, $includeTypes: [ReactionType!]!, $limit: Int!, $offset: Int!, $orderBy: MovieReactionsOrderBy, $supportedFilterTypes: [FilterType]!, $filters: FilterValuesInput, $singleSelectFiltersLimit: Int!, $singleSelectFiltersOffset: Int!) { userProfileBySocialAlias(socialAlias: {socialAlias: $socialAlias}) { ...SocialUserProfileId userData { movieReactions(limit: $limit, offset: $offset, orderBy: $orderBy, includeTypes: $includeTypes, supportedFilterTypes: $supportedFilterTypes, filters: $filters) { ...UserReactionMoviesAvailableFilters items { ...UserReaction __typename } total limit offset __typename } __typename } __typename } } fragment ToggleFilter on BooleanFilter { id enabled name { russian __typename } __typename } fragment SingleSelectFilters on SingleSelectFilter { id name { russian __typename } hint { russian __typename } values(offset: $singleSelectFiltersOffset, limit: $singleSelectFiltersLimit) { items { name { russian __typename } selectable value __typename } __typename } __typename } fragment KpRatingValue on RatingValue { value isActive count __typename } fragment MovieForPoster on Movie { id title { russian original __typename } poster { avatarsUrl __typename } genres { id name __typename } rating { kinopoisk { ...KpRatingValue __typename } __typename } userData @include(if: $isAuthorized) { watchStatuses { watched { value __typename } __typename } __typename } viewOption { buttonText isAvailableOnline: isWatchable(filter: {anyDevice: false, anyRegion: false}) purchasabilityStatus contentPackageToBuy { billingFeatureName __typename } subscriptionBadge { image { avatarsUrl __typename } __typename } type posterWithRightholderLogo __typename } ... on Film { productionYear __typename } ... on Video { productionYear __typename } ... on TvSeries { releaseYears { start end __typename } __typename } ... on TvShow { releaseYears { start end __typename } __typename } ... on MiniSeries { releaseYears { start end __typename } __typename } __typename } fragment SocialUserProfileId on UserProfileInterface { id { kpId ottId puid __typename } __typename } fragment UserReactionMoviesAvailableFilters on PagingList_UserMovieReactions { availableFilters { ... on BooleanFilter { ...ToggleFilter __typename } ... on SingleSelectFilter { ...SingleSelectFilters __typename } __typename } __typename } fragment UserReaction on UserMovieReactions { movie { ...MovieForPoster contentId __typename } reactions(includeTypes: $includeTypes) { __typename ... on Watched { watched __typename } ... on Vote { value __typename } ... on PlannedToWatch { plannedToWatch __typename } } __typename } `;
+
+/**
+ * Мутации реакции (действие "watched").
+ * Документы восстановлены из JS-бандла kinopoisk.ru: шлюз пропускает только
+ * запросы из своего белого списка, поэтому текст нельзя переписывать по-своему.
+ * Строки совпадают с тем, что Apollo print() отправляет с сайта: порядок полей,
+ * отступы и __typename важны.
+ */
+const REMOVE_PLANNED_MUTATION = `mutation MovieRemovePlannedToWatch($movieId: Long!) {
+  movie {
+    plannedToWatch {
+      remove(input: {movieId: $movieId}) {
+        status
+        error {
+          message
+          __typename
+        }
+        __typename
+      }
+      __typename
+    }
+    __typename
+  }
+}`;
+
+const SET_WATCHED_MUTATION = `mutation MovieSetWatched($movieId: Long!) {
+  movie {
+    watched {
+      set(input: {movieId: $movieId}) {
+        error {
+          message
+          __typename
+        }
+        status
+        __typename
+      }
+      __typename
+    }
+    __typename
+  }
+}`;
+
+const SET_VOTE_MUTATION = `mutation MovieSetVote($movieId: Long!, $rate: Int!) {
+  movie {
+    vote {
+      set(input: {movieId: $movieId, rate: $rate}) {
+        error {
+          message
+          __typename
+        }
+        status
+        __typename
+      }
+      __typename
+    }
+    __typename
+  }
+}`;
 
 // Кинопоиск не отдает больше 20 реакций за один запрос (ConstraintViolationError).
 const PAGE_SIZE = 20;
@@ -185,6 +249,24 @@ async function cachePut(key, value, ttl, ctx) {
     }
 }
 
+/**
+ * Ревизия списков пользователя. Входит в ключи кэша списков, поэтому
+ * после отметки «просмотрено» достаточно записать новую ревизию - все старые
+ * страницы перестают читаться без удаления десятков ключей Cache API.
+ */
+async function listRevision(tokenHash, kpId) {
+    const key = await cacheKey(['revision', tokenHash, kpId]);
+    const cached = await cacheGet(key);
+
+    return cached && Number(cached.revision) ? Number(cached.revision) : 0;
+}
+
+async function bumpListRevision(tokenHash, kpId, ctx) {
+    const key = await cacheKey(['revision', tokenHash, kpId]);
+
+    await cachePut(key, { revision: Date.now() }, ID_TTL, ctx);
+}
+
 async function kinopoisk(operationName, query, variables, oauth) {
     const response = await fetch(
         GRAPHQL_URL + '?operationName=' + encodeURIComponent(operationName),
@@ -239,7 +321,7 @@ function toPluginShape(items, total, extra) {
             }
         },
         meta: {
-            version: 7,
+            version: 8,
             // плагин проверяет это поле, чтобы старый Worker не подсунул
             // в «Просмотрено» список «Буду смотреть»
             list: extra.list === 'watched' ? 'watched' : 'planned',
@@ -607,6 +689,139 @@ async function handleAlloha(kp, ctx) {
     return reply(data, 200);
 }
 
+function reactionNode(payload, path) {
+    let node = payload;
+
+    for (let i = 0; i < path.length; i++) {
+        node = node && node[path[i]];
+    }
+
+    return node || null;
+}
+
+async function runMutation(operationName, query, variables, oauth, path) {
+    const payload = await kinopoisk(operationName, query, variables, oauth);
+    const node = reactionNode(payload, path);
+    const upstream = payload && payload.errors && payload.errors[0] && payload.errors[0].message;
+
+    if (!node) {
+        return { ok: false, message: upstream || 'Кинопоиск не вернул результат' };
+    }
+
+    const ok = node.status === 'SUCCESS';
+
+    return {
+        ok: ok,
+        status: node.status || '',
+        message: ok ? '' : ((node.error && node.error.message) || upstream || 'Кинопоиск отклонил действие')
+    };
+}
+
+/**
+ * Действие "watched": убрать из «Буду смотреть», отметить просмотренным,
+ * поставить оценку. Оценка 0 означает «без оценки».
+ */
+async function handleWatchedReaction(body, oauth, tokenHash, kpId, ctx) {
+    const rawId = String(body.movieId || '').trim();
+
+    if (!/^\d{1,12}$/.test(rawId)) {
+        return fail('invalid movie id', 400);
+    }
+
+    const movieId = Number(rawId);
+    let rate = parseInt(body.rate, 10);
+
+    if (!Number.isFinite(rate) || rate < 0) rate = 0;
+    if (rate > 10) rate = 10;
+
+    let plannedRemoved = false;
+    let watchedOk = false;
+    let voteOk = false;
+    let message = '';
+
+    // Если фильма уже нет в «Буду смотреть», ошибку игнорируем.
+    try {
+        const planned = await runMutation(
+            'MovieRemovePlannedToWatch',
+            REMOVE_PLANNED_MUTATION,
+            { movieId: movieId },
+            oauth,
+            ['data', 'movie', 'plannedToWatch', 'remove']
+        );
+
+        plannedRemoved = planned.ok;
+    } catch (e) {
+        // не критично: основное действие - «Просмотрено»
+    }
+
+    try {
+        const watched = await runMutation(
+            'MovieSetWatched',
+            SET_WATCHED_MUTATION,
+            { movieId: movieId },
+            oauth,
+            ['data', 'movie', 'watched', 'set']
+        );
+
+        watchedOk = watched.ok;
+        if (!watchedOk) message = watched.message;
+    } catch (e) {
+        message = 'Кинопоиск: ' + (e && e.message ? e.message : 'ошибка сети');
+    }
+
+    if (!watchedOk) {
+        // Даже неудачное действие могло убрать фильм из «Буду смотреть».
+        if (plannedRemoved && kpId) await bumpListRevision(tokenHash, kpId, ctx);
+
+        return reply({
+            data: { movieId: movieId },
+            meta: {
+                version: 8,
+                action: 'watched',
+                ok: false,
+                watched: false,
+                vote: false,
+                planned_removed: plannedRemoved,
+                message: message || 'Кинопоиск не отметил фильм просмотренным'
+            }
+        }, 200);
+    }
+
+    if (rate > 0) {
+        try {
+            const vote = await runMutation(
+                'MovieSetVote',
+                SET_VOTE_MUTATION,
+                { movieId: movieId, rate: rate },
+                oauth,
+                ['data', 'movie', 'vote', 'set']
+            );
+
+            voteOk = vote.ok;
+            if (!voteOk) message = vote.message;
+        } catch (e) {
+            message = 'Оценка не поставлена: ' + (e && e.message ? e.message : 'ошибка сети');
+        }
+    }
+
+    // Списки изменились: старые страницы в кэше больше не актуальны.
+    if (kpId) await bumpListRevision(tokenHash, kpId, ctx);
+
+    return reply({
+        data: { movieId: movieId, rate: rate },
+        meta: {
+            version: 8,
+            action: 'watched',
+            ok: true,
+            partial: rate > 0 && !voteOk,
+            watched: true,
+            vote: voteOk,
+            planned_removed: plannedRemoved,
+            message: message
+        }
+    }, 200);
+}
+
 export default {
     async fetch(request, env, ctx) {
         if (request.method === 'OPTIONS') {
@@ -618,7 +833,7 @@ export default {
         if (url.pathname === '/health') {
             return reply({
                 ok: true,
-                version: 7,
+                version: 8,
                 has_key: Boolean(env.PROXY_KEY),
                 cache: CACHE_ENABLED
             });
@@ -642,6 +857,7 @@ export default {
         // planned — «Буду смотреть» (PLANNED_TO_WATCH), watched — «Просмотрено» (WATCHED).
         // Пустое/неизвестное значение оставляет прежнее поведение для старых клиентов.
         const list = String(body.list || '').trim() === 'watched' ? 'watched' : 'planned';
+        const action = String(body.action || '').trim();
         const limit = Math.min(Math.max(parseInt(body.limit, 10) || 0, 0), PAGE_SIZE);
         const offset = Math.min(Math.max(parseInt(body.offset, 10) || 0, 0), MAX_ITEMS);
         // fresh обходит кэш Worker: ручное обновление должно видеть
@@ -674,6 +890,21 @@ export default {
 
         const tokenHash = await sha256(oauth);
 
+        // Действие «Просмотрено»: без него старый Worker попытался бы
+        // прочитать список и вернул бы плагину непонятный ответ.
+        if (action === 'watched') {
+            let kpId = '';
+
+            try {
+                const resolved = await resolveKpId(oauth, tokenHash, ctx);
+                kpId = resolved.kpId || '';
+            } catch (e) {
+                // без kpId действие выполнится, но кэш списков не сбросится
+            }
+
+            return handleWatchedReaction(body, oauth, tokenHash, kpId, ctx);
+        }
+
         try {
             const resolved = await resolveKpId(oauth, tokenHash, ctx);
 
@@ -686,13 +917,16 @@ export default {
             }
 
             const kpId = resolved.kpId;
+            // Ревизия меняется после отметки «просмотрено», поэтому
+            // страницы, закэшированные до действия, не будут прочитаны снова.
+            const revision = await listRevision(tokenHash, kpId);
 
             if (limit > 0) {
-                const quickKey = await cacheKey(['quick', list, tokenHash, kpId, offset, limit]);
+                const quickKey = await cacheKey(['quick', list, tokenHash, kpId, revision, offset, limit]);
 
                 if (!fresh) {
                     // полный список свежее быстрого кэша: если он есть, отдаем срез из него
-                    const fullKey = await cacheKey(['full', list, tokenHash, kpId]);
+                    const fullKey = await cacheKey(['full', list, tokenHash, kpId, revision]);
                     const cachedFull = await cacheGet(fullKey);
                     const sliced = cachedFull ? slicePluginResponse(cachedFull, offset, limit, list) : null;
 
@@ -710,7 +944,7 @@ export default {
                 return reply(quick.payload, 200);
             }
 
-            const fullKey = await cacheKey(['full', list, tokenHash, kpId]);
+            const fullKey = await cacheKey(['full', list, tokenHash, kpId, revision]);
 
             if (!fresh) {
                 const cached = await cacheGet(fullKey);

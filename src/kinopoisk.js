@@ -1,7 +1,8 @@
 /* ========================================================================
  * Кинопоиск — «Буду смотреть» и «Просмотрено»
  * регистрирует: компоненты kinopoisk и kinopoisk_watched, раздел настроек kinopoisk_settings, кнопки в левом меню
- * примечание: по умолчанию выключен; списки показываются из кэша, TMDB-идентификаторы догружаются в фоне; OAuth-токен уходит только в собственный Cloudflare Worker
+ * примечание: по умолчанию выключен; списки показываются из кэша, TMDB-идентификаторы догружаются в фоне; OAuth-токен уходит только в собственный Cloudflare Worker;
+ *            долгое нажатие на карточку в «Буду смотреть» отмечает фильм просмотренным с оценкой (нужен Worker v8)
  * ======================================================================== */
 
 try {
@@ -1681,6 +1682,8 @@ try {
                 } catch (e) {
                     console.error('Kinopoisk', e);
                 }
+
+                bindCardActions(comp);
             }
 
             if (index < items.length) {
@@ -1730,6 +1733,335 @@ try {
         appendChunks(comp, items);
     }
 
+    // ---------------------------------------------------------------------
+    // Отметить просмотренным из «Буду смотреть»
+    //
+    // Долгое нажатие на карточку открывает штатное меню Лампы. В него
+    // добавляется пункт «Просмотрено», после которого выбирается оценка
+    // 1-10 (или «Без оценки»). Worker v8 убирает фильм из «Буду смотреть»,
+    // ставит реакцию WATCHED и оценку на Кинопоиске, а локальный кэш
+    // перестраивается сразу, не дожидаясь следующей синхронизации.
+    // ---------------------------------------------------------------------
+
+    var reaction_busy = false;
+
+    function say(message) {
+        try {
+            Lampa.Noty.show(message);
+        } catch (e) {
+            log(message);
+        }
+    }
+
+    function reactionErrorText(error) {
+        var message = error && error.data && error.data.errors &&
+            error.data.errors[0] && error.data.errors[0].message;
+
+        return message ? 'Кинопоиск: ' + message : proxyMessage(error);
+    }
+
+    function requestReaction(movieId, rate, callback) {
+        var proxy = getProxyUrl();
+        var payload = {
+            oauth: Lampa.Storage.get('kinopoisk_access_token', ''),
+            action: 'watched',
+            movieId: String(movieId),
+            rate: Number(rate) || 0
+        };
+        var proxy_key = Lampa.Storage.get('kinopoisk_proxy_key', '');
+        var params = { type: 'post', timeout: 40000 };
+
+        if (proxy_key) payload.key = proxy_key;
+
+        function done(data) {
+            callback(null, data || {});
+        }
+
+        function failed(error) {
+            callback(error || { status: 0 });
+        }
+
+        // Мутаций до трех подряд, поэтому таймаут больше, чем у списков.
+        var handled = jsonRequest('POST', proxy, payload, params.timeout, function (request_error, data) {
+            if (request_error) callback(request_error, data || {});
+            else done(data);
+        });
+
+        if (handled) return;
+
+        if (network.quiet) network.quiet(proxy, done, failed, payload, params);
+        else network.silent(proxy, done, failed, payload, params);
+    }
+
+    // Переносим карточку между кэшами списков сразу: экран обновится без
+    // ожидания Worker, а следующая синхронизация сверит результат с сервером.
+    function moveToWatched(item, rate) {
+        var key = kpKey(item);
+        var planned;
+        var watched;
+        var moved;
+
+        if (!key) return;
+
+        planned = getCachedMovies(LIST_PLANNED).filter(function (movie) {
+            return kpKey(movie) !== key;
+        });
+
+        watched = getCachedMovies(LIST_WATCHED).filter(function (movie) {
+            return kpKey(movie) !== key;
+        });
+
+        moved = item;
+        moved._kp_list = LIST_WATCHED;
+        if (rate) moved._kp_user_rating = rate;
+
+        // Кинопоиск сортирует «Просмотрено» по времени изменения -
+        // только что отмеченный фильм должен быть первым.
+        watched.unshift(moved);
+
+        Lampa.Storage.set(listConf(LIST_PLANNED).storage, planned);
+        Lampa.Storage.set(listConf(LIST_WATCHED).storage, watched);
+
+        // Оба списка изменились на сервере: заставляем их перечитать.
+        resetListSync(LIST_PLANNED);
+        resetListSync(LIST_WATCHED);
+
+        delete enrich_queued[LIST_PLANNED + ':' + key];
+
+        refreshActive();
+    }
+
+    function markWatched(item, rate) {
+        var key = kpKey(item);
+
+        if (reaction_busy) {
+            say('Кинопоиск: подождите, сохраняем');
+            return;
+        }
+
+        if (!key) {
+            say('Кинопоиск: не удалось определить id фильма');
+            return;
+        }
+
+        if (!Lampa.Storage.get('kinopoisk_access_token', '')) {
+            say('Кинопоиск: сначала войдите в аккаунт');
+            return;
+        }
+
+        if (!getProxyUrl()) {
+            say('Кинопоиск: не задан адрес прокси (Настройки - Кинопоиск)');
+            return;
+        }
+
+        reaction_busy = true;
+
+        say('Кинопоиск: сохраняем…');
+
+        try {
+            requestReaction(key, rate, callback);
+        } catch (e) {
+            reaction_busy = false;
+            say('Кинопоиск: не удалось отправить запрос');
+            log('Reaction request failed', e);
+        }
+
+        function callback(error, data) {
+            var meta = data && data.meta;
+
+            reaction_busy = false;
+
+            if (error) {
+                say(reactionErrorText(error));
+                return;
+            }
+
+            // Старый Worker не знает action и вернет список.
+            if (!meta || meta.action !== 'watched') {
+                say('Просмотрено: обновите прокси Worker до версии 8');
+                return;
+            }
+
+            if (!meta.ok) {
+                say(meta.message ? 'Кинопоиск: ' + meta.message : 'Кинопоиск не отметил фильм просмотренным');
+                return;
+            }
+
+            moveToWatched(item, rate);
+
+            if (meta.partial) {
+                say('Отмечено просмотренным, но оценку поставить не удалось');
+            } else if (rate) {
+                say('Просмотрено, оценка ' + rate);
+            } else {
+                say('Отмечено просмотренным');
+            }
+        }
+    }
+
+    function ratingItems(current) {
+        var items = [{
+            title: 'Без оценки',
+            value: 0,
+            selected: !current
+        }, {
+            title: 'Оценка',
+            separator: true
+        }];
+
+        for (var n = 1; n <= 10; n++) {
+            items.push({
+                title: String(n),
+                value: n,
+                selected: Number(current) === n
+            });
+        }
+
+        return items;
+    }
+
+    function toggleContent() {
+        try {
+            Lampa.Controller.toggle('content');
+        } catch (e) {}
+    }
+
+    function openRatingMenu(item) {
+        var title = item && (item.title || item.name) ? (item.title || item.name) : 'Фильм';
+
+        if (!Lampa.Select || typeof Lampa.Select.show !== 'function') {
+            say('Кинопоиск: выбор оценки недоступен в этой версии Лампы');
+            return;
+        }
+
+        Lampa.Select.show({
+            title: 'Просмотрено: ' + title,
+            items: ratingItems(Number(item && item._kp_user_rating) || 0),
+            onSelect: function (element) {
+                toggleContent();
+                markWatched(item, Number(element.value) || 0);
+            },
+            onBack: toggleContent
+        });
+    }
+
+    function makeCardMenu(data) {
+        return function () {
+            return [{
+                title: 'Просмотрено',
+                subtitle: 'Переместить в «Просмотрено» и поставить оценку',
+                onSelect: function () {
+                    // Даем меню закрыться до открытия выбора оценки.
+                    setTimeout(function () {
+                        openRatingMenu(data);
+                    }, 50);
+                }
+            }];
+        };
+    }
+
+    // Старые версии Лампы: меню карточки собирается в onMenuShow, а выбор
+    // приходит в onMenuSelect. Свои обработчики цепляем, не теряя чужие.
+    function bindLegacyCardMenu(card, data) {
+        var previous_show = card.onMenuShow;
+        var previous_select = card.onMenuSelect;
+
+        card.onMenuShow = function (menu) {
+            if (typeof previous_show === 'function') previous_show(menu);
+
+            menu.unshift({
+                title: 'Просмотрено',
+                subtitle: 'Переместить в «Просмотрено» и поставить оценку',
+                kp_action: 'watched'
+            });
+
+            return menu;
+        };
+
+        card.onMenuSelect = function (element) {
+            if (typeof previous_select === 'function') previous_select(element);
+
+            if (element && element.kp_action === 'watched') {
+                setTimeout(function () {
+                    openRatingMenu(data);
+                }, 50);
+            }
+        };
+    }
+
+    function bindCard(card, data) {
+        if (!card || !data || card._kp_actions_bound) return;
+        if (itemKind(data) !== LIST_PLANNED) return;
+
+        card._kp_actions_bound = true;
+
+        // Новые версии Лампы: модульная карточка с menu_list.
+        if (card.menu_list && typeof card.menu_list.push === 'function') {
+            card.menu_list.push({
+                title: 'Кинопоиск',
+                menu: makeCardMenu(data)
+            });
+            return;
+        }
+
+        // Текущая Лампа: InteractionCategory на старых карточках с onMenu.
+        if (typeof card.onMenuShow === 'function' || card.onMenuSelect !== undefined || card.onMenu) {
+            bindLegacyCardMenu(card, data);
+        }
+    }
+
+    // Запасной путь для реализаций, где компонент сам хранит карточки.
+    function bindCardActions(comp) {
+        var items = comp && comp.items;
+
+        if (!items || !items.length) return;
+
+        for (var i = 0; i < items.length; i++) {
+            bindCard(items[i], items[i] && items[i].data);
+        }
+    }
+
+    function focusedCardNode(comp) {
+        var node = comp && comp.last;
+
+        try {
+            if (node && typeof node.classList !== 'undefined' && !node.classList.contains('card')) node = null;
+        } catch (e) {
+            node = null;
+        }
+
+        if (node) return node;
+
+        try {
+            // Контроллер Лампы помечает текущий элемент классом focus.
+            // Ищем внутри своего компонента, а не на всей странице.
+            var root = comp && typeof comp.render === 'function' ? comp.render(true) : null;
+            var focused = root && typeof root.querySelector === 'function'
+                ? root.querySelector('.card.selector.focus')
+                : null;
+
+            return focused || document.querySelector('.card.selector.focus');
+        } catch (e) {
+            return null;
+        }
+    }
+
+    // На пульте долгое нажатие приходит в контроллер компонента, а не в DOM.
+    // Пробрасываем его в карточку - она откроет свое меню с нашим пунктом.
+    function openFocusedCardMenu(comp) {
+        var node = focusedCardNode(comp);
+
+        if (!node) return;
+
+        try {
+            if (typeof node.trigger === 'function') node.trigger('hover:long');
+            else if (Lampa.Utils && typeof Lampa.Utils.trigger === 'function') Lampa.Utils.trigger(node, 'hover:long');
+            else if (typeof node.dispatchEvent === 'function') node.dispatchEvent(new Event('hover:long'));
+        } catch (e) {
+            log('Card menu trigger failed', e);
+        }
+    }
+
     function pendingCardClass(element, params) {
         var card = new Lampa.Card(element, params);
         var enter = null;
@@ -1766,15 +2098,64 @@ try {
         kind = listConf(kind).kind;
         comp._kp_list = kind;
 
+        // InteractionCategory текущей Лампы (устаревший компонент) создает
+        // карточки сам и отдает каждую в cardRender - это единственный хук,
+        // через который можно добавить пункт в их меню.
+        var previous_card_render = comp.cardRender;
+
+        comp.cardRender = function (object, element, card) {
+            if (typeof previous_card_render === 'function') {
+                previous_card_render.call(comp, object, element, card);
+            }
+
+            bindCard(card, element);
+        };
+
+        // На ТВ «долгое ОК» приходит в контроллер, назначенный компоненту.
+        // Без этого пункт «Просмотрено» был бы доступен только мышью/тапом.
+        var original_start = comp.start;
+
+        comp.start = function () {
+            var result = typeof original_start === 'function' ? original_start.apply(comp, arguments) : undefined;
+
+            if (kind === LIST_PLANNED) {
+                try {
+                    var controller = Lampa.Controller.enabled().controller;
+
+                    if (controller && !controller._kp_long) {
+                        controller._kp_long = true;
+
+                        var previous_long = controller.long;
+
+                        controller.long = function () {
+                            if (typeof previous_long === 'function') {
+                                previous_long();
+                                return;
+                            }
+
+                            openFocusedCardMenu(comp);
+                        };
+                    }
+                } catch (e) {}
+            }
+
+            return result;
+        };
+
         comp.build = function (data) {
             var has = !!(data && data.results && data.results.length);
+            var result;
 
             comp._kp_built = has;
             comp._kp_empty = !has;
 
             updateRefreshLabel();
 
-            return original_build.call(comp, data);
+            result = original_build.call(comp, data);
+
+            bindCardActions(comp);
+
+            return result;
         };
 
         comp.empty = function (status) {
@@ -2206,7 +2587,7 @@ try {
 
         var manifest = {
             type: 'video',
-            version: '0.8.0',
+            version: '0.9.0',
             name: 'Кинопоиск',
             description: 'Списки «Буду смотреть» и «Просмотрено» через собственный CORS-прокси',
             component: LISTS.planned.component
