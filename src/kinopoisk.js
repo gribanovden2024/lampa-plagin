@@ -1978,7 +1978,7 @@ try {
         }
 
         badge.innerText = vote >= 10 ? '10' : String(vote);
-        badge.style.cssText = 'position:absolute;left:0.3em;bottom:0.3em;background:#ff5c00;color:#fff;' +
+        badge.style.cssText = 'position:absolute;left:0.3em;bottom:0.3em;background:rgba(255,92,0,0.5);color:#fff;' +
             'font-size:1.3em;font-weight:700;padding:0.2em 0.5em;border-radius:1em;z-index:1;line-height:1;';
     }
 
