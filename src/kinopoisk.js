@@ -1038,6 +1038,7 @@ try {
         var force = !!options.force;
         var check = !!options.check && !force;
         var manual = !!options.manual;
+        var startup = !!options.startup;
 
         kind = conf.kind;
 
@@ -1050,7 +1051,9 @@ try {
             var last = Number(Lampa.Storage.get(conf.lastSync, 0)) || 0;
             var attempt = Number(Lampa.Storage.get(conf.lastAttempt, 0)) || 0;
 
-            if (last && Date.now() - last < SYNC_INTERVAL) {
+            // При старте Лампы интервал 30 минут не соблюдаем: делаем
+            // дешевую проверку первой страницы, чтобы список был свежим.
+            if (!startup && last && Date.now() - last < SYNC_INTERVAL) {
                 startEnrichment(kind);
                 return;
             }
@@ -2653,9 +2656,9 @@ try {
         }, done);
     }
 
-    function syncAllLists() {
+    function syncAllLists(options) {
         eachList(function (conf) {
-            syncList(conf.kind, {});
+            syncList(conf.kind, options || {});
         });
     }
 
@@ -2730,6 +2733,8 @@ try {
         var WATCHED_ICON = '<svg width="239" height="239" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="9.5"/><path d="M7.5 12.4l3 3 6-6.2"/></svg>';
 
         var menu_buttons = {};
+        var auto_sync_timer = null;
+        var startup_sync_done = false;
 
         function showWatched() {
             var value = Lampa.Storage.get('kinopoisk_show_watched', true);
@@ -2795,6 +2800,22 @@ try {
             else removeMenuButton(LIST_WATCHED);
 
             refreshTokenIfNeeded();
+
+            // При старте Лампы обновляем оба списка в фоне: проверяем
+            // первую страницу, остальное — только если список изменился.
+            if (!startup_sync_done && !auto_sync_timer) {
+                auto_sync_timer = setTimeout(function () {
+                    auto_sync_timer = null;
+
+                    if (!isEnabled()) return;
+                    if (!Lampa.Storage.get('kinopoisk_access_token', '')) return;
+                    if (!getProxyUrl()) return;
+
+                    startup_sync_done = true;
+
+                    syncAllLists({ check: true, startup: true });
+                }, 3000);
+            }
         }
 
         if(window.appready) syncMenu();
