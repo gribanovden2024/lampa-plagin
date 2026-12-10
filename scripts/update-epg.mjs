@@ -15,6 +15,10 @@
  * Только потоки: node scripts/update-epg.mjs --streams-only
  * Из локального архива: node scripts/update-epg.mjs --epg-file=path/to/epg.xml.gz
  *
+ * Токены можно получать через сервис в РФ (proxy/yandex-function/streams):
+ * переменные STREAMS_SERVICE_URL и STREAMS_SERVICE_KEY. Если сервис не задан
+ * или недоступен, скрипт пробует разрешить потоки напрямую.
+ *
  * XML пишется во временный файл и заменяет examples/federal20.xml только
  * после успешного разбора, чтобы обрыв загрузки не оставлял недописанный файл.
  *
@@ -36,6 +40,8 @@ const STREAMS_PLAYER = 'https://player.mediavitrina.ru/ctc/ctcmedia_web/player.h
 const STREAMS_API_CTC = 'https://media.mediavitrina.ru/balancer/v3/ctc/ctc/streams.json?application_id=&player_referer_hostname=ctc.ru&config_checksum_sha256=undefined&egress_version_id=18449373&';
 const STREAMS_FILE = 'src/tvonline.js';
 const PLAYLIST_FILE = 'examples/federal20.m3u';
+const STREAMS_SERVICE_URL = process.env.STREAMS_SERVICE_URL || '';
+const STREAMS_SERVICE_KEY = process.env.STREAMS_SERVICE_KEY || '';
 
 const STREAMS = [
     { id: '5Kanal.ru', channel: 'tv5', slug: '5tv' },
@@ -360,8 +366,40 @@ async function resolveStream(api) {
     };
 }
 
+async function fetchServiceStreams() {
+    const headers = STREAMS_SERVICE_KEY ? { 'x-proxy-key': STREAMS_SERVICE_KEY } : {};
+    const response = await fetch(STREAMS_SERVICE_URL, { headers });
+
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+
+    const data = await response.json();
+
+    if (!data || !data.streams) throw new Error('в ответе нет streams');
+
+    return data;
+}
+
 async function refreshStreams() {
-    const ctcApi = (await playerApiUrl(
+    let service = null;
+
+    if (STREAMS_SERVICE_URL) {
+        try {
+            service = await fetchServiceStreams();
+            console.log(`Потоки: источник — сервис токенов (${Object.keys(service.streams).length} каналов)`);
+
+            for (const [id, message] of Object.entries(service.errors || {})) {
+                console.log(`${id}: сервис не обновил — ${message}`);
+            }
+        } catch (error) {
+            if (/HTTP 403/.test(error.message)) {
+                throw new Error('сервис токенов отклонил ключ (HTTP 403)');
+            }
+
+            console.log('Потоки: сервис токенов недоступен (' + error.message + '), пробую напрямую');
+        }
+    }
+
+    const ctcApi = service ? '' : (await playerApiUrl(
         STREAMS_PLAYER,
         'ctc.ru',
         /\/balancer\/v3\/ctc\/ctc\/streams\.json/
@@ -376,15 +414,21 @@ async function refreshStreams() {
 
     for (const source of STREAMS) {
         try {
-            const api = source.api
-                ? source.api
-                : source.player
+            let stream;
+
+            if (service) {
+                stream = service.streams[source.id];
+                if (!stream) throw new Error('нет в ответе сервиса');
+            } else {
+                const api = source.player
                     ? await playerApiUrl(source.player, source.referer || 'vitrina.tv', source.apiMatch)
                     : ctcApi.replace('/ctc/ctc/', '/' + source.channel + '/' + source.slug + '/');
 
-            if (!api) throw new Error('не найден streams.json');
+                if (!api) throw new Error('не найден streams.json');
 
-            const stream = await resolveStream(api);
+                stream = await resolveStream(api);
+            }
+
             const next = patchChannel(text, source.id, stream.url, stream.quality);
             const playlistNext = patchPlaylist(playlist, source.id, stream.url);
 

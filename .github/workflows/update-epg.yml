@@ -21,6 +21,9 @@ jobs:
           node-version: 20
 
       - name: Обновить программу и потоки
+        env:
+          STREAMS_SERVICE_URL: https://functions.yandexcloud.net/d4etlr5q7sdien080otm
+          STREAMS_SERVICE_KEY: ${{ secrets.STREAMS_SERVICE_KEY }}
         run: node scripts/update-epg.mjs
 
       - name: Закоммитить изменения
