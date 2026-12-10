@@ -1763,6 +1763,10 @@ try {
     // ---------------------------------------------------------------------
 
     var reaction_busy = false;
+    // Не отправлять повторно «Просмотрено» на КП из-за нашего же
+    // добавления в историю и из-за серии одинаковых событий Лампы.
+    var history_ignore = {};
+    var history_sync_at = {};
 
     function say(message) {
         try {
@@ -1824,6 +1828,9 @@ try {
 
         delete item._kp_history_pending;
 
+        var kp = kpKey(item);
+        if (kp) history_ignore[kp] = Date.now();
+
         try {
             if (Lampa.Favorite && typeof Lampa.Favorite.add === 'function') {
                 Lampa.Favorite.add('history', item, 100);
@@ -1831,6 +1838,51 @@ try {
         } catch (e) {
             log('History add error', e);
         }
+    }
+
+    function findPlannedByKp(kp) {
+        var movies = getCachedMovies(LIST_PLANNED);
+
+        for (var i = 0; i < movies.length; i++) {
+            if (kpKey(movies[i]) === kp) return movies[i];
+        }
+
+        return null;
+    }
+
+    // Обратная связь: фильм добавили в историю Лампы (вручную или после
+    // просмотра) — отмечаем его просмотренным на Кинопоиске.
+    function syncHistoryToKinopoisk(card) {
+        var kp = card && card.kinopoisk_id ? String(card.kinopoisk_id) : '';
+        var now;
+        var item;
+
+        if (!kp) return;
+        if (String(Lampa.Storage.get('kinopoisk_enabled', false)) !== 'true') return;
+        if (!Lampa.Storage.get('kinopoisk_access_token', '')) return;
+        if (!getProxyUrl()) return;
+
+        now = Date.now();
+
+        // Наше собственное добавление в историю и повторные события
+        // не должны запускать вторую отметку на Кинопоиске.
+        if (history_ignore[kp] && now - history_ignore[kp] < 30000) return;
+        if (history_sync_at[kp] && now - history_sync_at[kp] < 60000) return;
+
+        history_sync_at[kp] = now;
+
+        requestReaction(kp, 0, function (error, data) {
+            var meta = data && data.meta;
+
+            if (error || !meta || meta.action !== 'watched' || !meta.ok) return;
+
+            item = findPlannedByKp(kp);
+
+            if (item) {
+                history_ignore[kp] = Date.now();
+                moveToWatched(item, 0);
+            }
+        });
     }
 
     // Переносим карточку между кэшами списков сразу: экран обновится без
@@ -2641,6 +2693,17 @@ try {
                 return component(conf.kind, object);
             });
         });
+
+        // Обратная связь: добавление фильма в историю Лампы (вручную или
+        // после просмотра) отмечает его просмотренным на Кинопоиске.
+        if (Lampa.Listener && typeof Lampa.Listener.follow === 'function') {
+            Lampa.Listener.follow('state:changed', function (e) {
+                if (!e || e.target !== 'favorite' || e.type !== 'history') return;
+                if (e.method !== 'add' && e.method !== 'added') return;
+
+                syncHistoryToKinopoisk(e.card);
+            });
+        }
 
         var KP_ICON = '<svg width="239" height="239" viewBox="0 0 239 239" fill="currentColor" xmlns="http://www.w3.org/2000/svg" xml:space="preserve"><path fill="currentColor" d="M215 121.415l-99.297-6.644 90.943 36.334a106.416 106.416 0 0 0 8.354-29.69z" /><path fill="currentColor" d="M194.608 171.609C174.933 197.942 143.441 215 107.948 215 48.33 215 0 166.871 0 107.5 0 48.13 48.33 0 107.948 0c35.559 0 67.102 17.122 86.77 43.539l-90.181 48.07L162.57 32.25h-32.169L90.892 86.862V32.25H64.77v150.5h26.123v-54.524l39.509 54.524h32.169l-56.526-57.493 88.564 46.352z" /><path d="M206.646 63.895l-90.308 36.076L215 93.583a106.396 106.396 0 0 0-8.354-29.688z" fill="currentColor"/></svg>';
         var WATCHED_ICON = '<svg width="239" height="239" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="9.5"/><path d="M7.5 12.4l3 3 6-6.2"/></svg>';
