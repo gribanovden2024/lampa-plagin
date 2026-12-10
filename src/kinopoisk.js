@@ -1505,7 +1505,23 @@ try {
             serve(apiResponse(getCachedMovies(kind)));
         }, COLD_TIMEOUT);
 
-        syncList(kind, { cold: true, onFirst: serve });
+        // Первый экран — одна быстрая страница, остальное — одним запросом:
+        // Worker/функция сама параллельно добирает страницы. Это в разы
+        // меньше запросов и примерно вдвое быстрее холодной загрузки.
+        requestList(kind, 'quick', 0, function (error, data) {
+            var page = error ? null : parseListPage(kind, data);
+            var result;
+
+            if (page && page.items && page.items.length) {
+                result = mergeList(kind, page.items, false);
+                serve(apiResponse(result.movies));
+            } else {
+                serve(apiResponse(getCachedMovies(kind)));
+            }
+
+            syncFull(kind, {});
+        }, true);
+
         startEnrichment(kind);
     }
 
