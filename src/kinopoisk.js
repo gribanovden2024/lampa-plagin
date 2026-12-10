@@ -979,6 +979,8 @@ try {
         if (age && !age.innerText && item.release_date) {
             age.innerText = String(item.release_date).slice(0, 4);
         }
+
+        updateUserVote(card);
     }
 
     function enrichItem(item) {
@@ -1714,10 +1716,17 @@ try {
     }
 
     function prepareRender(items) {
-        if (!Lampa.Card) return items;
+        var ratings = getUserRatings();
 
         items.forEach(function (item) {
-            if (item && item._kp_pending && !item.id && !item.cardClass) {
+            var value;
+
+            if (!item) return;
+
+            value = Number(ratings[kpKey(item)]) || 0;
+            if (value) item._kp_user_rating = value;
+
+            if (Lampa.Card && item._kp_pending && !item.id && !item.cardClass) {
                 item.cardClass = pendingCardClass;
             }
         });
@@ -1813,6 +1822,12 @@ try {
     var history_ignore = {};
     var history_sync_at = {};
 
+    // Личные оценки пользователя на Кинопоиске: { kinopoisk_id: 1..10 }.
+    var RATINGS_STORAGE = 'kinopoisk_user_ratings';
+    var RATINGS_SYNC = 'kinopoisk_ratings_sync';
+    var RATINGS_INTERVAL = 30 * 60 * 1000;
+    var ratings_busy = false;
+
     function say(message) {
         try {
             Lampa.Noty.show(message);
@@ -1859,6 +1874,170 @@ try {
 
         if (network.quiet) network.quiet(proxy, done, failed, payload, params);
         else network.silent(proxy, done, failed, payload, params);
+    }
+
+    function getUserRatings() {
+        var map = Lampa.Storage.get(RATINGS_STORAGE, {});
+        var result = {};
+
+        if (typeof map === 'string') {
+            try {
+                map = JSON.parse(map);
+            } catch (e) {
+                map = {};
+            }
+        }
+
+        if (map && typeof map === 'object') {
+            Object.keys(map).forEach(function (key) {
+                var value = Number(map[key]);
+
+                if (value > 0 && value <= 10) result[key] = value;
+            });
+        }
+
+        return result;
+    }
+
+    function saveUserRatings(map) {
+        Lampa.Storage.set(RATINGS_STORAGE, map || {});
+        Lampa.Storage.set(RATINGS_SYNC, Date.now());
+    }
+
+    function rememberUserRating(kp, rate) {
+        var map;
+
+        if (!kp || !rate) return;
+
+        map = getUserRatings();
+        map[String(kp)] = Number(rate);
+
+        saveUserRatings(map);
+    }
+
+    function requestRatings(callback) {
+        var proxy = getProxyUrl();
+        var payload = {
+            oauth: Lampa.Storage.get('kinopoisk_access_token', ''),
+            action: 'ratings'
+        };
+        var proxy_key = Lampa.Storage.get('kinopoisk_proxy_key', '');
+        var params = { type: 'post', timeout: 60000 };
+
+        if (proxy_key) payload.key = proxy_key;
+
+        function done(data) {
+            callback(null, data || {});
+        }
+
+        function failed(error) {
+            callback(error || { status: 0 });
+        }
+
+        var handled = jsonRequest('POST', proxy, payload, params.timeout, function (request_error, data) {
+            if (request_error) callback(request_error, data || {});
+            else done(data);
+        });
+
+        if (handled) return;
+
+        if (network.quiet) network.quiet(proxy, done, failed, payload, params);
+        else network.silent(proxy, done, failed, payload, params);
+    }
+
+    // Бейдж личной оценки Кинопоиска: тот же размер, что у рейтинга
+    // TMDB, но внизу слева и с оранжевой заливкой.
+    function updateUserVote(card) {
+        var data = card && card.data;
+        var node = card && (card.card || card.html);
+        var view;
+        var badge;
+        var vote;
+
+        if (!data || !node) return;
+
+        if (!node.querySelector && node[0]) node = node[0];
+        if (!node.querySelector) return;
+
+        vote = Number(data._kp_user_rating) || 0;
+        view = node.querySelector('.card__view');
+
+        if (!view) return;
+
+        badge = view.querySelector('.kp-user-vote');
+
+        if (!vote) {
+            if (badge && badge.parentNode) badge.parentNode.removeChild(badge);
+            return;
+        }
+
+        if (!badge) {
+            badge = document.createElement('div');
+            badge.className = 'kp-user-vote';
+            view.appendChild(badge);
+        }
+
+        badge.innerText = vote >= 10 ? '10' : String(vote);
+        badge.style.cssText = 'position:absolute;left:0.3em;bottom:0.3em;background:#ff5c00;color:#fff;' +
+            'font-size:1.3em;font-weight:700;padding:0.2em 0.5em;border-radius:1em;z-index:1;line-height:1;';
+    }
+
+    function applyUserRatings(authoritative) {
+        var map = getUserRatings();
+        var changed = false;
+
+        [LIST_PLANNED, LIST_WATCHED].forEach(function (kind) {
+            var movies = getCachedMovies(kind);
+            var list_changed = false;
+
+            movies.forEach(function (item) {
+                var value = Number(map[kpKey(item)]) || 0;
+
+                if (value) {
+                    if (item._kp_user_rating !== value) {
+                        item._kp_user_rating = value;
+                        list_changed = true;
+                    }
+                } else if (authoritative && item._kp_user_rating) {
+                    delete item._kp_user_rating;
+                    list_changed = true;
+                }
+            });
+
+            if (list_changed) {
+                Lampa.Storage.set(listConf(kind).storage, movies);
+                changed = true;
+            }
+        });
+
+        if (changed) refreshActive();
+    }
+
+    function syncUserRatings(force) {
+        var last = Number(Lampa.Storage.get(RATINGS_SYNC, 0)) || 0;
+
+        if (ratings_busy) return;
+        if (!force && last && Date.now() - last < RATINGS_INTERVAL) {
+            applyUserRatings(false);
+            return;
+        }
+        if (String(Lampa.Storage.get('kinopoisk_enabled', false)) !== 'true') return;
+        if (!Lampa.Storage.get('kinopoisk_access_token', '')) return;
+        if (!getProxyUrl()) return;
+
+        ratings_busy = true;
+
+        requestRatings(function (error, data) {
+            var meta = data && data.meta;
+            var ratings = data && data.data && data.data.ratings;
+
+            ratings_busy = false;
+
+            if (error || !meta || meta.action !== 'ratings' || !meta.ok || !ratings) return;
+
+            saveUserRatings(ratings);
+            applyUserRatings(true);
+        });
     }
 
     // Добавляем фильм в закладку «История» Лампы. Если TMDB-id ещё не
@@ -1972,6 +2151,8 @@ try {
         moved = item;
         moved._kp_list = LIST_WATCHED;
         if (rate) moved._kp_user_rating = rate;
+
+        rememberUserRating(key, rate);
 
         // Кинопоиск сортирует «Просмотрено» по времени изменения -
         // только что отмеченный фильм должен быть первым.
@@ -2150,7 +2331,11 @@ try {
     }
 
     function bindCard(card, data) {
-        if (!card || !data || card._kp_actions_bound) return;
+        if (!card || !data) return;
+
+        updateUserVote(card);
+
+        if (card._kp_actions_bound) return;
         if (itemKind(data) !== LIST_PLANNED) return;
 
         card._kp_actions_bound = true;
@@ -2855,6 +3040,7 @@ try {
 
                     startup_sync_done = true;
 
+                    syncUserRatings(false);
                     syncAllLists({ check: true, startup: true });
                 }, 3000);
             }

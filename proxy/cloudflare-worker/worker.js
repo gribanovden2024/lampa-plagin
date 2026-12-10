@@ -324,7 +324,7 @@ function toPluginShape(items, total, extra) {
             version: 8,
             // плагин проверяет это поле, чтобы старый Worker не подсунул
             // в «Просмотрено» список «Буду смотреть»
-            list: extra.list === 'watched' ? 'watched' : 'planned',
+            list: extra.list === 'watched' ? 'watched' : extra.list === 'votes' ? 'votes' : 'planned',
             complete: extra.complete !== false,
             hasMore: !!extra.hasMore,
             truncated: !!extra.truncated,
@@ -378,8 +378,15 @@ function mapReaction(item) {
     const kpRating = movie.rating && movie.rating.kinopoisk ? movie.rating.kinopoisk.value : 0;
     const year = movie.productionYear || (movie.releaseYears && movie.releaseYears.start) || 0;
     const type = movie.__typename || '';
+    const reactions = item && item.reactions ? item.reactions : [];
+    const vote = reactions.find(function (reaction) {
+        return reaction && reaction.__typename === 'Vote';
+    });
+    const userRating = vote && Number.isFinite(Number(vote.value)) ? Number(vote.value) : 0;
 
     return {
+        // Личная оценка пользователя (0 — не оценено).
+        user_rating: userRating,
         movie: {
             id: movie.id,
             title: {
@@ -406,7 +413,7 @@ function watchlistVariables(socialAlias, limit, offset, list) {
     return {
         isAuthorized: true,
         socialAlias: String(socialAlias),
-        includeTypes: [list === 'watched' ? 'WATCHED' : 'PLANNED_TO_WATCH'],
+        includeTypes: [list === 'votes' ? 'VOTE' : list === 'watched' ? 'WATCHED' : 'PLANNED_TO_WATCH'],
         supportedFilterTypes: ['BOOLEAN', 'SINGLE_SELECT'],
         limit: limit,
         offset: offset || 0,
@@ -903,6 +910,67 @@ export default {
             }
 
             return handleWatchedReaction(body, oauth, tokenHash, kpId, ctx);
+        }
+
+        // Личные оценки пользователя: карта kinopoisk_id -> 1..10.
+        if (action === 'ratings') {
+            try {
+                const resolved = await resolveKpId(oauth, tokenHash, ctx);
+
+                if (!resolved.kpId) {
+                    return reply(resolved.payload || {
+                        errors: [{
+                            message: 'Не удалось определить профиль Кинопоиска. Войдите в аккаунт на kinopoisk.ru и повторите.'
+                        }]
+                    }, 200);
+                }
+
+                const kpId = resolved.kpId;
+                const ratingsKey = await cacheKey(['ratings', tokenHash, kpId]);
+
+                if (!fresh) {
+                    const cached = await cacheGet(ratingsKey);
+
+                    if (cached) return reply(cached, 200);
+                }
+
+                const full = await fetchWatchlist(kpId, oauth, 'votes');
+
+                if (!full.ok) return reply(full.payload, 200);
+
+                const movies = full.payload
+                    && full.payload.data
+                    && full.payload.data.userProfile
+                    && full.payload.data.userProfile.userData
+                    && full.payload.data.userProfile.userData.plannedToWatch
+                    && full.payload.data.userProfile.userData.plannedToWatch.movies;
+
+                const ratings = {};
+
+                (movies && movies.items ? movies.items : []).forEach(function (item) {
+                    const movie = item && item.movie;
+                    const value = Number(item && item.user_rating);
+
+                    if (movie && movie.id != null && value > 0) ratings[String(movie.id)] = value;
+                });
+
+                const response = {
+                    data: { ratings: ratings },
+                    meta: {
+                        version: 8,
+                        action: 'ratings',
+                        ok: true,
+                        count: Object.keys(ratings).length,
+                        complete: full.complete
+                    }
+                };
+
+                if (full.complete) await cachePut(ratingsKey, response, FULL_TTL, ctx);
+
+                return reply(response, 200);
+            } catch (e) {
+                return fail('ratings request failed: ' + (e && e.message ? e.message : 'unknown error'), 502);
+            }
         }
 
         try {
