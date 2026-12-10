@@ -1837,8 +1837,6 @@ try {
 
     // Какие фильмы из «Просмотрено» уже перенесены в историю Лампы.
     var WATCHED_SEEN = 'kinopoisk_watched_seen';
-    // На первом запуске не заливаем всю историю КП, только свежие.
-    var HISTORY_BASELINE_LIMIT = 20;
 
     function say(message) {
         try {
@@ -2069,7 +2067,7 @@ try {
 
         try {
             if (Lampa.Favorite && typeof Lampa.Favorite.add === 'function') {
-                Lampa.Favorite.add('history', item, 100);
+                Lampa.Favorite.add('history', item);
             }
         } catch (e) {
             log('History add error', e);
@@ -2115,17 +2113,13 @@ try {
     // На первом запуске — только свежие, чтобы не залить всю историю.
     function syncWatchedToHistory() {
         var movies = getCachedMovies(LIST_WATCHED);
-        var seen;
-        var first_run;
-        var added = 0;
+        var seen = getWatchedSeen();
+        var pending = [];
         var i;
         var item;
         var kp;
 
         if (!movies.length) return;
-
-        seen = getWatchedSeen();
-        first_run = !Object.keys(seen).length;
 
         for (i = 0; i < movies.length; i++) {
             item = movies[i];
@@ -2133,15 +2127,26 @@ try {
 
             if (!kp || seen[kp]) continue;
 
-            seen[kp] = 1;
-
-            if (first_run && added >= HISTORY_BASELINE_LIMIT) continue;
-
-            addToHistory(item);
-            added++;
+            pending.push(item);
         }
 
-        saveWatchedSeen(seen);
+        if (!pending.length) return;
+
+        // Добавляем порциями, чтобы сотни записей не подвесили Лампу.
+        (function step() {
+            var chunk = pending.splice(0, 20);
+
+            chunk.forEach(function (movie) {
+                addToHistory(movie);
+
+                var key = kpKey(movie);
+                if (key) seen[key] = 1;
+            });
+
+            saveWatchedSeen(seen);
+
+            if (pending.length) setTimeout(step, 60);
+        })();
     }
 
     function findPlannedByKp(kp) {
