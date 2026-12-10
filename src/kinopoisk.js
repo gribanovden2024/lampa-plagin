@@ -1850,10 +1850,31 @@ try {
         return null;
     }
 
+    // Лампа может сохранить карточку без наших полей, поэтому ищем
+    // Кинопоиск-id и по TMDB-id среди закэшированных фильмов.
+    function findKpByTmdb(tmdb) {
+        var lists = [getCachedMovies(LIST_PLANNED), getCachedMovies(LIST_WATCHED)];
+        var i;
+        var j;
+        var item;
+
+        for (i = 0; i < lists.length; i++) {
+            for (j = 0; j < lists[i].length; j++) {
+                item = lists[i][j];
+
+                if (item && item.id && String(item.id) === String(tmdb)) return kpKey(item);
+            }
+        }
+
+        return '';
+    }
+
     // Обратная связь: фильм добавили в историю Лампы (вручную или после
     // просмотра) — отмечаем его просмотренным на Кинопоиске.
     function syncHistoryToKinopoisk(card) {
         var kp = card && card.kinopoisk_id ? String(card.kinopoisk_id) : '';
+
+        if (!kp && card && card.id) kp = findKpByTmdb(card.id);
         var now;
         var item;
 
