@@ -860,6 +860,9 @@ try {
                 saveSoon(itemKind(item));
                 updateCardVisual(item);
                 maybeFavorite(item);
+
+                if (item._kp_history_pending) addToHistory(item);
+
                 log('Enriched', item.kinopoisk_id, item.id);
             } else {
                 log('Not enriched', item.kinopoisk_id);
@@ -1809,6 +1812,27 @@ try {
         else network.silent(proxy, done, failed, payload, params);
     }
 
+    // Добавляем фильм в закладку «История» Лампы. Если TMDB-id ещё не
+    // догрузился, откладываем до завершения обогащения — Favorite.add
+    // опирается на card.id.
+    function addToHistory(item) {
+        if (!item) return;
+        if (!item.id) {
+            item._kp_history_pending = true;
+            return;
+        }
+
+        delete item._kp_history_pending;
+
+        try {
+            if (Lampa.Favorite && typeof Lampa.Favorite.add === 'function') {
+                Lampa.Favorite.add('history', item, 100);
+            }
+        } catch (e) {
+            log('History add error', e);
+        }
+    }
+
     // Переносим карточку между кэшами списков сразу: экран обновится без
     // ожидания Worker, а следующая синхронизация сверит результат с сервером.
     function moveToWatched(item, rate) {
@@ -1843,6 +1867,8 @@ try {
         resetListSync(LIST_WATCHED);
 
         delete enrich_queued[LIST_PLANNED + ':' + key];
+
+        addToHistory(moved);
 
         refreshActive();
     }
