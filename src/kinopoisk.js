@@ -247,6 +247,7 @@ try {
         if (movie.series) {
             item._kp_series = true;
             item.name = title.localized || title.original || '';
+            item.original_name = title.original || '';
             item.first_air_date = item.release_date;
         } else {
             item.title = title.localized || title.original || '';
@@ -273,6 +274,7 @@ try {
         if (movie.series) {
             item._kp_series = true;
             if (!item.name) item.name = title.localized || title.original || item.title || '';
+            if (!item.original_name) item.original_name = title.original || '';
             if (!item.first_air_date && item.release_date) item.first_air_date = item.release_date;
         } else if (!item.title) {
             item.title = title.localized || title.original || item.name || '';
@@ -637,38 +639,78 @@ try {
         });
     }
 
+    function pickSearchResult(results, year) {
+        var i;
+        var date;
+        var value;
+
+        if (!results || !results.length) return null;
+        if (!year) return results[0];
+
+        // Для запроса без года выбираем результат, ближайший по году выхода:
+        // так ремейки не перепутаются с оригиналом.
+        for (i = 0; i < results.length; i++) {
+            date = String(results[i].release_date || results[i].first_air_date || '');
+            value = parseInt(date.slice(0, 4), 10);
+
+            if (value && Math.abs(value - Number(year)) <= 1) return results[i];
+        }
+
+        return results[0];
+    }
+
     function searchTmdb(item, done) {
-        var query = item.title || item.name || '';
         var series = !!item._kp_series;
         var year = String(item.release_date || item.first_air_date || '').slice(0, 4);
-        var url;
+        var localized = item.title || item.name || '';
+        var original = item.original_title || item.original_name || '';
+        var queries = [];
 
-        if (!query) {
+        // Локализованное название ищем с годом. Оригинальное — без года:
+        // у Кинопоиска и TMDB годы выхода часто расходятся (например,
+        // «Жена и Пёс» есть в TMDB только как «Wife & Dog», 2027).
+        if (localized) queries.push({ query: localized, year: year });
+        if (original && original !== localized) queries.push({ query: original, year: '' });
+
+        if (!queries.length) {
             done(false);
             return;
         }
 
-        url = tmdbBase() + '/3/search/' + (series ? 'tv' : 'movie') +
-            '?query=' + encodeURIComponent(query) +
-            '&api_key=' + TMDB_API_KEY + '&language=ru';
+        function tryQuery(index) {
+            var entry;
+            var url;
 
-        if (year) {
-            url += (series ? '&first_air_date_year=' : '&year=') + encodeURIComponent(year);
-        }
-
-        requestGet(url, function (data) {
-            var result = data && data.results && data.results[0];
-
-            if (!result || !result.id) {
+            if (index >= queries.length) {
                 done(false);
                 return;
             }
 
-            applyTmdbResult(item, result);
-            done(true);
-        }, function () {
-            done(false);
-        });
+            entry = queries[index];
+            url = tmdbBase() + '/3/search/' + (series ? 'tv' : 'movie') +
+                '?query=' + encodeURIComponent(entry.query) +
+                '&api_key=' + TMDB_API_KEY + '&language=ru';
+
+            if (entry.year) {
+                url += (series ? '&first_air_date_year=' : '&year=') + encodeURIComponent(entry.year);
+            }
+
+            requestGet(url, function (data) {
+                var result = pickSearchResult(data && data.results, year);
+
+                if (result && result.id) {
+                    applyTmdbResult(item, result);
+                    done(true);
+                    return;
+                }
+
+                tryQuery(index + 1);
+            }, function () {
+                tryQuery(index + 1);
+            });
+        }
+
+        tryQuery(0);
     }
 
     function maybeFavorite(item) {
