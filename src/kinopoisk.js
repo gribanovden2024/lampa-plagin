@@ -99,6 +99,9 @@ try {
         var conf = listConf(kind);
 
         Lampa.Storage.set(conf.storage, []);
+
+        if (conf.kind === LIST_WATCHED) Lampa.Storage.set('kinopoisk_watched_seen', {});
+
         resetListSync(kind);
     }
 
@@ -1242,6 +1245,8 @@ try {
 
             stop();
 
+            if (kind === LIST_WATCHED) syncWatchedToHistory();
+
             if (refresh_after) setTimeout(refreshActive, 80);
         }
 
@@ -1494,6 +1499,8 @@ try {
             complete = page.complete || page.truncated;
 
             mergeList(kind, page.items, complete);
+
+            if (kind === LIST_WATCHED) syncWatchedToHistory();
 
             if (complete) {
                 state.auto_resume_count = 0;
@@ -1828,6 +1835,11 @@ try {
     var RATINGS_INTERVAL = 30 * 60 * 1000;
     var ratings_busy = false;
 
+    // Какие фильмы из «Просмотрено» уже перенесены в историю Лампы.
+    var WATCHED_SEEN = 'kinopoisk_watched_seen';
+    // На первом запуске не заливаем всю историю КП, только свежие.
+    var HISTORY_BASELINE_LIMIT = 20;
+
     function say(message) {
         try {
             Lampa.Noty.show(message);
@@ -2064,6 +2076,74 @@ try {
         }
     }
 
+    function getWatchedSeen() {
+        var value = Lampa.Storage.get(WATCHED_SEEN, {});
+        var result = {};
+
+        if (typeof value === 'string') {
+            try {
+                value = JSON.parse(value);
+            } catch (e) {
+                value = {};
+            }
+        }
+
+        if (value && typeof value === 'object') {
+            Object.keys(value).forEach(function (key) {
+                result[key] = 1;
+            });
+        }
+
+        return result;
+    }
+
+    function saveWatchedSeen(seen) {
+        Lampa.Storage.set(WATCHED_SEEN, seen || {});
+    }
+
+    function markWatchedSeen(kp) {
+        var seen;
+
+        if (!kp) return;
+
+        seen = getWatchedSeen();
+        seen[String(kp)] = 1;
+        saveWatchedSeen(seen);
+    }
+
+    // Новые фильмы из «Просмотрено» Кинопоиска добавляем в историю Лампы.
+    // На первом запуске — только свежие, чтобы не залить всю историю.
+    function syncWatchedToHistory() {
+        var movies = getCachedMovies(LIST_WATCHED);
+        var seen;
+        var first_run;
+        var added = 0;
+        var i;
+        var item;
+        var kp;
+
+        if (!movies.length) return;
+
+        seen = getWatchedSeen();
+        first_run = !Object.keys(seen).length;
+
+        for (i = 0; i < movies.length; i++) {
+            item = movies[i];
+            kp = kpKey(item);
+
+            if (!kp || seen[kp]) continue;
+
+            seen[kp] = 1;
+
+            if (first_run && added >= HISTORY_BASELINE_LIMIT) continue;
+
+            addToHistory(item);
+            added++;
+        }
+
+        saveWatchedSeen(seen);
+    }
+
     function findPlannedByKp(kp) {
         var movies = getCachedMovies(LIST_PLANNED);
 
@@ -2125,6 +2205,7 @@ try {
 
             if (item) {
                 history_ignore[kp] = Date.now();
+                markWatchedSeen(kp);
                 moveToWatched(item, 0);
             }
         });
@@ -2153,6 +2234,7 @@ try {
         if (rate) moved._kp_user_rating = rate;
 
         rememberUserRating(key, rate);
+        markWatchedSeen(key);
 
         // Кинопоиск сортирует «Просмотрено» по времени изменения -
         // только что отмеченный фильм должен быть первым.
