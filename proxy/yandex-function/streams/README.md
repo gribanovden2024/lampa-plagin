@@ -9,12 +9,17 @@
 Функция крутится в Yandex Cloud (российский egress), вызывается из
 `update-epg.yml` раз в сутки. GitHub Actions по-прежнему коммитит результат.
 
+Текущий экземпляр: `lampa-streams`, функция
+`d4etlr5q7sdien080otm`, версия 2 (одна повторная попытка на канал),
+URL `https://functions.yandexcloud.net/d4etlr5q7sdien080otm`.
+
 ## Экономия ресурсов
 
 - 128 МБ памяти, таймаут 60 с, concurrency 1;
-- один вызов в сутки;
+- один вызов в сутки (тёплый — около 1 с, холодный — до 11 с);
 - без provisioned instances, API Gateway, базы и Object Storage;
-- код одним файлом `index.js`, без зависимостей.
+- код одним файлом `index.js`, без зависимостей;
+- укладывается в бесплатный лимит Yandex Cloud Functions для такого объёма.
 
 ## Развёртывание
 
@@ -30,10 +35,21 @@
 Проверка:
 
 ```bash
-curl -H "X-Proxy-Key: <ключ>" https://functions.yandexcloud.net/<id>
+# без ключа — 403
+curl https://functions.yandexcloud.net/d4etlr5q7sdien080otm?health=1
+
+# с ключом — состояние
+curl -H "X-Proxy-Key: <ключ>" \
+  "https://functions.yandexcloud.net/d4etlr5q7sdien080otm?health=1"
+
+# полное разрешение всех каналов
+curl -H "X-Proxy-Key: <ключ>" \
+  https://functions.yandexcloud.net/d4etlr5q7sdien080otm
 ```
 
 Ответ: `{ ok, version, resolvedAt, streams: { "<id>": { url, quality, expiry } }, errors }`.
+В `errors` попадают только каналы, которые не удалось разрешить после повтора;
+остальные ссылки при этом возвращаются.
 
 ## Подключение к GitHub Actions
 
@@ -42,6 +58,18 @@ Secrets and variables → Actions нужно добавить один секр�
 
 - `STREAMS_SERVICE_KEY` — значение `STREAMS_KEY` функции.
 
-`update-epg.yml` передаёт URL и ключ в `scripts/update-epg.mjs`. Если ключ
-не задан или сервис недоступен, скрипт пробует разрешить потоки напрямую
-(работает только с российского IP).
+`update-epg.yml` передаёт URL и ключ в `scripts/update-epg.mjs`.
+
+- Если ключ не задан, функция отвечает `403`; скрипт пишет
+  «сервис токенов отклонил ключ» и не пытается перебирать каналы напрямую.
+- Если сервис недоступен по другой причине, скрипт пробует разрешить потоки
+  напрямую (работает только с российского IP).
+- Без обновления токенов ночной workflow всё равно обновит EPG.
+
+## Ротация ключа
+
+1. Изменить `STREAMS_KEY` в настройках функции и выпустить новую версию.
+2. Обновить секрет `STREAMS_SERVICE_KEY` в GitHub.
+
+Ключ хранится только в переменной функции и в секрете GitHub; в репозиторий
+он не попадает.
