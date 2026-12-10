@@ -5,7 +5,7 @@
  * Заодно обновляет ссылки MediaVitrina в src/tvonline.js и examples/federal20.m3u:
  * Первый, Россия 1, Россия 24, Россия К, НТВ, Пятый, Карусель, ОТР, ТВ Центр,
  * РЕН ТВ, Спас, СТС, Домашний, Муз-ТВ, Матч ТВ, ТВ-3, Пятница, ТНТ, Звезда,
- * а также Че, СТС Love, 78, Известия, Солнце, Мама, Мульт. В этих ссылках
+ * а также Че, СТС Love, 78, Известия, Солнце, Ю, Суббота. В этих ссылках
  * токен живёт около 7 дней, поэтому скрипт пересобирает плагины.
  * Если API недоступен (например, запуск с IP вне РФ), программа обновляется,
  * а ссылки остаются прежними.
@@ -13,11 +13,15 @@
  * Источник EPG: https://epg.iptvx.one/epg.xml.gz
  * Запуск: node scripts/update-epg.mjs
  * Только потоки: node scripts/update-epg.mjs --streams-only
+ * Из локального архива: node scripts/update-epg.mjs --epg-file=path/to/epg.xml.gz
+ *
+ * XML пишется во временный файл и заменяет examples/federal20.xml только
+ * после успешного разбора, чтобы обрыв загрузки не оставлял недописанный файл.
  *
  * Скрипт читает gzip-поток построчно и оставляет только нужные каналы
  * и передачи в окне «12 часов назад … 7 дней вперёд».
  */
-import { createWriteStream, readFileSync, writeFileSync } from 'node:fs';
+import { createReadStream, createWriteStream, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { once } from 'node:events';
 import { Readable } from 'node:stream';
@@ -129,15 +133,21 @@ const STREAMS = [
     },
     {
         id: 'Solnce.ru',
-        api: 'https://media.mediavitrina.ru/balancer/v3/default_2026/solntse/streams.json?application_id=&player_referer_hostname=vitrina.tv&config_checksum_sha256=undefined&egress_version_id=18448967&'
+        player: 'https://player.mediavitrina.ru/thesun_v2/solnce/vitrinatv_web/63987dcb40ced/player.html',
+        referer: 'vitrina.tv',
+        apiMatch: /\/balancer\/v3\/solntse\/solntse\/streams\.json/
     },
     {
-        id: 'Mama.ru',
-        api: 'https://media.mediavitrina.ru/balancer/v3/default_2026/mama/streams.json?application_id=&player_referer_hostname=vitrina.tv&config_checksum_sha256=undefined&egress_version_id=18448967&'
+        id: 'Yu.ru',
+        player: 'https://player.mediavitrina.ru/u_ott_v2/u/vitrinatv_web/player.html',
+        referer: 'vitrina.tv',
+        apiMatch: /\/balancer\/v3\/utv\/u_ott\/streams\.json/
     },
     {
-        id: 'Mult.ru',
-        api: 'https://media.mediavitrina.ru/balancer/v3/default_2026/mult/streams.json?application_id=&player_referer_hostname=vitrina.tv&config_checksum_sha256=undefined&egress_version_id=18448967&'
+        id: 'Subbota.ru',
+        player: 'https://player.mediavitrina.ru/subbota/subbota/vitrinatv_web/67a5c79b91801/player.html',
+        referer: 'vitrina.tv',
+        apiMatch: /\/balancer\/v3\/subbota\/subbota\/streams\.json/
     }
 ];
 
@@ -167,9 +177,8 @@ const channels = [
     { epg: '78kanal', name: '78', id: '78.ru' },
     { epg: 'izvestia', name: 'Известия', id: 'Izvestia.ru' },
     { epg: 'solnce', name: 'Солнце', id: 'Solnce.ru' },
-    { epg: 'mama', name: 'Мама', id: 'Mama.ru' },
-    { epg: 'mult', name: 'Мульт', id: 'Mult.ru' },
-    { epg: 'yu', name: 'Ю', id: 'U.ru' }
+    { epg: 'yu', name: 'Ю', id: 'Yu.ru' },
+    { epg: 'super', name: 'Суббота', id: 'Subbota.ru' }
 ];
 
 const byEpg = new Map(channels.map((c) => [c.epg, c]));
@@ -432,57 +441,90 @@ if (process.argv.includes('--streams-only') || process.argv.includes('--sts-only
     process.exit(0);
 }
 
-const response = await fetch(SOURCE);
-if (!response.ok) throw new Error('EPG: HTTP ' + response.status);
+const epgFileArg = process.argv.find((arg) => arg.startsWith('--epg-file='));
+const epgFile = epgFileArg ? epgFileArg.slice('--epg-file='.length) : process.env.EPG_FILE;
+const tempOutput = OUTPUT + '.tmp';
 
-const input = Readable.fromWeb(response.body).pipe(zlib.createGunzip());
-const lines = readline.createInterface({ input, crlfDelay: Infinity });
-const output = createWriteStream(OUTPUT, 'utf8');
+let source;
+let response;
 
-output.write('<?xml version="1.0" encoding="UTF-8"?>\n<tv generator-info-name="federal20">\n');
-
-for (const channel of channels) {
-    output.write(`<channel id="${channel.id}"><display-name>${escapeXml(channel.name)}</display-name></channel>\n`);
+if (epgFile) {
+    source = createReadStream(epgFile);
+} else {
+    response = await fetch(SOURCE);
+    if (!response.ok) throw new Error('EPG: HTTP ' + response.status);
+    source = Readable.fromWeb(response.body);
 }
+
+const input = source.pipe(zlib.createGunzip());
+const lines = readline.createInterface({ input, crlfDelay: Infinity });
+const output = createWriteStream(tempOutput, 'utf8');
+
+source.on('error', (error) => input.destroy(error));
 
 let programs = 0;
+let complete = false;
 
-for await (const line of lines) {
-    if (!line.startsWith('<programme ')) continue;
+try {
+    output.write('<?xml version="1.0" encoding="UTF-8"?>\n<tv generator-info-name="federal20">\n');
 
-    const channelMatch = line.match(/channel="([^"]+)"/);
-    if (!channelMatch) continue;
+    for (const channel of channels) {
+        output.write(`<channel id="${channel.id}"><display-name>${escapeXml(channel.name)}</display-name></channel>\n`);
+    }
 
-    const channel = byEpg.get(channelMatch[1]);
-    if (!channel) continue;
+    for await (const line of lines) {
+        if (line.includes('</tv>')) complete = true;
+        if (!line.startsWith('<programme ')) continue;
 
-    const startMatch = line.match(/start="([^"]+)"/);
-    const stopMatch = line.match(/stop="([^"]+)"/);
-    if (!startMatch || !stopMatch) continue;
+        const channelMatch = line.match(/channel="([^"]+)"/);
+        if (!channelMatch) continue;
 
-    const start = parseTime(startMatch[1]);
-    const stop = parseTime(stopMatch[1]);
+        const channel = byEpg.get(channelMatch[1]);
+        if (!channel) continue;
 
-    if (!start || !stop || stop < from || start > to) continue;
+        const startMatch = line.match(/start="([^"]+)"/);
+        const stopMatch = line.match(/stop="([^"]+)"/);
+        if (!startMatch || !stopMatch) continue;
 
-    const titleMatch = line.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
-    if (!titleMatch) continue;
+        const start = parseTime(startMatch[1]);
+        const stop = parseTime(stopMatch[1]);
 
-    const offsetMs = (channel.offset || 0) * 3600000;
-    const startOut = offsetMs ? formatMsk(start + offsetMs) : startMatch[1];
-    const stopOut = offsetMs ? formatMsk(stop + offsetMs) : stopMatch[1];
+        if (!start || !stop || stop < from || start > to) continue;
 
-    output.write(
-        `<programme start="${startOut}" stop="${stopOut}" channel="${channel.id}">` +
-        `<title>${titleMatch[1].trim()}</title></programme>\n`
-    );
-    programs++;
+        const titleMatch = line.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+        if (!titleMatch) continue;
+
+        const offsetMs = (channel.offset || 0) * 3600000;
+        const startOut = offsetMs ? formatMsk(start + offsetMs) : startMatch[1];
+        const stopOut = offsetMs ? formatMsk(stop + offsetMs) : stopMatch[1];
+
+        output.write(
+            `<programme start="${startOut}" stop="${stopOut}" channel="${channel.id}">` +
+            `<title>${titleMatch[1].trim()}</title></programme>\n`
+        );
+        programs++;
+    }
+
+    if (!complete) throw new Error('источник оборван — нет </tv>');
+
+    output.end();
+    await once(output, 'finish');
+} catch (error) {
+    output.on('error', function () {});
+    source.destroy();
+    input.destroy();
+    output.end();
+    try {
+        await once(output, 'finish');
+    } catch (closeError) {
+        // файл всё равно удаляем ниже
+    }
+    rmSync(tempOutput, { force: true });
+    console.error('EPG: ' + error.message + '. Программа передач не изменена.');
+    process.exit(1);
 }
 
-output.write('</tv>\n');
-output.end();
-
+renameSync(tempOutput, OUTPUT);
 input.destroy();
 
-await once(output, 'finish');
 console.log(`EPG: ${programs} передач, каналов ${channels.length}, файл ${OUTPUT}`);
