@@ -1837,6 +1837,8 @@ try {
 
     // Какие фильмы из «Просмотрено» уже перенесены в историю Лампы.
     var WATCHED_SEEN = 'kinopoisk_watched_seen';
+    // Версия списка: v1 помечала все фильмы, хотя переносила только 20.
+    var WATCHED_SEEN_VERSION = 'kinopoisk_watched_seen_version';
 
     function say(message) {
         try {
@@ -2111,15 +2113,28 @@ try {
 
     // Новые фильмы из «Просмотрено» Кинопоиска добавляем в историю Лампы.
     // На первом запуске — только свежие, чтобы не залить всю историю.
+    function ensureWatchedSeenVersion() {
+        if (Number(Lampa.Storage.get(WATCHED_SEEN_VERSION, 0)) >= 2) return;
+
+        // Старая версия помечала все фильмы перенесёнными, но добавляла
+        // только 20. Сбрасываем список один раз, чтобы перенеслись все.
+        Lampa.Storage.set(WATCHED_SEEN, {});
+        Lampa.Storage.set(WATCHED_SEEN_VERSION, 2);
+    }
+
     function syncWatchedToHistory() {
         var movies = getCachedMovies(LIST_WATCHED);
-        var seen = getWatchedSeen();
+        var seen;
         var pending = [];
         var i;
         var item;
         var kp;
 
         if (!movies.length) return;
+
+        ensureWatchedSeenVersion();
+
+        seen = getWatchedSeen();
 
         for (i = 0; i < movies.length; i++) {
             item = movies[i];
