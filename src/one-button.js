@@ -59,14 +59,85 @@
         return /\brus\b|russian|рус/i.test((t.language || '') + ' ' + (t.title || ''));
     }
 
-    function parseQuality(title, info){
-        var m = title.match(/(2160|1080|720)\s*[pрPР]/);
+    // width/height -> quality; keeps standard heights, classifies letterboxed video by its long side
+    function qualityFromDimensions(w, h){
+        var short = Math.min(w, h);
+        var long  = Math.max(w, h);
+        var standards = [2160, 1440, 1080, 720, 576, 480];
+        var i;
 
+        for(i = 0; i < standards.length; i++){
+            if(Math.abs(short - standards[i]) <= 8) return standards[i];
+        }
+
+        if(long >= 3200) return 2160;
+        if(long >= 2200) return 1440;
+        if(long >= 1600) return 1080;
+        if(long >= 1100) return 720;
+        if(long >= 700) return 480;
+
+        return short;
+    }
+
+    // height from text: 2160p/1080i/720p/576p/480p, 1920x1080, 4K/UHD, Full HD, HD, SD
+    function qualityFromText(text){
+        text = (text || '') + '';
+
+        var m = text.match(/(\d{3,4})\s*[pPiI](?![A-Za-zА-Яа-яЁё])/);
         if(m) return parseInt(m[1], 10);
-        if(/2160/.test(title)) return 2160;
-        if(/\b4K\b|UHD/i.test(title)) return 2160;
 
-        var q = info && toInt(info.quality);
+        // Cyrillic «р» is also the year marker (2020 р.), so only known heights
+        m = text.match(/(2160|1440|1080|720|576|480)\s*[рР](?![A-Za-zА-Яа-яЁё])/);
+        if(m) return parseInt(m[1], 10);
+
+        m = text.match(/(\d{3,4})\s*[xх×]\s*(\d{3,4})/);
+        if(m) return qualityFromDimensions(parseInt(m[1], 10), parseInt(m[2], 10));
+
+        if(/\b(?:4K|UHD)\b/i.test(text)) return 2160;
+        if(/\b(?:Full\s*HD|FHD)\b/i.test(text)) return 1080;
+
+        m = text.match(/\b(2160|1080|720|576|480)\b/);
+        if(m) return parseInt(m[1], 10);
+
+        if(/\bHD\b/i.test(text)) return 720;
+        if(/\bSD\b/i.test(text)) return 480;
+
+        return 0;
+    }
+
+    // video size from ffprobe, including non-standard resolutions (1920x800 etc.)
+    function ffprobeQuality(item){
+        var list = item && item.ffprobe;
+
+        if(!list || !list.length) return 0;
+
+        var best = 0;
+
+        for(var i = 0; i < list.length; i++){
+            var s = list[i];
+
+            if(!s || s.codec_type != 'video') continue;
+
+            var w = toInt(s.width);
+            var h = toInt(s.height);
+            var q = 0;
+
+            if(w > 0 && h > 0) q = qualityFromDimensions(w, h);
+            else if(h > 0) q = h;
+            else if(w > 0) q = w;
+
+            if(q > best) best = q;
+        }
+
+        return best;
+    }
+
+    function parseQuality(title, info, item){
+        var q = qualityFromText(title);
+
+        if(!q && info && info.quality) q = toInt(info.quality) || qualityFromText(info.quality);
+        if(!q) q = ffprobeQuality(item);
+
         return q || 0;
     }
 
@@ -262,7 +333,7 @@
         var ser = parseSeries(title, info);
 
         return {
-            quality: parseQuality(title, info),
+            quality: parseQuality(title, info, item),
             voice: isDub ? 'Дубляж' : (voices[0] || ''),
             voices: voices,
             isDub: isDub,
@@ -373,6 +444,7 @@
         var maxSize = opts.maxSizeGb || 25;
         var maxSize4k = Math.max(maxSize * 2.4, 60);
         var isSerial = !!opts.isSerial;
+        var preferred = parseInt(opts.preferQuality, 10) || (opts.prefer4k ? 2160 : 1080);
         var target = isSerial ? (opts.target || null) : null;
         var remembered = (opts.rememberedVoice || '').toLowerCase();
         var seen = {};
@@ -395,9 +467,9 @@
 
             if(!rel.hasRus || rel.ukrOnly || rel.isCam || rel.is3d || rel.badAudio) continue;
             if(!sameTitle(item, card)) continue;
-            if(rel.quality < 720) continue;
+            if(rel.quality < 480) continue;
 
-            var lim = opts.prefer4k && rel.quality >= 2160 ? maxSize4k : maxSize;
+            var lim = preferred >= 2160 && rel.quality >= 2160 ? maxSize4k : maxSize;
 
             if(isSerial){
                 if(!rel.seasons.length && card && card.number_of_seasons == 1 && target && target.season == 1) rel.seasons = [1];
@@ -423,15 +495,7 @@
             list.push(rel);
         }
 
-        // quality filter: 1080+ only, else 720
-        var good = [];
-        for(i = 0; i < list.length; i++) if(list[i].quality >= 1080) good.push(list[i]);
-        if(good.length) list = good;
-
-        var pref = opts.prefer4k ? [2160, 1080, 720] : [1080, 2160, 720];
-
         function tier(s){ return s >= 20 ? 0 : (s >= 5 ? 1 : 2); }
-        function qrank(q){ var k = pref.indexOf(q); return k < 0 ? 3 : k; }
 
         var isLast = false;
         if(target && card && card.seasons){
@@ -445,22 +509,24 @@
         function keys(r){
             var cover = (target && !isLast && !coversEpisode(r, {season: target.season, episode: target.episode + 1})) ? 1 : 0;
             var mem = (isSerial && remembered && r.textLower.indexOf(remembered) >= 0) ? 0 : 1;
+            var qk = qualityRankKey(r.quality, preferred);
 
-            // 4K mode: coarse seed split (alive / weak) so a 4K release with fewer seeds is not buried
-            if(opts.prefer4k){
-                return [r.seeders >= 5 ? 0 : 1, r.vtier, r.dubRank, cover, qrank(r.quality), mem, r.firstAudioRus === false ? 1 : 0, r.dvOnly ? 1 : 0, r.voiceRank, -r.seeders];
+            // 4K preference: coarse seed split (alive / weak) so a 4K release with fewer seeds is not buried
+            if(preferred >= 2160){
+                return [r.seeders >= 5 ? 0 : 1, r.vtier, r.dubRank, cover, qk[0], qk[1], mem, r.firstAudioRus === false ? 1 : 0, r.dvOnly ? 1 : 0, r.voiceRank, -r.seeders];
             }
 
             return [
                 tier(r.seeders),
                 r.vtier,
                 r.dubRank,
-                (target && !isLast && !coversEpisode(r, {season: target.season, episode: target.episode + 1})) ? 1 : 0,
-                (isSerial && remembered && r.textLower.indexOf(remembered) >= 0) ? 0 : 1,
+                cover,
+                qk[0],
+                qk[1],
+                mem,
                 r.firstAudioRus === false ? 1 : 0,
                 r.dvOnly ? 1 : 0,
                 r.voiceRank,
-                qrank(r.quality),
                 -r.seeders
             ];
         }
@@ -793,7 +859,20 @@
     }
 
     function qualityLabel(q){
-        return q >= 2160 ? '4K' : (q >= 1080 ? 'Full HD' : 'HD');
+        if(!(q > 0)) return 'SD';
+        if(q >= 2160) return '4K';
+        if(q >= 1080) return 'Full HD';
+        if(q >= 720) return '720p';
+        if(q >= 480) return '480p';
+        return q + 'p';
+    }
+
+    // preference order: exact, then higher (nearest first), then lower (nearest first)
+    function qualityRankKey(q, preferred){
+        if(!(q > 0)) return [3, 0];
+        if(q === preferred) return [0, 0];
+        if(q > preferred) return [1, q - preferred];
+        return [2, preferred - q];
     }
 
     // known studios (lowercase, ё->е); dub of any studio is recommended too
@@ -933,13 +1012,21 @@
         return items;
     }
 
-    function qualityBucket(q){ return q >= 2160 ? 2160 : (q >= 1080 ? 1080 : 720); }
+    function qualityBucket(q){
+        if(q >= 2160) return 2160;
+        if(q >= 1080) return 1080;
+        if(q >= 720) return 720;
+        if(q >= 480) return 480;
+        return q > 0 ? Math.round(q / 120) * 120 : 0;
+    }
 
-    // quality steps for the two-step menu: 4K, Full HD (HD only when neither exists)
-    // -> [{quality, label, voices (distinct voice lines), indices (into ranked)}]
-    function qualityGroups(ranked, rememberedBtih){
+    // quality steps for the two-step menu, ordered by the preferred quality
+    // -> [{quality, label, voices (distinct voice lines), indices (into ranked), items}]
+    function qualityGroups(ranked, rememberedBtih, preferred){
+        preferred = parseInt(preferred, 10) || 1080;
+
         var by = {};
-        var i, q;
+        var i, q, k;
 
         for(i = 0; i < ranked.length; i++){
             q = qualityBucket(ranked[i].quality);
@@ -948,18 +1035,29 @@
         }
 
         var out = [];
-        var order = [2160, 1080, 720];
 
-        for(i = 0; i < order.length; i++){
-            if(!by[order[i]]) continue;
-            if(order[i] == 720 && out.length) continue;
-            var g = by[order[i]];
+        for(q in by){
+            if(!by.hasOwnProperty(q)) continue;
+
+            var g = by[q];
             var sub = [];
-            for(var k = 0; k < g.indices.length; k++) sub.push(ranked[g.indices[k]]);
+
+            for(k = 0; k < g.indices.length; k++) sub.push(ranked[g.indices[k]]);
+
             g.items = menuItems(sub, rememberedBtih, true); // reuse on step 2
             g.voices = g.items.length;
             out.push(g);
         }
+
+        out.sort(function(a, b){
+            var ka = qualityRankKey(a.quality, preferred);
+            var kb = qualityRankKey(b.quality, preferred);
+
+            if(ka[0] != kb[0]) return ka[0] - kb[0];
+            if(ka[1] != kb[1]) return ka[1] - kb[1];
+
+            return b.quality - a.quality;
+        });
 
         return out;
     }
@@ -1071,6 +1169,20 @@
         return out;
     }
 
+    // selected preference; the old 4K toggle migrates to 2160
+    function preferredQuality(S){
+        var v = parseInt(S.get('onebtn_quality', ''), 10);
+
+        if(v > 0) return v;
+
+        if(S.get('onebtn_4k', false)){
+            try{ S.set('onebtn_quality', '2160'); }catch(e){}
+            return 2160;
+        }
+
+        return 1080;
+    }
+
     function getOpts(card, target, rememberedVoice){
         var S = L().Storage;
         return {
@@ -1078,7 +1190,7 @@
             target: target,
             voices: parseVoices(S.get('onebtn_voices', DEFAULT_VOICES) || DEFAULT_VOICES),
             maxSizeGb: parseFloat(S.field('onebtn_maxsize')) || 25,
-            prefer4k: !!S.field('onebtn_4k'),
+            preferQuality: preferredQuality(S),
             rememberedVoice: rememberedVoice || ''
         };
     }
@@ -1617,7 +1729,7 @@
 
     function showMenu(F, ranked, rememberedBtih){
         var S = L().Storage;
-        var groups = !S.field('onebtn_auto') && S.field('onebtn_4k') ? qualityGroups(ranked, rememberedBtih) : [];
+        var groups = !S.field('onebtn_auto') ? qualityGroups(ranked, rememberedBtih, preferredQuality(S)) : [];
 
         if(!groups.length){
             showVoices(F, ranked, ranked, rememberedBtih, false, function(){ menuBack(F); });
@@ -2041,7 +2153,7 @@
         A.addParam({
             component: 'onebtn',
             param: {name: 'onebtn_auto', type: 'trigger', default: true},
-            field: {name: 'Автовыбор озвучки и качества', description: 'Если выключить — покажет короткий список лучших вариантов'}
+            field: {name: 'Автовыбор озвучки и качества', description: 'Если выключить — сначала выбор качества, затем короткий список озвучек'}
         });
 
         A.addParam({
@@ -2053,19 +2165,30 @@
         A.addParam({
             component: 'onebtn',
             param: {name: 'onebtn_maxsize', type: 'select', values: {'15': '15', '25': '25', '40': '40', '60': '60'}, default: '25'},
-            field: {name: 'Макс. размер фильма в Full HD, ГБ', description: 'Для 4K допускается примерно в 2,5 раза больше'}
+            field: {name: 'Макс. размер фильма в Full HD, ГБ', description: 'При выборе 4K допускается примерно в 2,5 раза больше'}
         });
 
         A.addParam({
             component: 'onebtn',
-            param: {name: 'onebtn_4k', type: 'trigger', default: false},
-            field: {name: 'Предпочитать 4K'}
+            param: {
+                name: 'onebtn_quality',
+                type: 'select',
+                values: {'2160': '4K', '1080': '1080p', '720': '720p', '480': '480p'},
+                default: '1080'
+            },
+            field: {
+                name: 'Предпочитаемое качество',
+                description: 'Если выбранного качества нет, берётся ближайшее доступное'
+            }
         });
     }
 
     function init(){
         addCss();
         addSettings();
+
+        // migrate the old 4K toggle before the settings screen is opened
+        try{ preferredQuality(L().Storage); }catch(e){}
 
         L().Listener.follow('full', function(e){
             if(e.type == 'complite'){
