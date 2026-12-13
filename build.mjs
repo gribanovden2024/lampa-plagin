@@ -62,6 +62,18 @@ const plugins = [
             component: 'tvonline_settings',
             name: 'ТВ онлайн'
         }
+    },
+    {
+        num: 5,
+        name: 'One Button — фильм с одного нажатия (TorrServer)',
+        file: 'src/one-button.js',
+        // Лицензионный заголовок MIT должен попасть в dist/*.js.
+        legalComments: 'inline',
+        settings: {
+            order: 20,
+            component: 'onebtn',
+            name: 'Одна кнопка'
+        }
     }
 ];
 
@@ -77,7 +89,7 @@ plugins.forEach((plugin) => {
         minify: true,
         target: 'es2015',
         charset: 'utf8',
-        legalComments: 'none'
+        legalComments: plugin.legalComments || 'none'
     });
 
     writeFileSync(output, result.code, 'utf8');

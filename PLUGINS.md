@@ -159,8 +159,12 @@ JavaScript с доступом к `localStorage`, токенам и сети.
   без CAM/TS, живыми сидами; официальный дубляж ставит выше любительского.
   Для сериалов включает следующую непросмотренную серию, сверяет название и год,
   при сбое пробует до трёх раздач, запоминает выбор и показывает таймер ожидания.
-- **Установка:** `https://lampa-one-button.vercel.app/one-button.js`
+- **Установка:** в этом наборе плагин **перенесён в репозиторий** —
+  `src/one-button.js`, ставится вместе с `lampa-plagin.js`; отдельно —
+  `https://lampa-one-button.vercel.app/one-button.js`.
 - **Исходники:** [foreveryoungxxx/lampa-one-button](https://github.com/foreveryoungxxx/lampa-one-button)
+- **Лицензия:** MIT, Copyright © 2026 foreveryoungxxx
+  ([текст](../LICENSES/one-button-MIT.txt)).
 - **Требования:** рабочий **TorrServer** (TorrServe / MatriX), подключённый в настройках Лампы.
 - **Для кого:** задуман для пожилых пользователей, которым не нужны трекеры, форматы
   и выбор озвучки.
