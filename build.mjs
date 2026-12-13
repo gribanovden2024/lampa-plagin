@@ -17,10 +17,10 @@ const plugins = [
     {
         num: 1,
         name: 'Unlocked — разблокировка LGBT-контента',
-        file: 'src/lgbt.js',
+        file: 'src/unlocker.js',
         settings: {
             order: 50,
-            component: 'lgbt_settings',
+            component: 'unlocker_settings',
             name: 'Unlocked'
         }
     },

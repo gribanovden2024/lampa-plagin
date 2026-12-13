@@ -5,12 +5,12 @@
  * Он последовательно подгружает отдельные плагины из папки src/.
  *
  * Список того, что будет загружено:
- *   1) Unlocked — разблокировка LGBT-контента  ->  src/lgbt.js
+ *   1) Unlocked — разблокировка LGBT-контента  ->  src/unlocker.js
  *   2) Кинопоиск — «Буду смотреть» и «Просмотрено»  ->  src/kinopoisk.js
  *   3) Strawberry / sisi (si.skaz.tv)  ->  src/sisi.js
  *   4) ТВ онлайн — федеральные и дополнительные каналы  ->  src/tvonline.js
  *
- * Собрано: 20261213165609
+ * Собрано: 20261213172046
  */
 
 (function () {
@@ -30,7 +30,7 @@
 
     window.lampa_plagin_installer = true;
 
-    var VERSION = '20261213165609';
+    var VERSION = '20261213172046';
 
     // Папка, из которой загружен этот файл. Нужна, чтобы плагины подхватывались
     // с того же адреса (GitHub Pages, свой сервер, локальная папка).
@@ -47,7 +47,7 @@
     })();
 
     var PLUGINS = [
-        { name: 'Unlocked — разблокировка LGBT-контента', file: 'src/lgbt.js' },
+        { name: 'Unlocked — разблокировка LGBT-контента', file: 'src/unlocker.js' },
         { name: 'Кинопоиск — «Буду смотреть» и «Просмотрено»', file: 'src/kinopoisk.js' },
         { name: 'Strawberry / sisi (si.skaz.tv)', file: 'src/sisi.js' },
         { name: 'ТВ онлайн — федеральные и дополнительные каналы', file: 'src/tvonline.js' }
@@ -58,7 +58,7 @@
         { component: 'kinopoisk_settings', name: 'Кинопоиск' },
         { component: 'tvonline_settings', name: 'ТВ онлайн' },
         { component: 'sisi_settings', name: 'Strawberry 18+' },
-        { component: 'lgbt_settings', name: 'Unlocked' }
+        { component: 'unlocker_settings', name: 'Unlocked' }
     ];
 
     // «Мои плагины»: папка в настройках и переходы в настройки плагинов.

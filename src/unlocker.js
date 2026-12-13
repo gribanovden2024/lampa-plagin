@@ -1,6 +1,6 @@
 /* ========================================================================
  * Unlocked — разблокировка LGBT-контента
- * регистрирует: раздел настроек lgbt_settings с режимом Unlocked; флаг window.lampa_settings.disable_features.lgbt
+ * регистрирует: раздел настроек unlocker_settings с режимом Unlocked; флаг window.lampa_settings.disable_features.lgbt
  * примечание: по умолчанию встроенная блокировка не отключена; изменение применяется после перезапуска Лампы
  * ======================================================================== */
 
@@ -8,10 +8,27 @@ try {
 (function () {
     'use strict';
 
-    var STORAGE_KEY = 'lgbt_unblock';
-    var COMPONENT = 'lgbt_settings';
+    var STORAGE_KEY = 'unlocker_enabled';
+    var LEGACY_STORAGE_KEY = 'lgbt_unblock';
+    var COMPONENT = 'unlocker_settings';
 
     if (!window.Lampa || !Lampa.Storage) return;
+
+    // Переносим значение со старого ключа, чтобы не сбросить настройку.
+    function migrateLegacySetting() {
+        try {
+            var current = Lampa.Storage.get(STORAGE_KEY, null);
+
+            // Lampa отдаёт пустую строку и для отсутствующего ключа.
+            if (current !== null && current !== undefined && current !== '') return;
+
+            var legacy = Lampa.Storage.get(LEGACY_STORAGE_KEY, null);
+
+            if (legacy !== null && legacy !== undefined && legacy !== '') {
+                Lampa.Storage.set(STORAGE_KEY, legacy);
+            }
+        } catch (e) {}
+    }
 
     function isUnblocked() {
         return String(Lampa.Storage.get(STORAGE_KEY, false)) === 'true';
@@ -79,12 +96,13 @@ try {
 
     // Флаг нужно выставить до инициализации сервиса LGBT в Лампе.
     // По умолчанию блокировка не отключена.
+    migrateLegacySetting();
     applyUnblock();
 
     if (!Lampa.SettingsApi) return;
 
-    if (!window.lgbt_settings_ready) {
-        window.lgbt_settings_ready = true;
+    if (!window.unlocker_settings_ready) {
+        window.unlocker_settings_ready = true;
 
         Lampa.SettingsApi.addComponent({
             component: COMPONENT,

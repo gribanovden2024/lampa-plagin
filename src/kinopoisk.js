@@ -1717,10 +1717,6 @@ try {
 
             value = Number(ratings[kpKey(item)]) || 0;
             if (value) item._kp_user_rating = value;
-
-            if (Lampa.Card && item._kp_pending && !item.id && !item.cardClass) {
-                item.cardClass = pendingCardClass;
-            }
         });
 
         return items;
@@ -2494,31 +2490,26 @@ try {
         }
     }
 
-    function pendingCardClass(element, params) {
-        var card = new Lampa.Card(element, params);
-        var enter = null;
+    // Карточка ещё догружается: Enter не должен открывать пустой фильм.
+    // Вешаем обработчик на уже созданную cardRender карточку, не создавая
+    // устаревший Lampa.Card самостоятельно.
+    function bindPendingEnter(card, element) {
+        if (!card || !element || !element._kp_pending || element.id) return;
+        if (card._kp_pending_enter_bound) return;
 
-        function pendingEnter() {
-            Lampa.Noty.show('Кинопоиск: фильм ещё загружается, подождите пару секунд');
-            enrichItem(element);
-        }
+        card._kp_pending_enter_bound = true;
 
-        try {
-            Object.defineProperty(card, 'onEnter', {
-                configurable: true,
-                get: function () {
-                    if (element._kp_pending && !element.id) return pendingEnter;
-                    return enter;
-                },
-                set: function (fn) {
-                    enter = fn;
-                }
-            });
-        } catch (e) {
-            log('cardClass accessor failed', e);
-        }
+        var original = card.onEnter;
 
-        return card;
+        card.onEnter = function () {
+            if (element._kp_pending && !element.id) {
+                Lampa.Noty.show('Кинопоиск: фильм ещё загружается, подождите пару секунд');
+                enrichItem(element);
+                return;
+            }
+
+            if (typeof original === 'function') return original.apply(this, arguments);
+        };
     }
 
     function component(kind, object) {
@@ -2541,6 +2532,7 @@ try {
             }
 
             bindCard(card, element);
+            bindPendingEnter(card, element);
         };
 
         // На ТВ «долгое ОК» приходит в контроллер, назначенный компоненту.

@@ -64,7 +64,7 @@ https://gribanovden2024.github.io/lampa-plagin/lampa-plagin.js
 ```
 lampa-plagin.js            ← установщик: это и добавляется в Лампу
 src/my-plugins.js          ← раздел «Мои плагины» (встраивается в установщик)
-src/lgbt.js                ← Unlocked: разблокировка LGBT-контента
+src/unlocker.js            ← Unlocked: разблокировка LGBT-контента
 src/kinopoisk.js           ← Кинопоиск
 src/sisi.js                ← Strawberry 18+
 src/tvonline.js            ← ТВ онлайн (27 каналов)
@@ -210,7 +210,8 @@ Unlocked
 По умолчанию **блокировка не отключена**, поведение Лампы обычное. Включите
 «Unlocked режим» — плагин предложит перезапустить Лампу, после чего флаг
 применится. Выключите и перезапустите, чтобы вернуть встроенную блокировку.
-Настройка сохраняется в `lgbt_unblock`.
+Настройка сохраняется в `unlocker_enabled`; значение старого ключа `lgbt_unblock`
+переносится автоматически.
 
 Lampa инициализирует сервис LGBT раньше, чем загружает плагины, и успевает
 загрузить список ограниченных карточек. Поэтому в Unlocked плагин также удаляет
@@ -260,7 +261,7 @@ MediaVitrina сейчас отдаёт СТС и другие каналы ка�
 ## Сборка
 
 ```
-src/lgbt.js       ─┐
+src/unlocker.js   ─┐
 src/kinopoisk.js  ─┤
 src/sisi.js       ─┼─ node build.mjs ─> lampa-plagin.js (установщик)
 src/tvonline.js   ─┤
@@ -278,7 +279,7 @@ src/my-plugins.js ─┘
 
 ```
 lampa-plagin.js              установщик (добавляется в Лампу)
-src/lgbt.js                  Unlocked: флаг disable_features.lgbt
+src/unlocker.js              Unlocked: флаг disable_features.lgbt
 src/kinopoisk.js             Кинопоиск — «Буду смотреть» и «Просмотрено»
 src/sisi.js                  Strawberry 18+
 src/tvonline.js              ТВ онлайн (27 каналов)
