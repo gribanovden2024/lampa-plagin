@@ -169,6 +169,12 @@ try {
       m.poster = m.picture;
       m.img = m.picture;
       m.name = Lampa.Utils.capitalizeFirstLetter(m.name).replace(/\&(.*?);/g, '');
+
+      // Новая Card по умолчанию вертикальная; сохраняем прежний
+      // горизонтальный вид collection из InteractionCategory.
+      m.params = m.params || {};
+      m.params.style = m.params.style || {};
+      m.params.style.name = 'collection';
     });
   }
 
