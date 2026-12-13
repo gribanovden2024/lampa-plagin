@@ -1,8 +1,9 @@
 /**
- * Обновляет examples/federal20.xml — компактную программу передач
- * для 20 федеральных каналов из examples/federal20.m3u.
+ * Обновляет data/epg.xml — компактную программу передач
+ * для 20 федеральных и 7 дополнительных каналов MediaVitrina
+ * (всего до 27 каналов).
  *
- * Заодно обновляет ссылки MediaVitrina в src/tvonline.js и examples/federal20.m3u:
+ * Заодно обновляет ссылки MediaVitrina в src/tvonline.js:
  * Первый, Россия 1, Россия 24, Россия К, НТВ, Пятый, Карусель, ОТР, ТВ Центр,
  * РЕН ТВ, Спас, СТС, Домашний, Муз-ТВ, Матч ТВ, ТВ-3, Пятница, ТНТ, Звезда,
  * а также Че, СТС Love, 78, Известия, Солнце, Ю, Суббота. В этих ссылках
@@ -13,13 +14,14 @@
  * Источник EPG: https://epg.iptvx.one/epg.xml.gz
  * Запуск: node scripts/update-epg.mjs
  * Только потоки: node scripts/update-epg.mjs --streams-only
+ * Только программа: node scripts/update-epg.mjs --epg-only
  * Из локального архива: node scripts/update-epg.mjs --epg-file=path/to/epg.xml.gz
  *
  * Токены можно получать через сервис в РФ (proxy/yandex-function/streams):
  * переменные STREAMS_SERVICE_URL и STREAMS_SERVICE_KEY. Если сервис не задан
  * или недоступен, скрипт пробует разрешить потоки напрямую.
  *
- * XML пишется во временный файл и заменяет examples/federal20.xml только
+ * XML пишется во временный файл и заменяет data/epg.xml только
  * после успешного разбора, чтобы обрыв загрузки не оставлял недописанный файл.
  *
  * Скрипт читает gzip-поток построчно и оставляет только нужные каналы
@@ -33,13 +35,12 @@ import readline from 'node:readline';
 import zlib from 'node:zlib';
 
 const SOURCE = 'https://epg.iptvx.one/epg.xml.gz';
-const OUTPUT = 'examples/federal20.xml';
+const OUTPUT = 'data/epg.xml';
 
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36';
 const STREAMS_PLAYER = 'https://player.mediavitrina.ru/ctc/ctcmedia_web/player.html?muted=1';
 const STREAMS_API_CTC = 'https://media.mediavitrina.ru/balancer/v3/ctc/ctc/streams.json?application_id=&player_referer_hostname=ctc.ru&config_checksum_sha256=undefined&egress_version_id=18449373&';
 const STREAMS_FILE = 'src/tvonline.js';
-const PLAYLIST_FILE = 'examples/federal20.m3u';
 const STREAMS_SERVICE_URL = process.env.STREAMS_SERVICE_URL || '';
 const STREAMS_SERVICE_KEY = process.env.STREAMS_SERVICE_KEY || '';
 
@@ -285,14 +286,6 @@ function patchChannel(text, id, url, quality) {
     return text.replace(channel, `$1${quality}$2${url}$3`);
 }
 
-function patchPlaylist(text, id, url) {
-    const channel = new RegExp('(tvg-id="' + escapeRegExp(id) + '"[^\\n]*\\n)([^\\n#][^\\n]*)(\\r?\\n|$)');
-
-    if (!channel.test(text)) return null;
-
-    return text.replace(channel, `$1${url}$3`);
-}
-
 async function playerApiUrl(playerUrl, refererHost, apiMatch) {
     try {
         const response = await fetch(playerUrl, {
@@ -405,11 +398,8 @@ async function refreshStreams() {
         /\/balancer\/v3\/ctc\/ctc\/streams\.json/
     )) || STREAMS_API_CTC;
     const original = readFileSync(STREAMS_FILE, 'utf8');
-    const playlistOriginal = readFileSync(PLAYLIST_FILE, 'utf8');
     let text = original;
-    let playlist = playlistOriginal;
     let updated = 0;
-    let playlistUpdated = 0;
     let failed = 0;
 
     for (const source of STREAMS) {
@@ -430,22 +420,14 @@ async function refreshStreams() {
             }
 
             const next = patchChannel(text, source.id, stream.url, stream.quality);
-            const playlistNext = patchPlaylist(playlist, source.id, stream.url);
 
-            if (next === text && (!playlistNext || playlistNext === playlist)) {
+            if (next === text) {
                 console.log(source.id + ': ссылка уже актуальна');
                 continue;
             }
 
-            if (next !== text) {
-                text = next;
-                updated++;
-            }
-
-            if (playlistNext && playlistNext !== playlist) {
-                playlist = playlistNext;
-                playlistUpdated++;
-            }
+            text = next;
+            updated++;
 
             const until = stream.expiry ? new Date(stream.expiry * 1000).toISOString() : 'неизвестно';
             console.log(`${source.id}: ${stream.quality}, токен до ${until}`);
@@ -455,32 +437,35 @@ async function refreshStreams() {
         }
     }
 
-    if (!updated && !playlistUpdated) {
+    if (!updated) {
         console.log('Потоки: обновлять нечего');
         return;
     }
 
-    if (updated) writeFileSync(STREAMS_FILE, text, 'utf8');
-    if (playlistUpdated) writeFileSync(PLAYLIST_FILE, playlist, 'utf8');
+    writeFileSync(STREAMS_FILE, text, 'utf8');
 
-    const build = updated ? spawnSync(process.execPath, ['build.mjs'], { stdio: 'inherit' }) : null;
+    const build = spawnSync(process.execPath, ['build.mjs'], { stdio: 'inherit' });
 
-    if (build && build.status !== 0) {
-        if (updated) writeFileSync(STREAMS_FILE, original, 'utf8');
-        if (playlistUpdated) writeFileSync(PLAYLIST_FILE, playlistOriginal, 'utf8');
+    if (build.status !== 0) {
+        writeFileSync(STREAMS_FILE, original, 'utf8');
         throw new Error('сборка плагинов завершилась с кодом ' + build.status);
     }
 
-    console.log(`Потоки: обновлено ${updated}, плейлист ${playlistUpdated}, ошибок ${failed}`);
+    console.log(`Потоки: обновлено ${updated}, ошибок ${failed}`);
 }
 
-try {
-    await refreshStreams();
-} catch (error) {
-    console.log('Потоки: ' + error.message);
+const args = process.argv;
+const epgOnly = args.includes('--epg-only');
+
+if (!epgOnly) {
+    try {
+        await refreshStreams();
+    } catch (error) {
+        console.log('Потоки: ' + error.message);
+    }
 }
 
-if (process.argv.includes('--streams-only') || process.argv.includes('--sts-only')) {
+if (args.includes('--streams-only') || args.includes('--sts-only')) {
     console.log('Обновлены только потоки, программа передач не менялась');
     process.exit(0);
 }
@@ -510,7 +495,7 @@ let programs = 0;
 let complete = false;
 
 try {
-    output.write('<?xml version="1.0" encoding="UTF-8"?>\n<tv generator-info-name="federal20">\n');
+    output.write('<?xml version="1.0" encoding="UTF-8"?>\n<tv generator-info-name="lampa-plagin">\n');
 
     for (const channel of channels) {
         output.write(`<channel id="${channel.id}"><display-name>${escapeXml(channel.name)}</display-name></channel>\n`);
@@ -550,6 +535,8 @@ try {
     }
 
     if (!complete) throw new Error('источник оборван — нет </tv>');
+
+    output.write('</tv>\n');
 
     output.end();
     await once(output, 'finish');

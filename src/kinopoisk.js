@@ -1,8 +1,8 @@
 /* ========================================================================
  * Кинопоиск — «Буду смотреть» и «Просмотрено»
  * регистрирует: компоненты kinopoisk и kinopoisk_watched, раздел настроек kinopoisk_settings, кнопки в левом меню
- * примечание: по умолчанию выключен; списки показываются из кэша, TMDB-идентификаторы догружаются в фоне; OAuth-токен уходит только в собственный Cloudflare Worker;
- *            долгое нажатие на карточку в «Буду смотреть» отмечает фильм просмотренным с оценкой (нужен Worker v8)
+ * примечание: по умолчанию выключен; списки показываются из кэша, TMDB-идентификаторы догружаются в фоне; OAuth-токен уходит только в собственный прокси (Yandex Cloud);
+ *            долгое нажатие на карточку в «Буду смотреть» отмечает фильм просмотренным с оценкой (нужен прокси v8)
  * ======================================================================== */
 
 try {
@@ -10,27 +10,12 @@ try {
     'use strict';
     var network = new Lampa.Reguest();
 
-    // Адрес самого плагина: если он раздается с того же домена, что и прокси
-    // (Cloudflare Worker), адрес прокси подставляется автоматически.
-    var SELF_ORIGIN = (function() {
-        try {
-            var src = document.currentScript && document.currentScript.src;
-            return src ? new URL(src).origin : '';
-        } catch (e) {
-            return '';
-        }
-    })();
-
-    var PROXY_PATH = '/kp';
-
     function getStoredProxyUrl() {
         return String(Lampa.Storage.get('kinopoisk_proxy_url', '') || '').trim().replace(/\/+$/, '');
     }
 
     function getProxyUrl() {
-        var url = getStoredProxyUrl();
-        if (!url && SELF_ORIGIN) url = SELF_ORIGIN + PROXY_PATH;
-        return String(url || '').trim().replace(/\/+$/, '');
+        return getStoredProxyUrl();
     }
 
     // ---------------------------------------------------------------------
@@ -59,7 +44,7 @@ try {
             component: 'kinopoisk',
             menu: 'Кинопоиск',
             title: 'Буду смотреть',
-            // пусто: старый Worker не знает поля list и по умолчанию отдает PLANNED_TO_WATCH
+            // пусто: старый прокси не знает поля list и по умолчанию отдает PLANNED_TO_WATCH
             workerList: ''
         },
         watched: {
@@ -114,7 +99,7 @@ try {
     var ENRICH_LIMIT = 2;
     var REQUEST_TIMEOUT = 15000;
     var PAGE_TIMEOUT = 100000;
-    // Столько же страниц параллельно тянет и Worker при полной загрузке
+    // Столько же страниц параллельно тянет и прокси при полной загрузке
     // (PARALLEL=6). Раньше плагин брал по 2 — большой список грузился втрое дольше.
     var PAGE_CONCURRENCY = 6;
     var MAX_SYNC_PAGES = 60;
@@ -364,7 +349,7 @@ try {
         return userData && userData.plannedToWatch && userData.plannedToWatch.movies;
     }
 
-    // Разбор ответа Worker. Один и тот же формат у постраничной загрузки
+    // Разбор ответа прокси. Один и тот же формат у постраничной загрузки
     // и у полного списка: differs только meta.complete/hasMore.
     function parseListPage(kind, data) {
         var movies = getWatchlist(data);
@@ -381,17 +366,17 @@ try {
         items = movies.items;
         is_old = !data.meta;
 
-        // Старый Worker не знает про WATCHED и молча вернет «Буду смотреть».
+        // Старый прокси не знает про WATCHED и молча вернет «Буду смотреть».
         // Принимаем ответ, только если он явно помечен нужным списком.
         if (kind === LIST_WATCHED && meta.list !== LIST_WATCHED) {
             return { unsupported: true };
         }
 
-        // meta.total, а не movies.total: у старого Worker там длина страницы
+        // meta.total, а не movies.total: у старого прокси там длина страницы
         page_total = Number(meta.total) || 0;
 
         if (is_old) {
-            // старый Worker без limit/offset вернул сразу весь список
+            // старый прокси без limit/offset вернул сразу весь список
             has_more = false;
             page_complete = true;
         } else {
@@ -442,9 +427,9 @@ try {
         proxy_key = Lampa.Storage.get('kinopoisk_proxy_key', '');
         if (proxy_key) payload.key = proxy_key;
 
-        // «Просмотрено» — отдельная реакция WATCHED. Worker версии 7+
+        // «Просмотрено» — отдельная реакция WATCHED. прокси версии 7+
         // помечает ответ полем meta.list, по нему ниже проверяем,
-        // что старый Worker не прислал вместо него «Буду смотреть».
+        // что старый прокси не прислал вместо него «Буду смотреть».
         if (conf.workerList) payload.list = conf.workerList;
 
         if (mode === 'quick') {
@@ -453,7 +438,7 @@ try {
 
             if (fresh) payload.fresh = true;
         } else if (mode === 'full') {
-            // Без limit/offset Worker сам собирает весь список: страницы
+            // Без limit/offset прокси сам собирает весь список: страницы
             // качаются по 6 параллельно на его стороне, одним запросом
             // вместо десятков запросов из браузера.
             if (fresh) payload.fresh = true;
@@ -804,8 +789,8 @@ try {
         });
     }
 
-    // Сначала идем через Worker: браузерные блокировщики рекламы не режут
-    // api.alloha.tv, а Worker кэширует ответ на 30 дней.
+    // Сначала идем через прокси: браузерные блокировщики рекламы не режут
+    // api.alloha.tv; серверного кэша на Yandex Cloud нет.
     function requestAllohaProxy(kp, callback) {
         var proxy = getProxyUrl();
         var payload = { alloha: String(kp) };
@@ -831,7 +816,7 @@ try {
                 // alloha ответила "не найдено" — напрямую повторять не нужно
                 callback(null);
             } else {
-                // старый Worker без alloha-прокси или ошибка прокси
+                // старый прокси без alloha-прокси или ошибка прокси
                 callback(undefined);
             }
         }
@@ -889,7 +874,7 @@ try {
                 return;
             }
 
-            // старый Worker без alloha-прокси или ошибка прокси
+            // старый прокси без alloha-прокси или ошибка прокси
             requestAllohaDirect(kp, callback);
         });
     }
@@ -1390,7 +1375,7 @@ try {
                     }
 
                     if (page.unsupported) {
-                        abortPage(offset, null, 'Просмотрено: обновите прокси Worker до версии 7');
+                        abortPage(offset, null, 'Просмотрено: обновите прокси до версии 7');
                         return;
                     }
 
@@ -1436,7 +1421,7 @@ try {
         requestPage(0, force || check);
     }
 
-    // Полное обновление одним запросом: Worker сам параллелит страницы.
+    // Полное обновление одним запросом: прокси сам параллелит страницы.
     // Используется ручной кнопкой — раньше она заново тянула все страницы
     // из браузера по две.
     function syncFull(kind, options) {
@@ -1489,12 +1474,12 @@ try {
 
             if (!page || page.unsupported) {
                 notify(page && page.unsupported
-                    ? 'Просмотрено: обновите прокси Worker до версии 7'
+                    ? 'Просмотрено: обновите прокси до версии 7'
                     : (graphqlMessage(data) || 'Не удалось обновить список'));
                 return;
             }
 
-            // Обрезанный Worker'ом список (лимит 700) не считаем ошибкой:
+            // Обрезанный прокси список (лимит 700) не считаем ошибкой:
             // иначе плагин будет бесконечно пытаться добрать остаток.
             complete = page.complete || page.truncated;
 
@@ -1563,7 +1548,7 @@ try {
         }, COLD_TIMEOUT);
 
         // Первый экран — одна быстрая страница, остальное — одним запросом:
-        // Worker/функция сама параллельно добирает страницы. Это в разы
+        // прокси сама параллельно добирает страницы. Это в разы
         // меньше запросов и примерно вдвое быстрее холодной загрузки.
         requestList(kind, 'quick', 0, function (error, data) {
             var page = error ? null : parseListPage(kind, data);
@@ -1818,7 +1803,7 @@ try {
     //
     // Долгое нажатие на карточку открывает штатное меню Лампы. В него
     // добавляется пункт «Просмотрено», после которого выбирается оценка
-    // 1-10 (или «Без оценки»). Worker v8 убирает фильм из «Буду смотреть»,
+    // 1-10 (или «Без оценки»). прокси v8 убирает фильм из «Буду смотреть»,
     // ставит реакцию WATCHED и оценку на Кинопоиске, а локальный кэш
     // перестраивается сразу, не дожидаясь следующей синхронизации.
     // ---------------------------------------------------------------------
@@ -2232,7 +2217,7 @@ try {
     }
 
     // Переносим карточку между кэшами списков сразу: экран обновится без
-    // ожидания Worker, а следующая синхронизация сверит результат с сервером.
+    // ожидания прокси, а следующая синхронизация сверит результат с сервером.
     function moveToWatched(item, rate) {
         var key = kpKey(item);
         var planned;
@@ -2319,9 +2304,9 @@ try {
                 return;
             }
 
-            // Старый Worker не знает action и вернет список.
+            // Старый прокси не знает action и вернет список.
             if (!meta || meta.action !== 'watched') {
-                say('Просмотрено: обновите прокси Worker до версии 8');
+                say('Просмотрено: обновите прокси до версии 8');
                 return;
             }
 
@@ -2933,7 +2918,7 @@ try {
     }
 
     // После первого входа предлагаем сразу настроить прокси: без него список
-    // не загрузится. Два окна ввода Lampa: адрес Worker и ключ PROXY_KEY.
+    // не загрузится. Два окна ввода Lampa: адрес прокси и ключ PROXY_KEY.
     function openProxyInput(params, callback, done) {
         try {
             Lampa.Input.edit(params, callback);
@@ -2954,7 +2939,7 @@ try {
         }
 
         openProxyInput({
-            title: 'Адрес прокси Cloudflare Worker',
+            title: 'Адрес прокси',
             value: getStoredProxyUrl(),
             nosave: true,
             nomic: true
@@ -3216,7 +3201,7 @@ try {
             },
             field: {
                 name: 'Адрес прокси',
-                description: 'Cloudflare Worker, например https://kp-proxy.имя.workers.dev/kp. Пусто - взять с домена плагина'
+                description: 'URL функции Yandex Cloud, например https://functions.yandexcloud.net/<id>. Пусто — прокси не задан'
             }
         })
         Lampa.SettingsApi.addParam({
@@ -3230,7 +3215,7 @@ try {
             },
             field: {
                 name: 'Ключ прокси',
-                description: 'Необязательно: значение PROXY_KEY, заданное в Worker'
+                description: 'Необязательно: значение PROXY_KEY, заданное в функции'
             }
         })
 

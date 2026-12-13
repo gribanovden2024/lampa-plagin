@@ -8,10 +8,9 @@
  *   1) Unlocked — разблокировка LGBT-контента  ->  src/lgbt.js
  *   2) Кинопоиск — «Буду смотреть» и «Просмотрено»  ->  src/kinopoisk.js
  *   3) Strawberry / sisi (si.skaz.tv)  ->  src/sisi.js
- *   4) Телевидение — IPTV (M3U + XMLTV)  ->  src/tv.js
- *   5) ТВ онлайн — федеральные и другие каналы  ->  src/tvonline.js
+ *   4) ТВ онлайн — федеральные и дополнительные каналы  ->  src/tvonline.js
  *
- * Собрано: 20261210223547
+ * Собрано: 20261213165609
  */
 
 (function () {
@@ -31,7 +30,7 @@
 
     window.lampa_plagin_installer = true;
 
-    var VERSION = '20261210223547';
+    var VERSION = '20261213165609';
 
     // Папка, из которой загружен этот файл. Нужна, чтобы плагины подхватывались
     // с того же адреса (GitHub Pages, свой сервер, локальная папка).
@@ -51,14 +50,12 @@
         { name: 'Unlocked — разблокировка LGBT-контента', file: 'src/lgbt.js' },
         { name: 'Кинопоиск — «Буду смотреть» и «Просмотрено»', file: 'src/kinopoisk.js' },
         { name: 'Strawberry / sisi (si.skaz.tv)', file: 'src/sisi.js' },
-        { name: 'Телевидение — IPTV (M3U + XMLTV)', file: 'src/tv.js' },
-        { name: 'ТВ онлайн — федеральные и другие каналы', file: 'src/tvonline.js' }
+        { name: 'ТВ онлайн — федеральные и дополнительные каналы', file: 'src/tvonline.js' }
     ];
 
     // Разделы настроек, которые собираются в «Мои плагины».
     var PLUGIN_SETTINGS = [
         { component: 'kinopoisk_settings', name: 'Кинопоиск' },
-        { component: 'tv_settings', name: 'Телевидение' },
         { component: 'tvonline_settings', name: 'ТВ онлайн' },
         { component: 'sisi_settings', name: 'Strawberry 18+' },
         { component: 'lgbt_settings', name: 'Unlocked' }
@@ -69,7 +66,7 @@
      * «Мои плагины» — единый раздел настроек для всех плагинов набора.
      *
      * Регистрирует в настройках Лампы папку «Мои плагины». Внутри — пункты
-     * «Кинопоиск», «Телевидение», «ТВ онлайн» и т.д.; при выборе открывается
+     * «Кинопоиск», «ТВ онлайн» и т.д.; при выборе открывается
      * штатный экран настроек соответствующего плагина. Отдельные пункты этих
      * плагинов из корня настроек скрываются.
      *

@@ -4,7 +4,7 @@
 что балансировщик MediaVitrina принимает запросы только:
 
 - с `Origin`/`Referer: https://player.mediavitrina.ru` — браузер Лампы так не может;
-- с российского IP — GitHub Actions и Cloudflare Worker не подходят.
+- с российского IP — GitHub Actions и зарубежные облака не подходят.
 
 Функция крутится в Yandex Cloud (российский egress), вызывается из
 `update-epg.yml` раз в сутки. GitHub Actions по-прежнему коммитит результат.

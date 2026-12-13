@@ -2,7 +2,7 @@
  * CORS-прокси к GraphQL Кинопоиска для плагина Lampa "Кинопоиск".
  *
  * Зачем: kinopoisk.ru не отдает CORS-заголовки, поэтому браузер Лампы не может
- * обратиться к их API напрямую. Этот Worker - ваш собственный прокси: OAuth-токен
+ * обратиться к их API напрямую. Этот прокси - ваш собственный: OAuth-токен
  * уходит только сюда.
  *
  * Чем отличается от оригинального плагина:
@@ -22,7 +22,7 @@
  * Что нового в версии 7:
  *  - поле list в теле запроса: «Буду смотреть» (PLANNED_TO_WATCH, по умолчанию)
  *    или «Просмотрено» (WATCHED);
- *  - ответ помечается meta.list, чтобы плагин не перепутал списки на старом Worker;
+ *  - ответ помечается meta.list, чтобы плагин не перепутал списки на старом прокси;
  *  - кэш полного списка и страниц раздельный для каждого списка.
  *
  * Что было в версии 6:
@@ -35,7 +35,7 @@
  *    чтобы плагин не чистил кэш по обрезанному списку.
  *
  * Плагин ждет ответ в форме data.userProfile.userData.plannedToWatch, поэтому
- * Worker сам переупаковывает ответ Кинопоиска в эту структуру.
+ * прокси сам переупаковывает ответ Кинопоиска в эту структуру.
  *
  * Настройка: см. README.md в этой папке.
  */
@@ -115,10 +115,9 @@ const SET_VOTE_MUTATION = `mutation MovieSetVote($movieId: Long!, $rate: Int!) {
 
 // Кинопоиск не отдает больше 20 реакций за один запрос (ConstraintViolationError).
 const PAGE_SIZE = 20;
-// Одновременных соединений у Workers и так не больше шести.
+// Шесть страниц параллельно — столько же, сколько тянет плагин.
 const PARALLEL = 6;
-// Free-тариф Workers: 50 subrequests на запрос. 700 позиций (35 страниц)
-// оставляют запас на kpId, Cache API и один повтор упавшей страницы.
+// Потолок плагина — 700 позиций (35 страниц по 20).
 const MAX_ITEMS = 700;
 
 const FULL_TTL = 900;
@@ -324,7 +323,7 @@ function toPluginShape(items, total, extra) {
         },
         meta: {
             version: 8,
-            // плагин проверяет это поле, чтобы старый Worker не подсунул
+            // плагин проверяет это поле, чтобы старый прокси не подсунул
             // в «Просмотрено» список «Буду смотреть»
             list: extra.list === 'watched' ? 'watched' : extra.list === 'votes' ? 'votes' : 'planned',
             complete: extra.complete !== false,
@@ -831,7 +830,7 @@ async function handleWatchedReaction(body, oauth, tokenHash, kpId, ctx) {
     }, 200);
 }
 
-export default {
+module.exports = {
     async fetch(request, env, ctx) {
         if (request.method === 'OPTIONS') {
             return new Response(null, { status: 204, headers: CORS_HEADERS });
@@ -869,16 +868,16 @@ export default {
         const action = String(body.action || '').trim();
         const limit = Math.min(Math.max(parseInt(body.limit, 10) || 0, 0), PAGE_SIZE);
         const offset = Math.min(Math.max(parseInt(body.offset, 10) || 0, 0), MAX_ITEMS);
-        // fresh обходит кэш Worker: ручное обновление должно видеть
-        // актуальный список, а не страницы тридцатиминутной давности.
+        // fresh обходит серверный кэш (если окружение его предоставляет):
+        // ручное обновление должно видеть актуальный список.
         const fresh = body.fresh === true;
 
         if (env.PROXY_KEY && key !== env.PROXY_KEY) {
             return fail('forbidden', 403);
         }
 
-        // alloha проксируется через Worker: браузерные блокировщики рекламы
-        // не режут api.alloha.tv, а ответы кэшируются на 30 дней.
+        // alloha идёт через прокси: браузерные блокировщики рекламы
+        // не режут api.alloha.tv. На Yandex Cloud серверного кэша нет.
         const allohaKp = String(body.alloha || '').trim();
 
         if (allohaKp) {
@@ -899,7 +898,7 @@ export default {
 
         const tokenHash = await sha256(oauth);
 
-        // Действие «Просмотрено»: без него старый Worker попытался бы
+        // Действие «Просмотрено»: без него старый прокси попытался бы
         // прочитать список и вернул бы плагину непонятный ответ.
         if (action === 'watched') {
             let kpId = '';

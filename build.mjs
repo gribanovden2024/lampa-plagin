@@ -46,17 +46,7 @@ const plugins = [
     },
     {
         num: 4,
-        name: 'Телевидение — IPTV (M3U + XMLTV)',
-        file: 'src/tv.js',
-        settings: {
-            order: 20,
-            component: 'tv_settings',
-            name: 'Телевидение'
-        }
-    },
-    {
-        num: 5,
-        name: 'ТВ онлайн — федеральные и другие каналы',
+        name: 'ТВ онлайн — федеральные и дополнительные каналы',
         file: 'src/tvonline.js',
         settings: {
             order: 30,

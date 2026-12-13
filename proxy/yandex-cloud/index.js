@@ -1,11 +1,10 @@
-const worker = require('./worker-core.js');
+const proxy = require('./proxy.js');
 
 /**
- * HTTP-адаптер Yandex Cloud Functions для того же прокси, что и
- * ../cloudflare-worker/worker.js.
+ * HTTP-адаптер Yandex Cloud Functions для CORS-прокси Кинопоиска.
  *
- * worker-core.js — копия worker.js с заменой `export default {` на
- * `module.exports = {`. См. README.md в этой папке.
+ * proxy.js — код прокси с `module.exports = {`. Он лежит рядом
+ * и загружается в функцию вместе с этим файлом. См. README.md в этой папке.
  */
 exports.handler = async function (event) {
     const method = (event.httpMethod || 'GET').toUpperCase();
@@ -25,7 +24,7 @@ exports.handler = async function (event) {
         body: (method === 'GET' || method === 'HEAD') ? undefined : body
     });
 
-    const res = await worker.fetch(
+    const res = await proxy.fetch(
         req,
         { PROXY_KEY: process.env.PROXY_KEY },
         { waitUntil: function () {} }
