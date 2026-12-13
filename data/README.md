@@ -13,6 +13,8 @@ EPG), окно «12 часов назад … 7 дней вперёд». Фай�
 
 ## Обновление
 
+Перед первым запуском нужен `npm install` (сборка использует `esbuild`).
+
 ```bash
 node scripts/update-epg.mjs                # EPG + потоки MediaVitrina
 node scripts/update-epg.mjs --epg-only     # только программа передач

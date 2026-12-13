@@ -1,0 +1,13 @@
+{
+  "name": "lampa-plagin",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Плагины для приложения Lampa",
+  "scripts": {
+    "build": "node build.mjs",
+    "update-epg": "node scripts/update-epg.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}

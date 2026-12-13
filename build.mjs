@@ -1,15 +1,24 @@
 /**
- * Сборка установщика lampa-plagin.js.
+ * Сборка установщика lampa-plagin.js и минифицированных плагинов.
  *
- * Плагины хранятся в единственном экземпляре — в src/*.js, и именно их
- * подгружает Лампа. Эта сборка только:
+ * Исходники хранятся в src/*.js. Эта сборка:
+ *   - минифицирует src/*.js в dist/*.js;
  *   - проставляет метку версии (сброс кеша браузера);
  *   - встраивает src/my-plugins.js (раздел «Мои плагины»);
  *   - генерирует установщик lampa-plagin.js со списком плагинов.
  *
- * Запуск: node build.mjs
+ * Запуск: npm install && node build.mjs
  */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+
+let esbuild;
+
+try {
+    esbuild = await import('esbuild');
+} catch (e) {
+    console.error('Не найден esbuild. Выполните: npm install');
+    process.exit(1);
+}
 
 const version = new Date().toISOString().replace(/[-:TZ.]/g, '').slice(0, 14);
 
@@ -56,6 +65,26 @@ const plugins = [
     }
 ];
 
+const outputFor = (file) => 'dist/' + file.split('/').pop();
+
+mkdirSync('dist', { recursive: true });
+
+plugins.forEach((plugin) => {
+    const output = outputFor(plugin.file);
+    const source = readFileSync(plugin.file, 'utf8');
+
+    const result = esbuild.transformSync(source, {
+        minify: true,
+        target: 'es2015',
+        charset: 'utf8',
+        legalComments: 'none'
+    });
+
+    writeFileSync(output, result.code, 'utf8');
+
+    console.log(`${plugin.file} -> ${output} (${source.length} -> ${result.code.length} байт)`);
+});
+
 // Компоненты настроек, которые попадут в раздел «Мои плагины».
 // Порядок пунктов задаётся полем settings.order.
 const pluginSettings = plugins
@@ -72,10 +101,10 @@ const installer = `/*
  * lampa-plagin — установщик.
  *
  * В Лампу добавляется только этот файл: Настройки -> Расширения -> Добавить плагин.
- * Он последовательно подгружает отдельные плагины из папки src/.
+ * Сначала загружается Unlocked, затем остальные плагины параллельно из dist/.
  *
  * Список того, что будет загружено:
-${plugins.map((p) => ` *   ${p.num}) ${p.name}  ->  ${p.file}`).join('\n')}
+${plugins.map((p) => ` *   ${p.num}) ${p.name}  ->  ${outputFor(p.file)}`).join('\n')}
  *
  * Собрано: ${version}
  */
@@ -114,7 +143,7 @@ ${plugins.map((p) => ` *   ${p.num}) ${p.name}  ->  ${p.file}`).join('\n')}
     })();
 
     var PLUGINS = [
-${plugins.map((p) => `        { name: '${p.name.replace(/'/g, "\\'")}', file: '${p.file}' }`).join(',\n')}
+${plugins.map((p) => `        { name: '${p.name.replace(/'/g, "\\'")}', file: '${outputFor(p.file)}' }`).join(',\n')}
     ];
 
     // Разделы настроек, которые собираются в «Мои плагины».
@@ -154,21 +183,51 @@ ${pluginSettings.map((p) => `        { component: '${p.settings.component}', nam
         document.head.appendChild(script);
     }
 
-    function next() {
-        var item = PLUGINS.shift();
-
-        if (!item) {
-            console.log('[lampa-plagin] все плагины подключены');
-            return;
-        }
-
-        load(item, next);
+    function allLoaded() {
+        console.log('[lampa-plagin] все плагины подключены');
     }
 
-    next();
+    // Unlocked загружается первым: он должен успеть выставить флаг
+    // disable_features.lgbt. Остальные плагины независимы и грузятся параллельно.
+    var first = PLUGINS.shift();
+
+    if (!first) {
+        allLoaded();
+    } else {
+        load(first, function () {
+            var remaining = PLUGINS.splice(0);
+
+            if (!remaining.length) {
+                allLoaded();
+                return;
+            }
+
+            var left = remaining.length;
+
+            remaining.forEach(function (item) {
+                load(item, function () {
+                    left--;
+
+                    if (left === 0) allLoaded();
+                });
+            });
+        });
+    }
 })();
 `;
 
-writeFileSync('lampa-plagin.js', installer, 'utf8');
+const minified = esbuild.transformSync(installer, {
+    minify: true,
+    target: 'es2015',
+    charset: 'utf8',
+    legalComments: 'none'
+}).code;
 
-console.log(`lampa-plagin.js: ${installer.length} bytes (установщик, плагинов: ${plugins.length})`);
+// Встроенная проверка Лампы ищет подстроку "Lampa." в самом файле установщика.
+if (minified.indexOf('Lampa.') < 0) {
+    throw new Error('в установщике пропала подстрока "Lampa." — Лампа не примет плагин');
+}
+
+writeFileSync('lampa-plagin.js', minified, 'utf8');
+
+console.log(`lampa-plagin.js: ${installer.length} -> ${minified.length} байт (установщик, плагинов: ${plugins.length})`);
