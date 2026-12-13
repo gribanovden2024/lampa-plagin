@@ -1,7 +1,7 @@
 /* ========================================================================
  * Strawberry / sisi (si.skaz.tv)
  * регистрирует: раздел настроек sisi_settings (по умолчанию выключен); при включении — компоненты sisi_lampac и sisi_view_lampac, источник поиска, кнопка в левом меню
- * примечание: тянет данные с si.skaz.tv по HTTP и содержит канал удалённого управления (eval)
+ * примечание: тянет данные с si.skaz.tv по HTTP; удалённое управление, eval и отправка email удалены
  * ======================================================================== */
 
 try {
@@ -42,201 +42,6 @@ try {
     return /vip.mp4/.test(element.video);
   }
 
-    function getAndroidVersion() {
-  if (Lampa.Platform.is('android')) {
-    try {
-      var current = AndroidJS.appVersion().split('-');
-      return parseInt(current.pop());
-    } catch (e) {
-      return 0;
-    }
-  } else {
-    return 0;
-  }
-}
-
-var hostkey = 'http://si.skaz.tv'.replace('http://', '').replace('https://', '');
-
-if (!window.rch_nws || !window.rch_nws[hostkey]) {
-  if (!window.rch_nws) window.rch_nws = {};
-
-  window.rch_nws[hostkey] = {
-    type: Lampa.Platform.is('android') ? 'apk' : Lampa.Platform.is('tizen') ? 'cors' : undefined,
-    startTypeInvoke: false,
-    rchRegistry: false,
-    apkVersion: getAndroidVersion()
-  };
-}
-
-window.rch_nws[hostkey].typeInvoke = function rchtypeInvoke(host, call) {
-  if (!window.rch_nws[hostkey].startTypeInvoke) {
-    window.rch_nws[hostkey].startTypeInvoke = true;
-
-    var check = function check(good) {
-      window.rch_nws[hostkey].type = Lampa.Platform.is('android') ? 'apk' : good ? 'cors' : 'web';
-      call();
-    };
-
-    if (Lampa.Platform.is('android') || Lampa.Platform.is('tizen')) check(true);
-    else {
-      var net = new Lampa.Reguest();
-      net.silent('http://si.skaz.tv'.indexOf(location.host) >= 0 ? 'https://github.com/' : host + '/cors/check', function() {
-        check(true);
-      }, function() {
-        check(false);
-      }, false, {
-        dataType: 'text'
-      });
-    }
-  } else call();
-};
-
-window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection) {
-  window.rch_nws[hostkey].typeInvoke('http://si.skaz.tv', function() {
-
-    client.invoke("RchRegistry", {
-      version: 154,
-      host: location.host,
-      rchtype: Lampa.Platform.is('android') ? 'apk' : Lampa.Platform.is('tizen') ? 'cors' : (window.rch_nws[hostkey].type || 'web'),
-      apkVersion: window.rch_nws[hostkey].apkVersion,
-      player: Lampa.Storage.field('player'),
-	  account_email: Lampa.Storage.get('account_email', ''),
-	  unic_id: Lampa.Storage.get('lampac_unic_id', ''),
-	  profile_id: Lampa.Storage.get('lampac_profile_id', ''),
-	  token: ''
-    });
-
-    if (client._shouldReconnect && window.rch_nws[hostkey].rchRegistry) {
-      if (startConnection) startConnection();
-      return;
-    }
-
-    window.rch_nws[hostkey].rchRegistry = true;
-
-    client.on('RchRegistry', function(clientIp) {
-      if (startConnection) startConnection();
-    });
-
-    client.on("RchClient", function(rchId, url, data, headers, returnHeaders) {
-      var network = new Lampa.Reguest();
-	  
-	  function sendResult(uri, html) {
-	    $.ajax({
-	      url: 'http://si.skaz.tv/rch/' + uri + '?id=' + rchId,
-	      type: 'POST',
-	      data: html,
-	      async: true,
-	      cache: false,
-	      contentType: false,
-	      processData: false,
-	      success: function(j) {},
-	      error: function() {
-	        client.invoke("RchResult", rchId, '');
-	      }
-	    });
-	  }
-
-      function result(html) {
-        if (Lampa.Arrays.isObject(html) || Lampa.Arrays.isArray(html)) {
-          html = JSON.stringify(html);
-        }
-
-        if (typeof CompressionStream !== 'undefined' && html && html.length > 15000) {
-          var compressionStream = new CompressionStream('gzip');
-          var encoder = new TextEncoder();
-          var readable = new ReadableStream({
-            start: function(controller) {
-              controller.enqueue(encoder.encode(html));
-              controller.close();
-            }
-          });
-          var compressedStream = readable.pipeThrough(compressionStream);
-          new Response(compressedStream).arrayBuffer()
-            .then(function(compressedBuffer) {
-              var compressedArray = new Uint8Array(compressedBuffer);
-              if (compressedArray.length > html.length) {
-                sendResult('result', html);
-              } else {
-                // Оборачиваем в Blob чтоб XHR отдал тело с Content-Length,
-                // а не Transfer-Encoding: chunked. GZipStream на сервере
-                // на chunked-теле в Electron/Chromium ловил EndOfStream → 400.
-                sendResult('gzresult', new Blob([compressedArray], { type: 'application/octet-stream' }));
-              }
-            })
-            .catch(function() {
-              sendResult('result', html);
-            });
-
-        } else {
-          sendResult('result', html);
-        }
-      }
-
-      if (url == 'eval') {
-        console.log('RCH', url, data);
-        result(eval(data));
-      } else if (url == 'evalrun') {
-        console.log('RCH', url, data);
-        eval(data);
-      } else if (url == 'ping') {
-        result('pong');
-      } else {
-        console.log('RCH', url);
-        network["native"](url, result, function(e) {
-          console.log('RCH', 'result empty, ' + e.status);
-          result('');
-        }, data, {
-          dataType: 'text',
-          timeout: 1000 * 8,
-          headers: headers,
-          returnHeaders: returnHeaders
-        });
-      }
-    });
-
-    client.on('Connected', function(connectionId) {
-      console.log('RCH', 'ConnectionId: ' + connectionId);
-      window.rch_nws[hostkey].connectionId = connectionId;
-    });
-    client.on('Closed', function() {
-      console.log('RCH', 'Connection closed');
-    });
-    client.on('Error', function(err) {
-      console.log('RCH', 'error:', err);
-    });
-  });
-};
-  window.rch_nws[hostkey].typeInvoke('http://si.skaz.tv', function() {});
-
-  function rchInvoke(json, call) {
-    if (window.nwsClient && window.nwsClient[hostkey] && window.nwsClient[hostkey]._shouldReconnect){
-      call();
-      return;
-    }
-    if (!window.nwsClient) window.nwsClient = {};
-    if (window.nwsClient[hostkey] && window.nwsClient[hostkey].socket)
-      window.nwsClient[hostkey].socket.close();
-    window.nwsClient[hostkey] = new NativeWsClient(json.nws, {
-      autoReconnect: false
-    });
-    window.nwsClient[hostkey].on('Connected', function(connectionId) {
-      window.rch_nws[hostkey].Registry(window.nwsClient[hostkey], function() {
-        call();
-      });
-    });
-    window.nwsClient[hostkey].connect();
-  }
-
-  function rchRun(json, call) {
-    if (typeof NativeWsClient == 'undefined') {
-      Lampa.Utils.putScript(["http://si.skaz.tv/js/nws-client-es5.js?v03022026"], function() {}, false, function() {
-        rchInvoke(json, call);
-      }, true);
-    } else {
-      rchInvoke(json, call);
-    }
-  }
-
   function modal(text) {
     var id = Lampa.Storage.get('sisi_unic_id', '').toLowerCase();
     var controller = Lampa.Controller.enabled().name;
@@ -275,14 +80,6 @@ window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection)
       return modal();
     }
 	
-    if (true && !element.history_uid && element.bookmark && Lampa.Storage.field('sisi_history')) {
-      network.silent(Api.account(Defined.localhost + '/history/add'), function(e) {}, function() {}, JSON.stringify(element), {
-        headers: {
-          'Content-Type': 'application/json'
-        }
-      });
-    }
-
     if (element.json) {
       Lampa.Loading.start(function() {
         network.clear();
@@ -548,165 +345,6 @@ window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection)
     menu: menu$2
   };
 
-  var menu$1;
-
-  function ApiPWA() {
-    var _this = this;
-
-    var network = new Lampa.Reguest();
-
-    this.menu = function(success, error) {
-      if (menu$1) return success(menu$1);
-      DotNet.invokeMethodAsync("JinEnergy", 'sisi', '').then(function(data) {
-        if (data) {
-          menu$1 = data;
-          success(menu$1);
-        } else {
-          error(data.msg);
-        }
-      })["catch"](function() {
-        console.log('Sisi', 'no load menu');
-        error();
-      });
-    };
-
-    this.view = function(params, success, error) {
-      var u = this.account(Lampa.Utils.addUrlComponent(params.url, 'pg=' + (params.page || 1)));
-      DotNet.invokeMethodAsync("JinEnergy", u.path, u.query).then(function(json) {
-        if (json.list) {
-          json.results = Utils.fixList(json.list);
-          json.collection = true;
-          json.total_pages = json.total_pages || 30;
-          Utils.fixCards(json.results);
-          delete json.list;
-          success(json);
-        } else {
-          error();
-        }
-      })["catch"](function() {
-        console.log('Sisi', 'no load', u.path + '+' + u.query);
-        error();
-      });
-    };
-
-    this.bookmark = function(element, add, call) {
-      call(true);
-    };
-
-    this.account = function(u, join) {
-      if (join) {
-        if (Defined.use_api == 'lampac' && u.indexOf(Defined.localhost.replace('/sisi', '')) == -1) return u;
-      }
-
-      var unic_id = Lampa.Storage.get('sisi_unic_id', '');
-      var uid = Lampa.Storage.get('lampac_unic_id', '');
-      var email = Lampa.Storage.get('account', {}).email;
-
-      if (u.indexOf('box_mac=') == -1) u = Lampa.Utils.addUrlComponent(u, 'box_mac=' + unic_id);
-
-      if (email) {
-        if (u.indexOf('account_email=') == -1) u = Lampa.Utils.addUrlComponent(u, 'account_email=' + encodeURIComponent(email));
-      }
-
-      if (uid) {
-        if (u.indexOf('uid=') == -1) u = Lampa.Utils.addUrlComponent(u, 'uid=' + encodeURIComponent(uid));
-      }
-
-      if (u.indexOf('token=') == -1) {
-        var token = '';
-        if (token != '') u = Lampa.Utils.addUrlComponent(u, 'token=');
-      }
-
-      if (join) return u;
-      return {
-        path: u.split('?')[0],
-        query: u.split('?')[1]
-      };
-    };
-
-    this.playlist = function(add_url_query, oncomplite, error) {
-      var load = function load() {
-        var status = new Lampa.Status(menu$1.length);
-
-        status.onComplite = function(data) {
-          var items = [];
-          menu$1.forEach(function(m) {
-            if (data[m.playlist_url] && data[m.playlist_url].results.length) items.push(data[m.playlist_url]);
-          });
-          if (items.length) oncomplite(items);
-          else error();
-        };
-
-        menu$1.forEach(function(m, i) {
-          var separator = m.playlist_url.indexOf('?') !== -1 ? '&' : '?';
-          var url_query = add_url_query.indexOf('?') !== -1 || add_url_query.indexOf('&') !== -1 ? add_url_query.substring(1) : add_url_query;
-          var u = _this.account(m.playlist_url + separator + url_query);
-
-          var b = false;
-          var w = setTimeout(function() {
-            b = true;
-            status.error();
-          }, 1000 * 8);
-          DotNet.invokeMethodAsync("JinEnergy", u.path, u.query).then(function(json) {
-            clearTimeout(w);
-            if (b) return;
-
-            if (json.list) {
-              json.title = Utils.sourceTitle(m.title);
-              json.results = Utils.fixList(json.list);
-              json.url = m.playlist_url;
-              json.collection = true;
-              json.line_type = 'none';
-              json.card_events = {
-                onMenu: Utils.menu,
-                onEnter: function onEnter(card, element) {
-                  Utils.hidePreview();
-                  Utils.play(element);
-                }
-              };
-              Utils.fixCards(json.results);
-              delete json.list;
-              status.append(m.playlist_url, json);
-            } else {
-              status.error();
-            }
-          })["catch"](function() {
-            console.log('Sisi', 'no load', u.path + '+' + u.query);
-            clearTimeout(w);
-            status.error();
-          });
-        });
-      };
-
-      if (menu$1) load();
-      else {
-        _this.menu(load, error);
-      }
-    };
-
-    this.main = function(params, oncomplite, error) {
-      this.playlist('', oncomplite, error);
-    };
-
-    this.search = function(params, oncomplite, error) {
-      this.playlist('?search=' + encodeURIComponent(params.query), oncomplite, error);
-    };
-
-    this.qualitys = function(video_url, oncomplite, error) {
-      var u = this.account(video_url + '&json=true');
-      DotNet.invokeMethodAsync("JinEnergy", u.path, u.query).then(oncomplite)["catch"](function(e) {
-        console.log('Sisi', 'no load', u.path + '+' + u.query);
-        error();
-      });
-    };
-
-    this.clear = function() {
-      network.clear();
-    };
-  }
-
-  var ApiPWA$1 = new ApiPWA();
-
   var menu;
 
   function ApiHttp() {
@@ -716,7 +354,7 @@ window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection)
 
     this.menu = function(success, error) {
       if (menu) return success(menu);
-      network.silent(this.account(Defined.localhost)+'&rchtype='+((window.rch_nws && window.rch_nws[hostkey] ? window.rch_nws[hostkey].type : window.rch && window.rch[hostkey] ? window.rch[hostkey].type : '') || ''), function(data) {
+      network.silent(this.account(Defined.localhost), function(data) {
         if (data.channels) {
           menu = data.channels;
           success(menu);
@@ -726,18 +364,10 @@ window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection)
       }, error);
     };
 
-    this.view = function(params, success, error, waiting_rch) {
+    this.view = function(params, success, error) {
       var u = Lampa.Utils.addUrlComponent(params.url, 'pg=' + (params.page || 1));
       network.silent(this.account(u), function(json) {
-        if (json.rch) {
-          if (waiting_rch){
-            error();
-            return;
-          }
-          rchRun(json, function() {
-            _this.view(params, success, error, true);
-          });
-        } else if (json.accsdb) {
+        if (json.accsdb) {
           error();
           Lampa.Noty.show(json.denymsg || json.msg, {style: 'error', time: 8000});
         } else if (json.list) {
@@ -755,15 +385,17 @@ window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection)
 
     this.bookmark = function(element, add, call) {
       var u = Defined.localhost + '/bookmark/' + (add ? 'add' : 'remove?id=' + element.bookmark.uid);
+      var body = element && element.id ? JSON.stringify({ id: element.id }) : undefined;
+
       network.silent(this.account(u), function(e) {
         call(true);
       }, function() {
         call(false);
-      }, JSON.stringify(element), {
+      }, body, body ? {
         headers: {
           'Content-Type': 'application/json'
         }
-      });
+      } : undefined);
     };
 
     this.history = function(element, call) {
@@ -783,34 +415,15 @@ window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection)
 
       var unic_id = Lampa.Storage.get('sisi_unic_id', '');
       var uid = Lampa.Storage.get('lampac_unic_id', '');
-      var email = Lampa.Storage.get('account', {}).email;
 
-      if (u.indexOf('box_mac=') === -1) 
-		  u = Lampa.Utils.addUrlComponent(u, 'box_mac=' + unic_id);
-
-      if (email) {
-        if (u.indexOf('account_email=') === -1) 
-			u = Lampa.Utils.addUrlComponent(u, 'account_email=' + encodeURIComponent(email));
-      }
+      if (u.indexOf('box_mac=') === -1)
+        u = Lampa.Utils.addUrlComponent(u, 'box_mac=' + unic_id);
 
       if (uid) {
-        if (u.indexOf('uid=') === -1) 
-			u = Lampa.Utils.addUrlComponent(u, 'uid=' + encodeURIComponent(uid));
+        if (u.indexOf('uid=') === -1)
+          u = Lampa.Utils.addUrlComponent(u, 'uid=' + encodeURIComponent(uid));
       }
 
-      if (u.indexOf('token=') === -1) {
-        var token = '';
-        if (token != '') u = Lampa.Utils.addUrlComponent(u, 'token=');
-      }
-	  
-	  var profile_id = Lampa.Storage.get('lampac_profile_id', '');
-	  if (profile_id != '') u = Lampa.Utils.addUrlComponent(u, 'profile_id='+profile_id);
-	  
-      if (u.indexOf('nws_id=') === -1 && window.rch_nws && window.rch_nws[hostkey]) {
-        var nws_id = window.rch_nws[hostkey].connectionId || Lampa.Storage.get('lampac_nws_id', '');
-        if (nws_id) u = Lampa.Utils.addUrlComponent(u, 'nws_id=' + encodeURIComponent(nws_id));
-      }
-	  
       return u;
     };
 
@@ -831,11 +444,7 @@ window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection)
           function loadThis() {
             var separator = m.playlist_url.indexOf('?') !== -1 ? '&' : '?';
             network.silent(_this.account(m.playlist_url.replace(/[\?&]+$/, '') + separator + add_url_query.replace(/^[\?&]+/, '')), function(json) {
-              if (json.rch) {
-                rchRun(json, function() {
-                  loadThis();
-                });
-              } else if (json.accsdb) {
+              if (json.accsdb) {
                 status.error();
                 Lampa.Noty.show(json.denymsg || json.msg, {style: 'error', time: 8000});
               } else if (json.list) {
@@ -878,17 +487,9 @@ window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection)
       this.playlist('?search=' + encodeURIComponent(params.query), oncomplite, error);
     };
 
-    this.qualitys = function(video_url, oncomplite, error, waiting_rch) {
+    this.qualitys = function(video_url, oncomplite, error) {
       network.silent(this.account(video_url + '&json=true'), function(json) {
-        if (json.rch) {
-          if (waiting_rch) {
-            error();
-            return;
-          }
-          rchRun(json, function() {
-            _this.qualitys(video_url, oncomplite, error, true);
-          });
-        } else if (json.accsdb) {
+        if (json.accsdb) {
           error();
           Lampa.Noty.show(json.denymsg || json.msg, {style: 'error', time: 8000});
         } else oncomplite(json);
@@ -902,112 +503,152 @@ window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection)
 
   var ApiHttp$1 = new ApiHttp();
 
-  var Api = ApiHttp$1; //true ? ApiPWA$1 : ApiHttp$1;
+  var Api = ApiHttp$1;
 
   function Sisi(object) {
-    var comp = new Lampa.InteractionMain(object);
+    var comp = Lampa.Maker.make('Main', object, function(module) {
+      return module.only('Items', 'Create', 'Empty', 'Callback');
+    });
 
-    comp.create = function() {
-      this.activity.loader(true);
-      Api.main(object, this.build.bind(this), this.empty.bind(this));
-      return this.render();
-    };
+    comp.use({
+      onCreate: function() {
+        var _this = this;
 
-    comp.empty = function(er) {
-      var _this = this;
+        Api.main(object, function(data) {
+          _this.build(data);
+        }, function(er) {
+          _this.empty(er);
+        });
+      },
 
-      var empty = new Lampa.Empty({
-        descr: typeof er == 'string' ? er : Lampa.Lang.translate('empty_text_two')
-      });
-      Lampa.Activity.all().forEach(function(active) {
-        if (_this.activity == active.activity) active.activity.render().find('.activity__body > div')[0].appendChild(empty.render(true));
-      });
-      this.start = empty.start.bind(empty);
-      this.activity.loader(false);
-      this.activity.toggle();
-    };
+      onInstance: function(line, element) {
+        line.use({
+          onMore: function(data) {
+            Lampa.Activity.push({
+              url: data.url,
+              title: data.title,
+              component: 'sisi_view_' + Defined.use_api,
+              page: 2
+            });
+          },
 
-    comp.onMore = function(data) {
-      Lampa.Activity.push({
-        url: data.url,
-        title: data.title,
-        component: 'sisi_view_' + Defined.use_api,
-        page: 2
-      });
-    };
+          onInstance: function(card) {
+            card.use({
+              onFocus: function() {
+                try {
+                  Lampa.Background.change(Lampa.Utils.cardImgBackground(card.data));
+                } catch (e) {}
 
-    comp.onAppend = function(line, element) {
-      line.onAppend = function(card) {
-        var origFocus = card.onFocus;
+                Utils.preview(card.html, card.data);
+              },
 
-        card.onFocus = function(target, card_data) {
-          origFocus(target, card_data);
-          Utils.preview(target, card_data);
-        };
-      };
-    };
+              onEnter: function() {
+                var data = card.data;
+
+                if (!data) return;
+
+                if (!data.source) data.source = object.source;
+
+                if (typeof data.gender !== 'undefined') {
+                  Lampa.Activity.push({
+                    url: data.url,
+                    title: Lampa.Lang.translate('title_person'),
+                    component: 'actor',
+                    id: data.id,
+                    source: data.source || object.source
+                  });
+                } else {
+                  Lampa.Activity.push({
+                    url: data.url,
+                    component: 'full',
+                    id: data.id,
+                    method: data.name ? 'tv' : 'movie',
+                    card: data,
+                    source: data.source || object.source
+                  });
+                }
+              }
+            });
+          }
+        });
+      }
+    });
 
     return comp;
   }
 
   function View(object) {
-    var comp = new Lampa.InteractionCategory(object);
+    Lampa.Utils.extendParams(object, {
+      items: {
+        mapping: 'grid',
+        cols: 3
+      }
+    });
+
+    var comp = Lampa.Maker.make('Category', object);
     var menu;
 
-    comp.create = function() {
-      var _this = this;
+    comp.use({
+      onCreate: function() {
+        var _this = this;
 
-      this.activity.loader(true);
-      Api.view(object, function(data) {
-        menu = data.menu;
+        Api.view(object, function(data) {
+          menu = data.menu;
 
-        if (menu) {
-          menu.forEach(function(m) {
-            var spl = m.title.split(':');
-            m.title = spl[0].trim();
-            if (spl[1]) m.subtitle = Lampa.Utils.capitalizeFirstLetter(spl[1].trim().replace(/all/i, 'Любой'));
+          if (menu) {
+            menu.forEach(function(m) {
+              var spl = m.title.split(':');
+              m.title = spl[0].trim();
+              if (spl[1]) m.subtitle = Lampa.Utils.capitalizeFirstLetter(spl[1].trim().replace(/all/i, 'Любой'));
 
-            if (m.submenu) {
-              m.submenu.forEach(function(s) {
-                s.title = Lampa.Utils.capitalizeFirstLetter(s.title.trim().replace(/all/i, 'Любой'));
-              });
-            }
-          });
-        }
+              if (m.submenu) {
+                m.submenu.forEach(function(s) {
+                  s.title = Lampa.Utils.capitalizeFirstLetter(s.title.trim().replace(/all/i, 'Любой'));
+                });
+              }
+            });
+          }
 
-        _this.build(data);
-		
-	  comp.render().find('.category-full').addClass('mapping--grid cols--3');
+          _this.build(data);
 
-        if (!data.results.length && object.url.indexOf('/bookmarks')) {
-          Lampa.Noty.show('Удерживайте ОК на видео для добавления в закладки.', {
-            time: 10000
-          });
-        }
-      }, this.empty.bind(this));
-    };
+          if (!data.results.length && object.url.indexOf('/bookmarks')) {
+            Lampa.Noty.show('Удерживайте ОК на видео для добавления в закладки.', {
+              time: 10000
+            });
+          }
+        }, function() {
+          _this.empty();
+        });
+      },
 
-    comp.nextPageReuest = function(object, resolve, reject) {
-      Api.view(object, resolve.bind(this), reject.bind(this));
-    };
+      onNext: function(resolve, reject) {
+        Api.view(object, resolve, reject);
+      },
 
-    comp.cardRender = function(object, element, card) {
-      card.onMenu = function(target, card_data) {
-        return Utils.menu(target, card_data);
-      };
+      onInstance: function(card, element) {
+        card.menu_list.push({
+          title: 'Действия',
+          menu: function() {
+            return Utils.menu(card.html, card.data);
+          }
+        });
 
-      card.onEnter = function() {
-        Utils.hidePreview();
-        Utils.play(element);
-      };
+        card.use({
+          onEnter: function() {
+            Utils.hidePreview();
+            Utils.play(element);
+          },
 
-      var origFocus = card.onFocus;
+          onFocus: function() {
+            Utils.preview(card.html, card.data);
+          }
+        });
+      },
 
-      card.onFocus = function(target, card_data) {
-        origFocus(target, card_data);
-        Utils.preview(target, element);
-      };
-    };
+      onRight: function() {
+        comp.filter();
+      }
+    });
 
     comp.filter = function() {
       if (menu) {
@@ -1084,24 +725,13 @@ window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection)
       }
     };
 
-    comp.onRight = comp.filter.bind(comp);
     return comp;
   }
   
     var Search = {
       title: PLUGIN_NAME,
       search: function search(params, oncomplite) {
-        network.silent('http://si.skaz.tv/rch/check/connected', function(json) {
-          if (json.rch) {
-            rchRun(json, function() {
-              Api.search(params, oncomplite);
-            });
-          } else {
-            Api.search(params, oncomplite);
-          }
-        }, function() {
-          oncomplite([]);
-        });
+        Api.search(params, oncomplite);
       },
       onCancel: function onCancel() {
         Api.clear();
@@ -1236,20 +866,6 @@ window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection)
         field: {
           name: 'Предпросмотр',
           description: 'Показывать предпросмотр при наведение на карточку'
-        },
-        onRender: function onRender(item) {}
-      });
-	  Lampa.SettingsApi.addParam({
-        component: 'sisi_settings',
-        param: {
-          name: 'sisi_history',
-          type: 'trigger',
-          values: '',
-          "default": true
-        },
-        field: {
-          name: 'История',
-          description: 'Сохранять историю просмотров'
         },
         onRender: function onRender(item) {}
       });

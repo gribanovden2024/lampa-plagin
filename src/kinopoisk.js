@@ -134,9 +134,7 @@ try {
     }
 
     function apiResponse(results) {
-        // secuses - опечатка из оригинального плагина, ее читает старый InteractionCategory
         return {
-            secuses: true,
             page: 1,
             results: results || []
         };
@@ -946,6 +944,9 @@ try {
         node = card.card || card.html;
         if (!node) return;
 
+        if (!node.querySelector && node[0]) node = node[0];
+        if (!node.querySelector) return;
+
         img = card.img;
         if (img && item.poster && img.src && String(img.src).indexOf('img_broken') >= 0) {
             img.src = item.poster;
@@ -1727,8 +1728,6 @@ try {
 
         var index = 0;
 
-        prepareRender(items);
-
         function step() {
             var chunk;
 
@@ -1738,21 +1737,14 @@ try {
             index += chunk.length;
 
             if (chunk.length) {
-                try {
-                    comp.append({ results: chunk }, true);
-                } catch (e) {
-                    console.error('Kinopoisk', e);
-                }
+                prepareRender(chunk);
 
-                bindCardActions(comp);
+                comp.loaded.push(chunk);
+                comp.emit('pushLoaded');
             }
 
             if (index < items.length) {
                 setTimeout(step, 16);
-            } else {
-                try {
-                    comp.limit();
-                } catch (e) {}
             }
         }
 
@@ -2384,35 +2376,6 @@ try {
         };
     }
 
-    // Старые версии Лампы: меню карточки собирается в onMenuShow, а выбор
-    // приходит в onMenuSelect. Свои обработчики цепляем, не теряя чужие.
-    function bindLegacyCardMenu(card, data) {
-        var previous_show = card.onMenuShow;
-        var previous_select = card.onMenuSelect;
-
-        card.onMenuShow = function (menu) {
-            if (typeof previous_show === 'function') previous_show(menu);
-
-            menu.unshift({
-                title: 'Просмотрено',
-                subtitle: 'Переместить в «Просмотрено» и поставить оценку',
-                kp_action: 'watched'
-            });
-
-            return menu;
-        };
-
-        card.onMenuSelect = function (element) {
-            if (typeof previous_select === 'function') previous_select(element);
-
-            if (element && element.kp_action === 'watched') {
-                setTimeout(function () {
-                    openRatingMenu(data);
-                }, 50);
-            }
-        };
-    }
-
     function bindCard(card, data) {
         if (!card || !data) return;
 
@@ -2423,220 +2386,111 @@ try {
 
         card._kp_actions_bound = true;
 
-        // Новые версии Лампы: модульная карточка с menu_list.
         if (card.menu_list && typeof card.menu_list.push === 'function') {
             card.menu_list.push({
                 title: 'Кинопоиск',
                 menu: makeCardMenu(data)
             });
+        }
+    }
+
+    function openCard(element, object) {
+        if (!element) return;
+
+        if (element._kp_pending && !element.id) {
+            Lampa.Noty.show('Кинопоиск: фильм ещё загружается, подождите пару секунд');
+            enrichItem(element);
             return;
         }
 
-        // Текущая Лампа: InteractionCategory на старых карточках с onMenu.
-        if (typeof card.onMenuShow === 'function' || card.onMenuSelect !== undefined || card.onMenu) {
-            bindLegacyCardMenu(card, data);
-        }
-    }
-
-    // Запасной путь для реализаций, где компонент сам хранит карточки.
-    function bindCardActions(comp) {
-        var items = comp && comp.items;
-
-        if (!items || !items.length) return;
-
-        for (var i = 0; i < items.length; i++) {
-            bindCard(items[i], items[i] && items[i].data);
-        }
-    }
-
-    function focusedCardNode(comp) {
-        var node = comp && comp.last;
-
-        try {
-            if (node && typeof node.classList !== 'undefined' && !node.classList.contains('card')) node = null;
-        } catch (e) {
-            node = null;
-        }
-
-        if (node) return node;
-
-        try {
-            // Контроллер Лампы помечает текущий элемент классом focus.
-            // Ищем внутри своего компонента, а не на всей странице.
-            var root = comp && typeof comp.render === 'function' ? comp.render(true) : null;
-            var focused = root && typeof root.querySelector === 'function'
-                ? root.querySelector('.card.selector.focus')
-                : null;
-
-            return focused || document.querySelector('.card.selector.focus');
-        } catch (e) {
-            return null;
-        }
-    }
-
-    // На пульте долгое нажатие приходит в контроллер компонента, а не в DOM.
-    // Пробрасываем его в карточку - она откроет свое меню с нашим пунктом.
-    function openFocusedCardMenu(comp) {
-        var node = focusedCardNode(comp);
-
-        if (!node) return;
-
-        try {
-            if (typeof node.trigger === 'function') node.trigger('hover:long');
-            else if (Lampa.Utils && typeof Lampa.Utils.trigger === 'function') Lampa.Utils.trigger(node, 'hover:long');
-            else if (typeof node.dispatchEvent === 'function') node.dispatchEvent(new Event('hover:long'));
-        } catch (e) {
-            log('Card menu trigger failed', e);
-        }
-    }
-
-    // Карточка ещё догружается: Enter не должен открывать пустой фильм.
-    // Вешаем обработчик на уже созданную cardRender карточку, не создавая
-    // устаревший Lampa.Card самостоятельно.
-    function bindPendingEnter(card, element) {
-        if (!card || !element || !element._kp_pending || element.id) return;
-        if (card._kp_pending_enter_bound) return;
-
-        card._kp_pending_enter_bound = true;
-
-        var original = card.onEnter;
-
-        card.onEnter = function () {
-            if (element._kp_pending && !element.id) {
-                Lampa.Noty.show('Кинопоиск: фильм ещё загружается, подождите пару секунд');
-                enrichItem(element);
-                return;
-            }
-
-            if (typeof original === 'function') return original.apply(this, arguments);
-        };
+        Lampa.Activity.push({
+            url: element.url,
+            component: 'full',
+            id: element.id,
+            method: element.name ? 'tv' : 'movie',
+            card: element,
+            source: element.source || object.source
+        });
     }
 
     function component(kind, object) {
-        var comp = new Lampa.InteractionCategory(object);
-        var original_build = comp.build;
-        var original_empty = comp.empty;
-        var original_destroy = comp.destroy;
+        var comp = Lampa.Maker.make('Category', object, function (module) {
+            return module.only('Items', 'Create', 'Empty');
+        });
 
         kind = listConf(kind).kind;
         comp._kp_list = kind;
 
-        // InteractionCategory текущей Лампы (устаревший компонент) создает
-        // карточки сам и отдает каждую в cardRender - это единственный хук,
-        // через который можно добавить пункт в их меню.
-        var previous_card_render = comp.cardRender;
+        comp.use({
+            onCreate: function () {
+                active_comp = comp;
+                active_list_kind = kind;
+                comp._kp_built = false;
+                comp._kp_empty = false;
 
-        comp.cardRender = function (object, element, card) {
-            if (typeof previous_card_render === 'function') {
-                previous_card_render.call(comp, object, element, card);
-            }
+                mountRefreshButton();
+                comp._kp_refresh_button = refresh_button;
 
-            bindCard(card, element);
-            bindPendingEnter(card, element);
-        };
+                full(kind, object, function (data) {
+                    var results;
+                    var first;
 
-        // На ТВ «долгое ОК» приходит в контроллер, назначенный компоненту.
-        // Без этого пункт «Просмотрено» был бы доступен только мышью/тапом.
-        var original_start = comp.start;
+                    if (comp._kp_destroyed) return;
 
-        comp.start = function () {
-            var result = typeof original_start === 'function' ? original_start.apply(comp, arguments) : undefined;
+                    results = data && data.results ? data.results : [];
+                    first = results.slice(0, 60);
 
-            if (kind === LIST_PLANNED) {
-                try {
-                    var controller = Lampa.Controller.enabled().controller;
+                    prepareRender(first);
 
-                    if (controller && !controller._kp_long) {
-                        controller._kp_long = true;
+                    comp.build(apiResponse(first));
 
-                        var previous_long = controller.long;
+                    if (results.length > first.length) appendChunks(comp, results.slice(first.length));
+                }, function () {
+                    if (!comp._kp_destroyed) comp.empty();
+                });
+            },
 
-                        controller.long = function () {
-                            if (typeof previous_long === 'function') {
-                                previous_long();
-                                return;
-                            }
+            onBuild: function () {
+                comp._kp_built = true;
+                comp._kp_empty = false;
+                updateRefreshLabel();
+            },
 
-                            openFocusedCardMenu(comp);
-                        };
+            onEmpty: function () {
+                comp._kp_empty = true;
+                updateRefreshLabel();
+            },
+
+            onInstance: function (card, element) {
+                bindCard(card, element);
+
+                card.use({
+                    onEnter: function () {
+                        openCard(card.data, object);
+                    },
+                    onFocus: function () {
+                        try {
+                            Lampa.Background.change(Lampa.Utils.cardImgBackground(card.data));
+                        } catch (e) {}
                     }
-                } catch (e) {}
+                });
+            },
+
+            onDestroy: function () {
+                comp._kp_destroyed = true;
+
+                if (active_comp === comp) active_comp = null;
+
+                if (comp._kp_refresh_button && comp._kp_refresh_button === refresh_button) {
+                    unmountRefreshButton();
+                }
+
+                comp._kp_refresh_button = null;
             }
-
-            return result;
-        };
-
-        comp.build = function (data) {
-            var has = !!(data && data.results && data.results.length);
-            var result;
-
-            comp._kp_built = has;
-            comp._kp_empty = !has;
-
-            updateRefreshLabel();
-
-            result = original_build.call(comp, data);
-
-            bindCardActions(comp);
-
-            return result;
-        };
-
-        comp.empty = function (status) {
-            comp._kp_empty = true;
-            updateRefreshLabel();
-
-            return original_empty.call(comp, status);
-        };
-
-        comp.create = function () {
-            active_comp = comp;
-            active_list_kind = kind;
-            comp._kp_built = false;
-            comp._kp_empty = false;
-
-            mountRefreshButton();
-            comp._kp_refresh_button = refresh_button;
-
-            full(kind, object, function (data) {
-                var results;
-                var first;
-
-                if (comp._kp_destroyed) return;
-
-                results = data && data.results ? data.results : [];
-                first = results.slice(0, 60);
-
-                prepareRender(first);
-
-                comp.build(apiResponse(first));
-
-                if (results.length > first.length) appendChunks(comp, results.slice(first.length));
-            }, function () {
-                if (!comp._kp_destroyed) comp.empty();
-            });
-        };
-
-        comp.nextPageReuest = function (object, resolve, reject) {
-            resolve(apiResponse(getCachedMovies(kind)));
-        };
+        });
 
         comp.refreshList = function () {
             manualRefresh(kind);
-        };
-
-        comp.destroy = function () {
-            comp._kp_destroyed = true;
-
-            if (active_comp === comp) active_comp = null;
-
-            if (comp._kp_refresh_button && comp._kp_refresh_button === refresh_button) {
-                unmountRefreshButton();
-            }
-
-            comp._kp_refresh_button = null;
-
-            if (original_destroy) original_destroy.call(comp);
         };
 
         return comp;
