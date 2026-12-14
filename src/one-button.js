@@ -6,7 +6,8 @@
  *
  * Перенесено в набор lampa-plagin; логика отбора сохранена. Правки набора:
  * встроено в установщик, настройки вынесены в «Мои плагины», по умолчанию
- * выключено, добавлены кэши разбора раздач и состояния сериала.
+ * выключено, добавлены кэши разбора раздач и состояния сериала, а также
+ * внешний запуск фильма/сериала по URL (см. README, «Запуск по ссылке»).
  */
 (function(){
     'use strict';
@@ -32,6 +33,7 @@
     var RE_DB = cyr('ДБ');
     var RE_RUS_SIGNAL = /Rus|Рус|MVO|AVO|Дубляж|\bDub\b/i;
     var RE_RUS_SHORT = cyr('ПМ|ЛМ|АП');
+    var RE_RU_SIGNAL = cyr('РУ|RU');
     var RE_CAM = /\b(CAM|CAMRip|HDCAM|TS|TSRip|HDTS|TeleSync|TC|Telecine)\b/i;
     var RE_DV = /Dolby Vision|DoVi|\bDV\b/i;
     var RE_HDR_OK = /HDR10|SDR/i;
@@ -165,6 +167,7 @@
             epTo = m[3] ? toInt(m[3]) : epFrom;
         }
 
+        if(!seasons.length && (m = title.match(/(\d{1,2})\s*[-–]\s*(\d{1,2})\s*сезон/i))) addRange(m[1], m[2]);
         if(!seasons.length && (m = title.match(/(\d{1,2})\s*сезон/i))) addRange(m[1]);
         if(!seasons.length && (m = title.match(/Сезон[ыа]?\s*:?\s*(\d{1,2})(?:\s*[-–]\s*(\d{1,2}))?/i))) addRange(m[1], m[2]);
         if(!seasons.length && (m = title.match(/Season\s*:?\s*(\d{1,2})(?:\s*[-–]\s*(\d{1,2}))?/i))) addRange(m[1], m[2]);
@@ -319,16 +322,26 @@
         var langUkr = hasLangField && item.languages.indexOf('ukr') >= 0;
         var audio = audioStreams(item);
         var ffRus = false;
-        for(i = 0; i < audio.length; i++) if(streamIsRus(audio[i])) ffRus = true;
+        var audioTagged = false;
+
+        for(i = 0; i < audio.length; i++){
+            var at = audio[i].tags || {};
+
+            if(at.language || at.title) audioTagged = true;
+            if(streamIsRus(audio[i])) ffRus = true;
+        }
+
+        var titleRus = RE_RUS_SIGNAL.test(title) || RE_RUS_SHORT.test(title) || RE_RU_SIGNAL.test(title);
 
         var hasRus;
-        if(hasLangField && !langRus) hasRus = false;
-        else if(audio.length && !ffRus) hasRus = false;
-        else hasRus = voices.length > 0 || langRus || ffRus || isDub || RE_RUS_SIGNAL.test(title) || RE_RUS_SHORT.test(title);
+        if(hasLangField && !langRus && !titleRus) hasRus = false;
+        else if(audio.length && !ffRus && audioTagged && !titleRus) hasRus = false;
+        else hasRus = voices.length > 0 || langRus || ffRus || isDub || titleRus;
 
         var ukrOnly = langUkr && !langRus;
 
-        var firstAudioRus = audio.length ? streamIsRus(audio[0]) : null;
+        var firstAudioTags = audio.length ? (audio[0].tags || {}) : {};
+        var firstAudioRus = audio.length ? ((firstAudioTags.language || firstAudioTags.title) ? streamIsRus(audio[0]) : null) : null;
 
         var ser = parseSeries(title, info);
 
@@ -670,6 +683,32 @@
         return window.Lampa && window.Lampa.Torserver;
     }
 
+    // fallback for names like «4.sezon» / «10.serya» that Lampa's parser misses
+    function fileEpisode(path){
+        var out = {season: null, episode: null};
+        var name = (path + '').split(/[\\/]/).pop();
+        var m = (path + '').match(/(?:^|[^0-9])(\d{1,2})[ ._\-]*(?:sezon|season|сезон)/i);
+
+        if(m) out.season = parseInt(m[1], 10);
+
+        m = name.match(/(?:^|[^0-9])(\d{1,3})[ ._\-]*(?:seriya|serya|seria|серия|серии)/i);
+        if(m) out.episode = parseInt(m[1], 10);
+
+        // leading number: "10. Женский доктор.avi"
+        if(!out.episode){
+            m = name.match(/^(\d{1,3})\.\s*/);
+            if(m) out.episode = parseInt(m[1], 10);
+        }
+
+        // bare trailing number: "4.sezon/10.avi" or "Show.10.avi"
+        if(!out.episode){
+            m = name.match(/(?:^|[ ._\-])(\d{1,3})\.(?:mkv|avi|mp4|m4v|mov|ts|m2ts|wmv)$/i);
+            if(m) out.episode = parseInt(m[1], 10);
+        }
+
+        return out;
+    }
+
     // video files with parsed season/episode: [{file, season, episode}]
     function listEpisodes(files, card){
         var vids = [];
@@ -689,6 +728,16 @@
 
             if(T && T.parse){
                 info = T.parse({movie: card, files: vids, filename: f.path_human || f.path, path: f.path}) || info;
+            }
+
+            var own = fileEpisode(f.path || f.path_human);
+
+            if(own.episode){
+                info.season = own.season;
+                info.episode = own.episode;
+            }
+            else if(own.season){
+                info.season = own.season;
             }
 
             out.push({file: f, season: info.season, episode: info.episode});
@@ -1142,7 +1191,11 @@
         qualityGroups: qualityGroups,
         voiceTier: voiceTier,
         sameTitle: sameTitle,
-        titleVerdict: titleVerdict
+        titleVerdict: titleVerdict,
+        launchParse: launchParse,
+        launchScore: launchScore,
+        launchCardYear: launchCardYear,
+        fileEpisode: fileEpisode
     };
 
     /* ======================================================================
@@ -1990,7 +2043,7 @@
             card: card,
             upFn: upFn || null,
             target: null,
-            base: (L().Torserver.url() || 'http://127.0.0.1:8090').replace(/\/+$/, ''),
+            base: ((L().Torserver && typeof L().Torserver.url == 'function' && L().Torserver.url()) || 'http://127.0.0.1:8090').replace(/\/+$/, ''),
             cancelled: false,
             timers: [],
             nets: [],
@@ -2039,6 +2092,348 @@
         }, function(){
             showError('Не получилось включить. Проверьте, что приставка подключена к интернету, и попробуйте позже.');
         }, 5000);
+    }
+
+    /* ---------- external launch (URL) ---------- */
+
+    var LAUNCH = null;
+
+    function launchParam(name){
+        var m = (location.search || '').match(new RegExp('[?&]' + name + '=([^&#]*)'));
+        if(!m) return '';
+
+        try{ return decodeURIComponent(m[1].replace(/\+/g, ' ')); }
+        catch(e){ return m[1]; }
+    }
+
+    function launchCardYear(card){
+        var d = (card && (card.release_date || card.first_air_date)) || '';
+        var y = parseInt((d + '').slice(0, 4), 10);
+
+        return y > 0 ? y : 0;
+    }
+
+    function launchScore(card, query, year){
+        var q = normTitle(query);
+        var names = [card && card.title, card && card.name, card && card.original_title, card && card.original_name];
+        var score = 0;
+        var i;
+
+        for(i = 0; i < names.length; i++){
+            var n = names[i] ? normTitle(names[i]) : '';
+
+            if(!n) continue;
+
+            if(n == q) score = Math.max(score, 40);
+            else if(q && (n.indexOf(q) >= 0 || q.indexOf(n) >= 0)) score = Math.max(score, 20);
+            else if(q && n.indexOf(q.split(' ')[0]) == 0) score = Math.max(score, 10);
+        }
+
+        var cy = launchCardYear(card);
+
+        if(year && cy){
+            if(Math.abs(cy - year) <= 1) score += 15;
+            else score -= 10;
+        }
+        else if(cy) score += 2;
+
+        score += Math.min((parseFloat(card && card.popularity) || 0) / 100, 2);
+
+        return score;
+    }
+
+    // ?onebtn=auto&query=...            - найти фильм/сериал и запустить
+    // ?onebtn=auto&card=ID&media=tv     - открыть карточку по ID и запустить
+    // &year=, &season=, &episode=       - уточнение
+    function launchParse(){
+        if(LAUNCH) return LAUNCH;
+
+        if(!/^(auto|play|1)$/i.test(launchParam('onebtn'))) return null;
+
+        var query = (launchParam('query') || launchParam('q') || '').replace(/^\s+|\s+$/g, '').slice(0, 120);
+        var cardId = (launchParam('card') || launchParam('id') || '').replace(/[^\w-]/g, '');
+        if(!query && !cardId) return null;
+
+        var media = launchParam('media').toLowerCase();
+        if(media != 'movie' && media != 'tv') media = '';
+
+        if(!media && /(^|\s)(сериал|сериала|сериалы|шоу)(\s|$)/i.test(query)) media = 'tv';
+        if(!media && /(^|\s)(фильм|фильма|фильмы)(\s|$)/i.test(query)) media = 'movie';
+
+        query = query.replace(/^(фильм|сериал|шоу)\s+/i, '').replace(/^\s+|\s+$/g, '');
+        if(!query && !cardId) return null;
+
+        var year = parseInt(launchParam('year'), 10) || 0;
+        var ym = query.match(/(?:^|\s)((?:19|20)\d{2})\s*$/);
+
+        if(ym){
+            var title = query.slice(0, ym.index).replace(/^\s+|\s+$/g, '');
+
+            if(title.length >= 2){
+                if(!year) year = parseInt(ym[1], 10);
+                query = title;
+            }
+        }
+
+        LAUNCH = {
+            query: query,
+            cardId: cardId,
+            media: media,
+            year: year,
+            season: parseInt(launchParam('season'), 10) || 0,
+            episode: parseInt(launchParam('episode'), 10) || 0,
+            expected: cardId,
+            played: false,
+            done: false,
+            timer: null
+        };
+
+        return LAUNCH;
+    }
+
+    function launchClean(){
+        try{
+            var search = (location.search || '').replace(/^\?/, '');
+            if(!search) return;
+
+            var keep = [];
+            var parts = search.split('&');
+            var drop = {onebtn: 1, query: 1, q: 1, year: 1, season: 1, episode: 1};
+
+            for(var i = 0; i < parts.length; i++){
+                var key = parts[i].split('=')[0];
+                if(key && !drop[key]) keep.push(parts[i]);
+            }
+
+            var url = location.pathname + (keep.length ? '?' + keep.join('&') : '') + (location.hash || '');
+            if(window.history && window.history.replaceState) window.history.replaceState(null, '', url);
+        }catch(e){}
+    }
+
+    function launchNotify(text){
+        try{
+            var msg = 'One Button: ' + String(text).replace(/[&<>"']/g, function(c){
+                return '&#' + c.charCodeAt(0) + ';';
+            });
+
+            if(L().Noty && L().Noty.show) L().Noty.show(msg);
+            else console.log(msg);
+        }catch(e){}
+    }
+
+    function launchFail(text){
+        var A = LAUNCH;
+
+        if(A){
+            A.done = true;
+            A.played = true;
+            if(A.timer){ clearTimeout(A.timer); A.timer = null; }
+        }
+
+        launchNotify(text);
+        launchClean();
+    }
+
+    function launchStart(card){
+        var A = LAUNCH;
+        if(!A || A.played || !card) return;
+
+        if(A.expected && String(card.id) != A.expected) return;
+
+        var tv = isSerialCard(card);
+        if(A.media && ((A.media == 'tv') != tv)) return;
+
+        if(flow){ launchFail('уже выполняется другой запуск'); return; }
+
+        A.played = true;
+        A.done = true;
+        if(A.timer){ clearTimeout(A.timer); A.timer = null; }
+
+        var target = null;
+        if(tv && A.season > 0) target = {season: A.season, episode: A.episode > 0 ? A.episode : 1};
+
+        launchNotify('запускаю ' + (card.title || card.name || ''));
+        launchClean();
+        start(card, target);
+    }
+
+    function launchCard(card){
+        var A = launchParse();
+        if(!A || A.played || !card) return;
+
+        if(A.expected && String(card.id) != A.expected) return;
+        if(A.media && ((A.media == 'tv') != isSerialCard(card))) return;
+
+        setTimeout(function(){ launchStart(card); }, 50);
+    }
+
+    function launchSearch(cb){
+        var A = LAUNCH;
+        var Api = L().Api;
+
+        if(!Api || typeof Api.search != 'function') return cb(null, '');
+
+        try{
+            Api.search({query: A.query}, function(res){
+                var list = [];
+                var i;
+
+                if(res && res.movie && res.movie.results){
+                    for(i = 0; i < res.movie.results.length; i++) list.push({card: res.movie.results[i], type: 'movie'});
+                }
+                if(res && res.tv && res.tv.results){
+                    for(i = 0; i < res.tv.results.length; i++) list.push({card: res.tv.results[i], type: 'tv'});
+                }
+
+                if(A.media){
+                    var filtered = [];
+                    for(i = 0; i < list.length; i++) if(list[i].type == A.media) filtered.push(list[i]);
+                    list = filtered;
+                }
+
+                var best = null;
+                var bestScore = -1;
+
+                for(i = 0; i < list.length; i++){
+                    var score = launchScore(list[i].card, A.query, A.year);
+                    if(score > bestScore){ best = list[i]; bestScore = score; }
+                }
+
+                cb(best ? best.card : null, best ? best.type : '');
+            });
+        }catch(e){ cb(null, ''); }
+    }
+
+    function launchFetchCard(id, method, cb){
+        var Api = L().Api;
+        if(!Api || typeof Api.full != 'function') return cb(null);
+
+        try{
+            Api.full({id: id, method: method, source: 'tmdb'}, function(data){
+                var card = data && data.movie;
+
+                if(card){
+                    card.source = card.source || 'tmdb';
+                    cb(card);
+                }
+                else cb(null);
+            }, function(){ cb(null); });
+        }catch(e){ cb(null); }
+    }
+
+    function launchFetchAny(id, media, cb){
+        if(media){
+            launchFetchCard(id, media, function(card){
+                if(card) return cb(card);
+                launchFetchCard(id, media == 'tv' ? 'movie' : 'tv', cb);
+            });
+            return;
+        }
+
+        launchFetchCard(id, 'movie', function(card){
+            if(card) return cb(card);
+            launchFetchCard(id, 'tv', cb);
+        });
+    }
+
+    function launchOpen(card){
+        var A = LAUNCH;
+        if(!A || A.played || !card) return;
+
+        card.source = card.source || 'tmdb';
+
+        try{
+            var l = L();
+
+            if(l.Router && typeof l.Router.call == 'function'){
+                l.Router.call('full', card);
+            }
+            else if(l.Activity && typeof l.Activity.push == 'function'){
+                l.Activity.push({
+                    url: '',
+                    component: 'full',
+                    id: card.id,
+                    method: isSerialCard(card) ? 'tv' : 'movie',
+                    card: card,
+                    source: card.source,
+                    page: 1
+                });
+            }
+            else{
+                launchStart(card);
+                return;
+            }
+        }catch(e){
+            launchStart(card);
+            return;
+        }
+
+        if(A.timer){ clearTimeout(A.timer); A.timer = null; }
+
+        A.timer = setTimeout(function(){
+            if(!A.played){
+                launchNotify('карточка не открылась, запускаю сразу');
+                launchStart(card);
+            }
+        }, 3500);
+    }
+
+    function launchInit(){
+        var A = launchParse();
+        if(!A || A.played || A.done) return;
+
+        var S = L().Storage;
+        if(!S.field('onebtn_enabled') || !S.field('parser_use')){
+            launchFail('плагин выключен или не включён парсер');
+            return;
+        }
+
+        if(A.cardId){
+            if(A.timer){ clearTimeout(A.timer); A.timer = null; }
+
+            A.timer = setTimeout(function(){
+                if(A.played) return;
+
+                launchFetchAny(A.cardId, A.media, function(card){
+                    if(A.played) return;
+
+                    if(!card){ launchFail('не нашёл карточку ' + A.cardId); return; }
+
+                    A.expected = String(card.id);
+                    A.media = isSerialCard(card) ? 'tv' : 'movie';
+                    launchStart(card);
+                });
+            }, 2500);
+
+            return;
+        }
+
+        if(!L().Api || typeof L().Api.search != 'function'){
+            launchFail('в этой версии Лампы нет поиска');
+            return;
+        }
+
+        if(A.timer){ clearTimeout(A.timer); A.timer = null; }
+
+        A.timer = setTimeout(function(){
+            if(!A.played) launchFail('поиск не ответил');
+        }, 15000);
+
+        setTimeout(function(){
+            if(A.played || A.done) return;
+
+            launchSearch(function(card, type){
+                if(A.played || A.done) return;
+
+                if(A.timer){ clearTimeout(A.timer); A.timer = null; }
+
+                if(!card){ launchFail('не нашёл «' + A.query + '»'); return; }
+
+                A.expected = String(card.id);
+                A.media = type || A.media;
+                launchOpen(card);
+            });
+        }, 0);
     }
 
     /* ---------- button ---------- */
@@ -2091,6 +2486,8 @@
         });
 
         container.prepend(btn);
+
+        try{ launchCard(card); }catch(err){}
 
         setTimeout(function(){
             try{
@@ -2201,6 +2598,8 @@
                 if(e && e.target === 'timeline') seriesCacheClear();
             });
         }catch(err){}
+
+        try{ launchInit(); }catch(err){}
     }
 
     function boot(){
