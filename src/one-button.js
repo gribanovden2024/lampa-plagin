@@ -2643,6 +2643,7 @@
                     var cmd = null;
                     try{ cmd = JSON.parse(xhr.responseText); }catch(e){}
 
+                    dbg('poll200 cmd=' + (cmd ? 'yes' : 'no'));
                     if(cmd){
                         AGENT_BACKOFF = 3000;
                         try{ launchCommand(cmd); }catch(err){}
@@ -2658,6 +2659,7 @@
                     finish(50);
                 }
                 else{
+                    dbg('pollerr ' + xhr.status);
                     var wait = AGENT_BACKOFF;
                     AGENT_BACKOFF = Math.min(AGENT_BACKOFF * 2, 30000);
                     finish(wait);
@@ -2684,6 +2686,7 @@
     function agentStart(){
         if(AGENT_STARTED) return;
         AGENT_STARTED = true;
+        dbg('agentStart url=' + agentBaseUrl());
         agentSchedule(300);
     }
 
@@ -2848,6 +2851,7 @@
     function init(){
         if(INITED) return;
         INITED = true;
+        dbg('init ready=' + !!window.appready);
 
         addCss();
         addSettings();
