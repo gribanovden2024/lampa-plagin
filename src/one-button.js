@@ -2410,6 +2410,27 @@
                 launchFail('не дождался карточки ' + A.cardId);
             }, 40000);
 
+            function minimalCard(){
+                var tv = A.media === 'tv';
+                var title = A.title || A.query || '';
+                var original = A.originalTitle || title;
+                var card = {
+                    id: A.cardId,
+                    source: 'tmdb',
+                    popularity: 0
+                };
+                if(tv){
+                    card.name = title;
+                    card.original_name = original;
+                    card.first_air_date = A.year ? (A.year + '-01-01') : '';
+                } else {
+                    card.title = title;
+                    card.original_title = original;
+                    card.release_date = A.year ? (A.year + '-01-01') : '';
+                }
+                return card;
+            }
+
             function tryFetchCard(attempt){
                 if(A.played || LAUNCH !== A) return;
 
@@ -2422,12 +2443,18 @@
                     settled = true;
                     if(A.played || LAUNCH !== A) return;
                     nextAttempt();
-                }, 4500);
+                }, 9000);
 
                 function nextAttempt(){
                     if(A.played || LAUNCH !== A) return;
-                    if(attempt < 4){
+                    if(attempt < 1){
                         A.timer = setTimeout(function(){ tryFetchCard(attempt + 1); }, 1500);
+                    } else if(A.title || A.query){
+                        // Полная карточка не пришла (например, Лампа ещё
+                        // догружает API после холодного старта) — запускаем
+                        // по минимальной карточке из команды агента.
+                        A.expected = String(A.cardId);
+                        launchStart(minimalCard());
                     } else {
                         launchFail('не нашёл карточку ' + A.cardId);
                     }
@@ -2519,6 +2546,8 @@
             query: query,
             cardId: cardId,
             media: media,
+            title: (cmd.title || query || '').replace(/^\s+|\s+$/g, '').slice(0, 160),
+            originalTitle: (cmd.original || cmd.original_title || cmd.title || query || '').replace(/^\s+|\s+$/g, '').slice(0, 160),
             year: parseInt(cmd.year, 10) || 0,
             season: parseInt(cmd.season, 10) || 0,
             episode: parseInt(cmd.episode, 10) || 0,
