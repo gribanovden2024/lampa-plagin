@@ -2190,6 +2190,8 @@
             played: false,
             done: false,
             timer: null,
+            guard: null,
+            startedAt: now(),
             fromUrl: true
         };
 
@@ -2235,6 +2237,7 @@
             A.done = true;
             A.played = true;
             if(A.timer){ clearTimeout(A.timer); A.timer = null; }
+            if(A.guard){ clearTimeout(A.guard); A.guard = null; }
         }
 
         launchNotify(text);
@@ -2255,6 +2258,7 @@
         A.played = true;
         A.done = true;
         if(A.timer){ clearTimeout(A.timer); A.timer = null; }
+        if(A.guard){ clearTimeout(A.guard); A.guard = null; }
 
         var target = null;
         if(tv && A.season > 0) target = {season: A.season, episode: A.episode > 0 ? A.episode : 1};
@@ -2397,9 +2401,17 @@
 
         if(A.cardId){
             if(A.timer){ clearTimeout(A.timer); A.timer = null; }
+            if(A.guard){ clearTimeout(A.guard); A.guard = null; }
+
+            // Если карточка так и не пришла (холодный старт / сеть / API),
+            // освобождаем LAUNCH, чтобы следующие команды не блокировались.
+            A.guard = setTimeout(function(){
+                if(A.played || LAUNCH !== A) return;
+                launchFail('не дождался карточки ' + A.cardId);
+            }, 15000);
 
             // Для URL ждём инициализацию страницы Лампы; команда от агента
-            // приходит, когда Lampa уже готова (плагин запущен).
+            // приходит после app ready — даём Лампе немного времени на API.
             A.timer = setTimeout(function(){
                 if(A.played) return;
 
@@ -2412,7 +2424,7 @@
                     A.media = isSerialCard(card) ? 'tv' : 'movie';
                     launchStart(card);
                 });
-            }, A.fromUrl ? 2500 : 0);
+            }, A.fromUrl ? 2500 : 700);
 
             return;
         }
@@ -2457,8 +2469,16 @@
         if(!cmd || typeof cmd != 'object') return;
 
         if(LAUNCH && !LAUNCH.done){
-            launchNotify('уже выполняется другой запуск');
-            return;
+            // Зависший запуск (например, API не ответил) не должен навсегда
+            // блокировать новые команды.
+            var age = LAUNCH.startedAt ? (now() - LAUNCH.startedAt) : 0;
+            if(age < 25000){
+                launchNotify('уже выполняется другой запуск');
+                return;
+            }
+            LAUNCH.done = true;
+            if(LAUNCH.timer){ clearTimeout(LAUNCH.timer); LAUNCH.timer = null; }
+            if(LAUNCH.guard){ clearTimeout(LAUNCH.guard); LAUNCH.guard = null; }
         }
 
         var query = (cmd.query || cmd.q || '').replace(/^\s+|\s+$/g, '').slice(0, 120);
@@ -2479,6 +2499,8 @@
             played: false,
             done: false,
             timer: null,
+            guard: null,
+            startedAt: now(),
             fromUrl: false
         };
 
