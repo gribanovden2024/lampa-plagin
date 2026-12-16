@@ -761,6 +761,10 @@ try {
         if (!Lampa.Storage.get('kinopoisk_add_to_favorites', false)) return;
 
         try {
+            // Наше собственное добавление в «Позже» не должно запускать
+            // обратную синхронизацию в «Буду смотреть».
+            if (item.kinopoisk_id) later_ignore[kpKey(item)] = Date.now();
+
             Lampa.Favorite.add('wath', item, 100);
         } catch (e) {
             log('Favorite add error', e);
@@ -1867,6 +1871,9 @@ try {
     // добавления в историю и из-за серии одинаковых событий Лампы.
     var history_ignore = {};
     var history_sync_at = {};
+    // Обратная синхронизация «Позже» Лампы -> «Буду смотреть» Кинопоиска.
+    var later_ignore = {};
+    var later_sync_at = {};
 
     // Личные оценки пользователя на Кинопоиске: { kinopoisk_id: 1..10 }.
     var RATINGS_STORAGE = 'kinopoisk_user_ratings';
@@ -1918,6 +1925,73 @@ try {
         // Мутаций до трех подряд, поэтому таймаут больше, чем у списков.
         var handled = jsonRequest('POST', proxy, payload, params.timeout, function (request_error, data) {
             if (request_error) callback(request_error, data || {});
+            else done(data);
+        });
+
+        if (handled) return;
+
+        if (network.quiet) network.quiet(proxy, done, failed, payload, params);
+        else network.silent(proxy, done, failed, payload, params);
+    }
+
+    // Добавление фильма в «Буду смотреть» (из списка «Позже» Лампы).
+    function requestPlanned(movieId, callback) {
+        var proxy = getProxyUrl();
+        var payload = {
+            oauth: Lampa.Storage.get('kinopoisk_access_token', ''),
+            action: 'planned',
+            movieId: String(movieId)
+        };
+        var proxy_key = Lampa.Storage.get('kinopoisk_proxy_key', '');
+        var params = { type: 'post', timeout: 40000 };
+
+        if (proxy_key) payload.key = proxy_key;
+
+        function done(data) {
+            callback(null, data || {});
+        }
+
+        function failed(error) {
+            callback(error || { status: 0 });
+        }
+
+        var handled = jsonRequest('POST', proxy, payload, params.timeout, function (request_error, data) {
+            if (request_error) callback(request_error, data || {});
+            else done(data);
+        });
+
+        if (handled) return;
+
+        if (network.quiet) network.quiet(proxy, done, failed, payload, params);
+        else network.silent(proxy, done, failed, payload, params);
+    }
+
+    // Обратный поиск kinopoisk_id по TMDB-id через alloha (через прокси).
+    function requestAllohaTmdb(tmdb, callback) {
+        var proxy = getProxyUrl();
+        var payload = { allohaTmdb: String(tmdb) };
+        var proxy_key = Lampa.Storage.get('kinopoisk_proxy_key', '');
+        var params = { type: 'post', timeout: 20000 };
+
+        if (proxy_key) payload.key = proxy_key;
+
+        if (!proxy) {
+            callback('');
+            return;
+        }
+
+        function done(data) {
+            var kp = data && data.status === 'success' && data.data ? String(data.data.id_kp || '') : '';
+
+            callback(/^\d{1,12}$/.test(kp) ? kp : '');
+        }
+
+        function failed() {
+            callback('');
+        }
+
+        var handled = jsonRequest('POST', proxy, payload, params.timeout, function (request_error, data) {
+            if (request_error) failed();
             else done(data);
         });
 
@@ -2278,6 +2352,81 @@ try {
         }
 
         return '';
+    }
+
+    // Обратная связь: фильм добавили в список «Позже» Лампы — добавляем его
+    // в «Буду смотреть» на Кинопоиске. kinopoisk_id обычно уже есть в карточке
+    // (CUB и карточки плагина); иначе ищем по TMDB-id через alloha.
+    function addPlannedToKinopoisk(kp) {
+        var now = Date.now();
+
+        if (!kp) return;
+        if (later_ignore[kp] && now - later_ignore[kp] < 30000) return;
+        if (findPlannedByKp(kp)) return;
+        if (later_sync_at[kp] && now - later_sync_at[kp] < 5000) return;
+
+        later_sync_at[kp] = now;
+
+        requestPlanned(kp, function (error, data) {
+            var meta = data && data.meta;
+
+            if (error) {
+                log('Planned add error', error);
+                return;
+            }
+
+            if (!meta || meta.action !== 'planned') {
+                log('Planned add unsupported proxy');
+                return;
+            }
+
+            if (!meta.ok) {
+                log('Planned add failed', meta.message);
+                notify(meta.message ? 'Кинопоиск: ' + meta.message : 'Кинопоиск не добавил фильм в «Буду смотреть»');
+                return;
+            }
+
+            resetListSync(LIST_PLANNED);
+            notify('Кинопоиск: добавлено в «Буду смотреть»');
+        });
+    }
+
+    function syncLaterToKinopoisk(card) {
+        var kp;
+        var now;
+        var tmdbKey;
+
+        if (!card) return;
+        if (String(Lampa.Storage.get('kinopoisk_enabled', false)) !== 'true') return;
+        if (!Lampa.Storage.get('kinopoisk_access_token', '')) return;
+        if (!getProxyUrl()) return;
+
+        kp = card.kinopoisk_id ? String(card.kinopoisk_id) : (card.kp_id ? String(card.kp_id) : '');
+        if (!kp && card.id) kp = findKpByTmdb(card.id);
+
+        if (kp) {
+            addPlannedToKinopoisk(kp);
+            return;
+        }
+
+        if (!card.id) return;
+
+        now = Date.now();
+        tmdbKey = 'tmdb:' + card.id;
+
+        if (later_sync_at[tmdbKey] && now - later_sync_at[tmdbKey] < 5000) return;
+
+        later_sync_at[tmdbKey] = now;
+
+        requestAllohaTmdb(card.id, function (found) {
+            if (!found) {
+                log('Kp id not found for tmdb', card.id);
+                notify('Кинопоиск: не удалось найти фильм для «Буду смотреть»');
+                return;
+            }
+
+            addPlannedToKinopoisk(found);
+        });
     }
 
     // Обратная связь: фильм добавили в историю Лампы (вручную или после
@@ -3114,10 +3263,11 @@ try {
         // после просмотра) отмечает его просмотренным на Кинопоиске.
         if (Lampa.Listener && typeof Lampa.Listener.follow === 'function') {
             Lampa.Listener.follow('state:changed', function (e) {
-                if (!e || e.target !== 'favorite' || e.type !== 'history') return;
+                if (!e || e.target !== 'favorite') return;
                 if (e.method !== 'add' && e.method !== 'added') return;
 
-                syncHistoryToKinopoisk(e.card);
+                if (e.type === 'history') syncHistoryToKinopoisk(e.card);
+                else if (e.type === 'wath') syncLaterToKinopoisk(e.card);
             });
         }
 

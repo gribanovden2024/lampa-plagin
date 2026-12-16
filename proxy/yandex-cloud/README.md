@@ -123,6 +123,30 @@ curl https://functions.yandexcloud.net/<id> -X POST \
  "meta": {"version": 9, "action": "rate", "ok": true, "vote": true, "rate": 8, "message": ""}}
 ```
 
+### Добавить в «Буду смотреть»
+
+```json
+{"oauth": "...", "action": "planned", "movieId": 435}
+```
+
+Добавляет фильм в «Буду смотреть» мутацией `MovieSetPlannedToWatch`; после
+успешного действия двигается ревизия кэша списков. Используется при добавлении
+фильма в список «Позже» Лампы.
+
+```json
+{"data": {"movieId": 435},
+ "meta": {"version": 9, "action": "planned", "ok": true, "planned": true, "message": ""}}
+```
+
+### Поиск kinopoisk_id по TMDB-id
+
+```json
+{"allohaTmdb": "68724"}
+```
+
+Прокси запрашивает alloha `?tmdb=68724` и возвращает её ответ (в `data.id_kp`
+лежит kinopoisk_id) — для карточек Лампы без поля `kinopoisk_id`.
+
 ### Личные оценки
 
 ```json

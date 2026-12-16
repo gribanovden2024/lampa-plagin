@@ -14,8 +14,10 @@
  * Что нового в версии 9:
  *  - действие { action: "rate", movieId, rate }: оценка 1-10 или «без оценки» (0)
  *    для фильма, уже отмеченного просмотренным, без повторного изменения списков;
- *  - действия watched и rate сбрасывают ревизию, поэтому кэш оценок (ratings) тоже
- *    считается недействительным после изменения оценки.
+ *  - действие { action: "planned", movieId }: добавить фильм в «Буду смотреть»;
+ *  - allohaTmdb в теле запроса: обратный поиск kinopoisk_id по TMDB-id через alloha;
+ *  - действия watched, rate и planned сбрасывают ревизию, поэтому кэш оценок (ratings)
+ *    и списков считается недействительным после изменений.
  *
  * Что нового в версии 8:
  *  - действие { action: "watched", movieId, rate }: фильм убирается из «Буду смотреть»,
@@ -94,6 +96,23 @@ const SET_WATCHED_MUTATION = `mutation MovieSetWatched($movieId: Long!) {
           __typename
         }
         status
+        __typename
+      }
+      __typename
+    }
+    __typename
+  }
+}`;
+
+const ADD_PLANNED_MUTATION = `mutation MovieSetPlannedToWatch($movieId: Long!) {
+  movie {
+    plannedToWatch {
+      set(input: {movieId: $movieId}) {
+        status
+        error {
+          message
+          __typename
+        }
         __typename
       }
       __typename
@@ -679,18 +698,20 @@ async function resolveKpId(oauth, tokenHash, ctx) {    const key = await cacheKe
     return { kpId: value, payload: null };
 }
 
-async function handleAlloha(kp, ctx) {
-    if (!/^\d{1,12}$/.test(kp)) {
-        return fail('invalid kinopoisk id', 400);
+async function handleAlloha(value, ctx, field) {
+    field = field === 'tmdb' ? 'tmdb' : 'kp';
+
+    if (!/^\d{1,12}$/.test(value)) {
+        return fail(field === 'kp' ? 'invalid kinopoisk id' : 'invalid tmdb id', 400);
     }
 
-    const lookupKey = await cacheKey(['alloha', kp]);
+    const lookupKey = await cacheKey(['alloha', field, value]);
     const cached = await cacheGet(lookupKey);
 
     if (cached) return reply(cached, 200);
 
     const response = await fetch(
-        ALLOHA_URL + '?token=' + ALLOHA_TOKEN + '&kp=' + encodeURIComponent(kp),
+        ALLOHA_URL + '?token=' + ALLOHA_TOKEN + '&' + field + '=' + encodeURIComponent(value),
         {
             method: 'GET',
             headers: {
@@ -913,6 +934,50 @@ async function handleRateAction(body, oauth, tokenHash, kpId, ctx) {
     }, 200);
 }
 
+/**
+ * Действие "planned": добавить фильм в «Буду смотреть» (реакция PLANNED_TO_WATCH).
+ * Используется, когда фильм добавляют в список «Позже» Лампы.
+ */
+async function handlePlannedAction(body, oauth, tokenHash, kpId, ctx) {
+    const rawId = String(body.movieId || '').trim();
+
+    if (!/^\d{1,12}$/.test(rawId)) {
+        return fail('invalid movie id', 400);
+    }
+
+    const movieId = Number(rawId);
+    let plannedOk = false;
+    let message = '';
+
+    try {
+        const planned = await runMutation(
+            'MovieSetPlannedToWatch',
+            ADD_PLANNED_MUTATION,
+            { movieId: movieId },
+            oauth,
+            ['data', 'movie', 'plannedToWatch', 'set']
+        );
+
+        plannedOk = planned.ok;
+        if (!plannedOk) message = planned.message;
+    } catch (e) {
+        message = 'Кинопоиск: ' + (e && e.message ? e.message : 'ошибка сети');
+    }
+
+    if (plannedOk && kpId) await bumpListRevision(tokenHash, kpId, ctx);
+
+    return reply({
+        data: { movieId: movieId },
+        meta: {
+            version: 9,
+            action: 'planned',
+            ok: plannedOk,
+            planned: plannedOk,
+            message: plannedOk ? '' : (message || 'Кинопоиск не добавил фильм в «Буду смотреть»')
+        }
+    }, 200);
+}
+
 module.exports = {
     async fetch(request, env, ctx) {
         if (request.method === 'OPTIONS') {
@@ -962,10 +1027,13 @@ module.exports = {
         // alloha идёт через прокси: браузерные блокировщики рекламы
         // не режут api.alloha.tv. На Yandex Cloud серверного кэша нет.
         const allohaKp = String(body.alloha || '').trim();
+        const allohaTmdb = String(body.allohaTmdb || '').trim();
 
-        if (allohaKp) {
+        if (allohaKp || allohaTmdb) {
             try {
-                return await handleAlloha(allohaKp, ctx);
+                return allohaKp
+                    ? await handleAlloha(allohaKp, ctx, 'kp')
+                    : await handleAlloha(allohaTmdb, ctx, 'tmdb');
             } catch (e) {
                 return fail('alloha request failed: ' + (e && e.message ? e.message : 'unknown error'), 502);
             }
@@ -994,6 +1062,20 @@ module.exports = {
             }
 
             return handleWatchedReaction(body, oauth, tokenHash, kpId, ctx);
+        }
+
+        // Добавление фильма в «Буду смотреть» (обратная синхронизация «Позже»).
+        if (action === 'planned') {
+            let kpId = '';
+
+            try {
+                const resolved = await resolveKpId(oauth, tokenHash, ctx);
+                kpId = resolved.kpId || '';
+            } catch (e) {
+                // без kpId фильм добавится, но кэш списков не сбросится
+            }
+
+            return handlePlannedAction(body, oauth, tokenHash, kpId, ctx);
         }
 
         // Изменение только оценки у фильма из «Просмотрено».
