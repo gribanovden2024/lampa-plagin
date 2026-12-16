@@ -11,6 +11,12 @@
  *  - токен нигде не логируется;
  *  - необязательный ключ PROXY_KEY, чтобы прокси не использовали посторонние.
  *
+ * Что нового в версии 9:
+ *  - действие { action: "rate", movieId, rate }: оценка 1-10 или «без оценки» (0)
+ *    для фильма, уже отмеченного просмотренным, без повторного изменения списков;
+ *  - действия watched и rate сбрасывают ревизию, поэтому кэш оценок (ratings) тоже
+ *    считается недействительным после изменения оценки.
+ *
  * Что нового в версии 8:
  *  - действие { action: "watched", movieId, rate }: фильм убирается из «Буду смотреть»,
  *    отмечается просмотренным и получает оценку 1-10 (0 - без оценки);
@@ -100,6 +106,23 @@ const SET_VOTE_MUTATION = `mutation MovieSetVote($movieId: Long!, $rate: Int!) {
   movie {
     vote {
       set(input: {movieId: $movieId, rate: $rate}) {
+        error {
+          message
+          __typename
+        }
+        status
+        __typename
+      }
+      __typename
+    }
+    __typename
+  }
+}`;
+
+const REMOVE_VOTE_MUTATION = `mutation MovieRemoveVote($movieId: Long!) {
+  movie {
+    vote {
+      remove(input: {movieId: $movieId}) {
         error {
           message
           __typename
@@ -322,7 +345,7 @@ function toPluginShape(items, total, extra) {
             }
         },
         meta: {
-            version: 8,
+            version: 9,
             // плагин проверяет это поле, чтобы старый прокси не подсунул
             // в «Просмотрено» список «Буду смотреть»
             list: extra.list === 'watched' ? 'watched' : extra.list === 'votes' ? 'votes' : 'planned',
@@ -784,7 +807,7 @@ async function handleWatchedReaction(body, oauth, tokenHash, kpId, ctx) {
         return reply({
             data: { movieId: movieId },
             meta: {
-                version: 8,
+                version: 9,
                 action: 'watched',
                 ok: false,
                 watched: false,
@@ -818,7 +841,7 @@ async function handleWatchedReaction(body, oauth, tokenHash, kpId, ctx) {
     return reply({
         data: { movieId: movieId, rate: rate },
         meta: {
-            version: 8,
+            version: 9,
             action: 'watched',
             ok: true,
             partial: rate > 0 && !voteOk,
@@ -826,6 +849,66 @@ async function handleWatchedReaction(body, oauth, tokenHash, kpId, ctx) {
             vote: voteOk,
             planned_removed: plannedRemoved,
             message: message
+        }
+    }, 200);
+}
+
+/**
+ * Действие "rate": изменить только оценку фильма, уже отмеченного просмотренным.
+ * Списки не трогаем, чтобы не менять порядок «Просмотрено» и историю.
+ * rate=0 снимает оценку мутацией MovieRemoveVote.
+ */
+async function handleRateAction(body, oauth, tokenHash, kpId, ctx) {
+    const rawId = String(body.movieId || '').trim();
+
+    if (!/^\d{1,12}$/.test(rawId)) {
+        return fail('invalid movie id', 400);
+    }
+
+    const movieId = Number(rawId);
+    let rate = parseInt(body.rate, 10);
+
+    if (!Number.isFinite(rate) || rate < 0) rate = 0;
+    if (rate > 10) rate = 10;
+
+    let voteOk = false;
+    let message = '';
+
+    try {
+        const vote = rate > 0
+            ? await runMutation(
+                'MovieSetVote',
+                SET_VOTE_MUTATION,
+                { movieId: movieId, rate: rate },
+                oauth,
+                ['data', 'movie', 'vote', 'set']
+            )
+            : await runMutation(
+                'MovieRemoveVote',
+                REMOVE_VOTE_MUTATION,
+                { movieId: movieId },
+                oauth,
+                ['data', 'movie', 'vote', 'remove']
+            );
+
+        voteOk = vote.ok;
+        if (!voteOk) message = vote.message;
+    } catch (e) {
+        message = 'Кинопоиск: ' + (e && e.message ? e.message : 'ошибка сети');
+    }
+
+    // Оценка входит в кэш ratings, поэтому после изменения двигаем ревизию.
+    if (voteOk && kpId) await bumpListRevision(tokenHash, kpId, ctx);
+
+    return reply({
+        data: { movieId: movieId, rate: rate },
+        meta: {
+            version: 9,
+            action: 'rate',
+            ok: voteOk,
+            vote: voteOk,
+            rate: rate,
+            message: voteOk ? '' : (message || 'Кинопоиск не сохранил оценку')
         }
     }, 200);
 }
@@ -841,7 +924,7 @@ module.exports = {
         if (url.pathname === '/health') {
             return reply({
                 ok: true,
-                version: 8,
+                version: 9,
                 has_key: Boolean(env.PROXY_KEY),
                 cache: CACHE_ENABLED
             });
@@ -913,6 +996,20 @@ module.exports = {
             return handleWatchedReaction(body, oauth, tokenHash, kpId, ctx);
         }
 
+        // Изменение только оценки у фильма из «Просмотрено».
+        if (action === 'rate') {
+            let kpId = '';
+
+            try {
+                const resolved = await resolveKpId(oauth, tokenHash, ctx);
+                kpId = resolved.kpId || '';
+            } catch (e) {
+                // без kpId оценка сохранится, но кэш оценок не сбросится
+            }
+
+            return handleRateAction(body, oauth, tokenHash, kpId, ctx);
+        }
+
         // Личные оценки пользователя: карта kinopoisk_id -> 1..10.
         if (action === 'ratings') {
             try {
@@ -927,7 +1024,8 @@ module.exports = {
                 }
 
                 const kpId = resolved.kpId;
-                const ratingsKey = await cacheKey(['ratings', tokenHash, kpId]);
+                const revision = await listRevision(tokenHash, kpId);
+                const ratingsKey = await cacheKey(['ratings', tokenHash, kpId, revision]);
 
                 if (!fresh) {
                     const cached = await cacheGet(ratingsKey);
@@ -958,7 +1056,7 @@ module.exports = {
                 const response = {
                     data: { ratings: ratings },
                     meta: {
-                        version: 8,
+                        version: 9,
                         action: 'ratings',
                         ok: true,
                         count: Object.keys(ratings).length,

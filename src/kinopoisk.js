@@ -2,7 +2,8 @@
  * Кинопоиск — «Буду смотреть» и «Просмотрено»
  * регистрирует: компоненты kinopoisk и kinopoisk_watched, раздел настроек kinopoisk_settings, кнопки в левом меню
  * примечание: по умолчанию выключен; списки показываются из кэша, TMDB-идентификаторы догружаются в фоне; OAuth-токен уходит только в собственный прокси (Yandex Cloud);
- *            долгое нажатие на карточку в «Буду смотреть» отмечает фильм просмотренным с оценкой (нужен прокси v8)
+ *            долгое нажатие на карточку в «Буду смотреть» отмечает фильм просмотренным с оценкой (нужен прокси v8),
+ *            а в «Просмотрено» ставит или меняет оценку (нужен прокси v9)
  * ======================================================================== */
 
 try {
@@ -1026,6 +1027,8 @@ try {
         }
 
         updateUserVote(card);
+
+        return true;
     }
 
     function enrichItem(item) {
@@ -1924,6 +1927,39 @@ try {
         else network.silent(proxy, done, failed, payload, params);
     }
 
+    // Изменение только оценки у фильма из «Просмотрено» (без переноса списков).
+    function requestRate(movieId, rate, callback) {
+        var proxy = getProxyUrl();
+        var payload = {
+            oauth: Lampa.Storage.get('kinopoisk_access_token', ''),
+            action: 'rate',
+            movieId: String(movieId),
+            rate: Number(rate) || 0
+        };
+        var proxy_key = Lampa.Storage.get('kinopoisk_proxy_key', '');
+        var params = { type: 'post', timeout: 40000 };
+
+        if (proxy_key) payload.key = proxy_key;
+
+        function done(data) {
+            callback(null, data || {});
+        }
+
+        function failed(error) {
+            callback(error || { status: 0 });
+        }
+
+        var handled = jsonRequest('POST', proxy, payload, params.timeout, function (request_error, data) {
+            if (request_error) callback(request_error, data || {});
+            else done(data);
+        });
+
+        if (handled) return;
+
+        if (network.quiet) network.quiet(proxy, done, failed, payload, params);
+        else network.silent(proxy, done, failed, payload, params);
+    }
+
     function getUserRatings() {
         var map = Lampa.Storage.get(RATINGS_STORAGE, {});
         var result = {};
@@ -1959,6 +1995,20 @@ try {
 
         map = getUserRatings();
         map[String(kp)] = Number(rate);
+
+        saveUserRatings(map);
+    }
+
+    function forgetUserRating(kp) {
+        var map;
+
+        if (!kp) return;
+
+        map = getUserRatings();
+
+        if (!map.hasOwnProperty(String(kp))) return;
+
+        delete map[String(kp)];
 
         saveUserRatings(map);
     }
@@ -2311,6 +2361,93 @@ try {
         refreshActive();
     }
 
+    function applyUserRating(item, rate) {
+        var key = kpKey(item);
+        var kind;
+
+        if (!key) return;
+
+        kind = itemKind(item);
+
+        if (rate) {
+            item._kp_user_rating = rate;
+            rememberUserRating(key, rate);
+        } else {
+            delete item._kp_user_rating;
+            forgetUserRating(key);
+        }
+
+        Lampa.Storage.set(listConf(kind).storage, getCachedMovies(kind));
+
+        if (!updateCardVisual(item)) refreshActive();
+    }
+
+    function markRated(item, rate) {
+        var key = kpKey(item);
+
+        if (reaction_busy) {
+            say('Кинопоиск: подождите, сохраняем');
+            return;
+        }
+
+        if (!key) {
+            say('Кинопоиск: не удалось определить id фильма');
+            return;
+        }
+
+        if (!Lampa.Storage.get('kinopoisk_access_token', '')) {
+            say('Кинопоиск: сначала войдите в аккаунт');
+            return;
+        }
+
+        if (!getProxyUrl()) {
+            say('Кинопоиск: не задан адрес прокси (Настройки - Кинопоиск)');
+            return;
+        }
+
+        reaction_busy = true;
+
+        say('Кинопоиск: сохраняем…');
+
+        try {
+            requestRate(key, rate, callback);
+        } catch (e) {
+            reaction_busy = false;
+            say('Кинопоиск: не удалось отправить запрос');
+            log('Rate request failed', e);
+        }
+
+        function callback(error, data) {
+            var meta = data && data.meta;
+
+            reaction_busy = false;
+
+            if (error) {
+                say(reactionErrorText(error));
+                return;
+            }
+
+            // Старый прокси не знает action "rate" и вернет ошибку/список.
+            if (!meta || meta.action !== 'rate') {
+                say('Оценка: обновите прокси до версии 9');
+                return;
+            }
+
+            if (!meta.ok) {
+                say(meta.message ? 'Кинопоиск: ' + meta.message : 'Кинопоиск не сохранил оценку');
+                return;
+            }
+
+            applyUserRating(item, rate);
+
+            if (rate) {
+                say('Оценка ' + rate);
+            } else {
+                say('Оценка снята');
+            }
+        }
+    }
+
     function markWatched(item, rate) {
         var key = kpKey(item);
 
@@ -2407,7 +2544,9 @@ try {
     }
 
     function openRatingMenu(item) {
+        var kind = itemKind(item);
         var title = item && (item.title || item.name) ? (item.title || item.name) : 'Фильм';
+        var current = Number(item && item._kp_user_rating) || 0;
 
         if (!Lampa.Select || typeof Lampa.Select.show !== 'function') {
             say('Кинопоиск: выбор оценки недоступен в этой версии Лампы');
@@ -2415,18 +2554,43 @@ try {
         }
 
         Lampa.Select.show({
-            title: 'Просмотрено: ' + title,
-            items: ratingItems(Number(item && item._kp_user_rating) || 0),
+            title: (kind === LIST_WATCHED ? 'Оценка: ' : 'Просмотрено: ') + title,
+            items: ratingItems(current),
             onSelect: function (element) {
+                var value = Number(element.value) || 0;
+
                 toggleContent();
-                markWatched(item, Number(element.value) || 0);
+
+                if (kind === LIST_WATCHED) {
+                    if (!value && !current) return;
+                    markRated(item, value);
+                } else {
+                    markWatched(item, value);
+                }
             },
             onBack: toggleContent
         });
     }
 
     function makeCardMenu(data) {
+        var kind = itemKind(data);
+
         return function () {
+            if (kind === LIST_WATCHED) {
+                var current = Number(data._kp_user_rating) || 0;
+
+                return [{
+                    title: current ? 'Изменить оценку' : 'Поставить оценку',
+                    subtitle: current ? 'Текущая оценка Кинопоиска: ' + current : 'Оценка на Кинопоиске',
+                    onSelect: function () {
+                        // Даем меню закрыться до открытия выбора оценки.
+                        setTimeout(function () {
+                            openRatingMenu(data);
+                        }, 50);
+                    }
+                }];
+            }
+
             return [{
                 title: 'Просмотрено',
                 subtitle: 'Переместить в «Просмотрено» и поставить оценку',
@@ -2444,7 +2608,6 @@ try {
         if (!card || !data) return;
 
         if (card._kp_actions_bound) return;
-        if (itemKind(data) !== LIST_PLANNED) return;
 
         card._kp_actions_bound = true;
 
