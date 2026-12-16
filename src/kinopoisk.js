@@ -1705,6 +1705,7 @@ try {
         }
 
         updateRefreshState(true);
+        syncUserRatings(true);
         syncFull(kind, { fresh: true, manual: true });
     }
 
@@ -1900,7 +1901,7 @@ try {
         saveUserRatings(map);
     }
 
-    function requestRatings(callback) {
+    function requestRatings(callback, fresh) {
         var proxy = getProxyUrl();
         var payload = {
             oauth: Lampa.Storage.get('kinopoisk_access_token', ''),
@@ -1910,6 +1911,7 @@ try {
         var params = { type: 'post', timeout: 60000 };
 
         if (proxy_key) payload.key = proxy_key;
+        if (fresh) payload.fresh = true;
 
         function done(data) {
             callback(null, data || {});
@@ -2022,7 +2024,7 @@ try {
 
             saveUserRatings(ratings);
             applyUserRatings(true);
-        });
+        }, !!force);
     }
 
     // Добавляем фильм в закладку «История» Лампы. Если TMDB-id ещё не
@@ -2379,8 +2381,6 @@ try {
     function bindCard(card, data) {
         if (!card || !data) return;
 
-        updateUserVote(card);
-
         if (card._kp_actions_bound) return;
         if (itemKind(data) !== LIST_PLANNED) return;
 
@@ -2431,6 +2431,8 @@ try {
                 mountRefreshButton();
                 comp._kp_refresh_button = refresh_button;
 
+                syncUserRatings(false);
+
                 full(kind, object, function (data) {
                     var results;
                     var first;
@@ -2465,6 +2467,11 @@ try {
                 bindCard(card, element);
 
                 card.use({
+                    // Карточка получает html только в onCreate (после события
+                    // instance), поэтому бейдж личной оценки рисуем здесь.
+                    onCreate: function () {
+                        updateUserVote(card);
+                    },
                     onEnter: function () {
                         openCard(card.data, object);
                     },
