@@ -262,8 +262,11 @@ try {
             if (!item.name) item.name = title.localized || title.original || item.title || '';
             if (!item.original_name) item.original_name = title.original || '';
             if (!item.first_air_date && item.release_date) item.first_air_date = item.release_date;
-        } else if (!item.title) {
-            item.title = title.localized || title.original || item.name || '';
+        } else {
+            if (!item.title) item.title = title.localized || title.original || item.name || '';
+            // Заполняем и для старых записей кэша: без оригинального названия
+            // поиск в TMDB мог не находить фильм с другим русским названием.
+            if (!item.original_title) item.original_title = title.original || '';
         }
     }
 
@@ -564,22 +567,36 @@ try {
         return true;
     }
 
+    function isSeriesTmdbResult(result) {
+        if (!result) return false;
+        if (result.media_type === 'tv') return true;
+        if (result.media_type === 'movie') return false;
+
+        return !!result.name && !result.title;
+    }
+
     function applyTmdbResult(item, result) {
-        var series = !!item._kp_series || (!!result.name && !result.title);
+        var series = isSeriesTmdbResult(result);
 
         item.id = result.id;
         item.source = 'tmdb';
 
         if (series) {
             item._kp_series = true;
-            item.name = result.name || result.title || item.name || '';
-            item.original_name = result.original_name || result.original_title || item.original_name || '';
-            item.first_air_date = result.first_air_date || item.first_air_date || '';
-            item.release_date = item.release_date || item.first_air_date;
+            item.name = result.name || result.title || item.name || item.title || '';
+            item.original_name = result.original_name || result.original_title || item.original_name || item.original_title || '';
+            item.first_air_date = result.first_air_date || result.release_date || item.first_air_date || '';
+            item.release_date = item.first_air_date || item.release_date || '';
+            delete item.title;
+            delete item.original_title;
         } else {
-            item.title = result.title || item.title || '';
-            item.original_title = result.original_title || item.original_title || '';
-            item.release_date = result.release_date || item.release_date || '';
+            delete item._kp_series;
+            item.title = result.title || result.name || item.title || item.name || '';
+            item.original_title = result.original_title || result.original_name || item.original_title || item.original_name || '';
+            item.release_date = result.release_date || result.first_air_date || item.release_date || '';
+            delete item.name;
+            delete item.original_name;
+            delete item.first_air_date;
         }
 
         // Абсолютный URL: не зависим от TMDB-прокси Лампы, который может
@@ -651,12 +668,51 @@ try {
         var localized = item.title || item.name || '';
         var original = item.original_title || item.original_name || '';
         var queries = [];
+        var seen = {};
 
-        // Локализованное название ищем с годом. Оригинальное — без года:
+        function addQuery(query, queryYear, querySeries) {
+            var key;
+
+            if (!query) return;
+
+            key = (querySeries ? 'tv' : 'movie') + '|' + query + '|' + (queryYear || '');
+
+            if (seen[key]) return;
+
+            seen[key] = true;
+            queries.push({ query: query, year: queryYear || '', series: querySeries });
+        }
+
+        // Сначала ищем в том типе, который указал Кинопоиск.
+        // Локализованное название — с годом, оригинальное — без года:
         // у Кинопоиска и TMDB годы выхода часто расходятся (например,
         // «Жена и Пёс» есть в TMDB только как «Wife & Dog», 2027).
-        if (localized) queries.push({ query: localized, year: year });
-        if (original && original !== localized) queries.push({ query: original, year: '' });
+        if (localized) {
+            addQuery(localized, year, series);
+        }
+
+        if (original && original !== localized) {
+            addQuery(original, '', series);
+        }
+
+        if (localized) {
+            // Год на Кинопоиске мог не совпасть с TMDB — пробуем без него.
+            addQuery(localized, '', series);
+        }
+
+        // Иногда Кинопоиск считает фильм сериалом (или наоборот) —
+        // проверяем и второй тип TMDB.
+        if (original && original !== localized) {
+            addQuery(original, '', !series);
+        }
+
+        if (localized) {
+            addQuery(localized, '', !series);
+        }
+
+        if (original && original === localized) {
+            addQuery(original, '', !series);
+        }
 
         if (!queries.length) {
             done(false);
@@ -673,12 +729,12 @@ try {
             }
 
             entry = queries[index];
-            url = tmdbBase() + '/3/search/' + (series ? 'tv' : 'movie') +
+            url = tmdbBase() + '/3/search/' + (entry.series ? 'tv' : 'movie') +
                 '?query=' + encodeURIComponent(entry.query) +
                 '&api_key=' + TMDB_API_KEY + '&language=ru';
 
             if (entry.year) {
-                url += (series ? '&first_air_date_year=' : '&year=') + encodeURIComponent(entry.year);
+                url += (entry.series ? '&first_air_date_year=' : '&year=') + encodeURIComponent(entry.year);
             }
 
             requestGet(url, function (data) {
@@ -973,7 +1029,7 @@ try {
     }
 
     function enrichItem(item) {
-        if (!item || !item._kp_pending || item.id) return;
+        if (!item || item.id) return;
 
         enqueue(item, true);
     }
@@ -1003,7 +1059,7 @@ try {
         var movies = getCachedMovies(kind);
 
         for (var i = 0; i < movies.length; i++) {
-            if (movies[i] && movies[i]._kp_pending && !movies[i].id) enqueue(movies[i], false);
+            if (movies[i] && !movies[i].id) enqueue(movies[i], false);
         }
 
         pumpEnrichment();
@@ -1016,7 +1072,7 @@ try {
 
             if (!key) continue;
 
-            if (!item._kp_pending || item.id) {
+            if (item.id) {
                 delete enrich_queued[key];
                 continue;
             }
@@ -1469,11 +1525,15 @@ try {
             serveWaiters();
 
             if (error) {
+                // Даже если полный список не пришёл, карточки с первой
+                // страницы уже на экране — запускаем им догрузку id TMDB.
+                startEnrichment(kind);
                 notify(proxyMessage(error));
                 return;
             }
 
             if (!page || page.unsupported) {
+                startEnrichment(kind);
                 notify(page && page.unsupported
                     ? 'Просмотрено: обновите прокси до версии 7'
                     : (graphqlMessage(data) || 'Не удалось обновить список'));
@@ -1558,6 +1618,8 @@ try {
             if (page && page.items && page.items.length) {
                 result = mergeList(kind, page.items, false);
                 serve(apiResponse(result.movies));
+                // Не ждём полного списка: карточки с первого экрана уже видны.
+                startEnrichment(kind);
             } else {
                 serve(apiResponse(getCachedMovies(kind)));
             }
@@ -2397,7 +2459,7 @@ try {
     function openCard(element, object) {
         if (!element) return;
 
-        if (element._kp_pending && !element.id) {
+        if (!element.id) {
             Lampa.Noty.show('Кинопоиск: фильм ещё загружается, подождите пару секунд');
             enrichItem(element);
             return;
@@ -3163,9 +3225,26 @@ try {
             onChange: () => {
                 enrich_queue = [];
                 enrich_queued = {};
+
+                // Отменяем отложенные сохранения старых списков.
+                Object.keys(save_timers).forEach(function (kind) {
+                    if (save_timers[kind]) clearTimeout(save_timers[kind]);
+                    save_timers[kind] = null;
+                });
+
                 eachList(function (conf) {
                     clearListCache(conf.kind);
                 });
+
+                // Сбрасываем и остальные кэши плагина: оценки, признак
+                // перенесённых в историю и состояние текущих синхронизаций.
+                Lampa.Storage.set(RATINGS_STORAGE, {});
+                Lampa.Storage.set(RATINGS_SYNC, 0);
+                Lampa.Storage.set('kinopoisk_watched_seen', {});
+                Lampa.Storage.set(WATCHED_SEEN_VERSION, 2);
+                sync_states = {};
+
+                refreshActive();
                 Lampa.Noty.show('Кэш Кинопоиска очищен');
             }
         });
