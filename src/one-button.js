@@ -2607,11 +2607,13 @@
 
     function agentPoll(){
         AGENT_TIMER = null;
+        dbg('poll start enabled=' + agentEnabled());
 
         // Опрашиваем агента всегда, когда включён приём команд: на холодном
         // старте настройки Лампы могут быть ещё не готовы, а проверка
         // onebtn_enabled/parser_use всё равно выполняется в runLaunch.
         if(!agentEnabled()){
+            dbg('poll disabled');
             agentSchedule(5000);
             return;
         }
@@ -2677,8 +2679,10 @@
             };
 
             xhr.send();
+            dbg('poll sent');
         }
         catch(err){
+            dbg('poll exc ' + err);
             finish(AGENT_BACKOFF);
         }
     }
