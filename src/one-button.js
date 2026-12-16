@@ -2820,20 +2820,37 @@
     }
 
     var BOOT_TRIES = 0;
+    var BOOT_APP_FOLLOW = false;
 
     function boot(){
+        if(INITED) return;
+
         if(!window.Lampa || !window.Lampa.Listener){
             // Плагин мог загрузиться раньше, чем Лампа создала Listener
-            // (холодный старт): пробуем ещё несколько секунд, а не молча
-            // выходим навсегда.
-            if(!window.Lampa && BOOT_TRIES++ < 60) setTimeout(boot, 500);
+            // (холодный старт): ждём готовности, а не выходим навсегда.
+            if(BOOT_TRIES++ < 120) setTimeout(boot, 500);
             return;
         }
 
-        if(window.appready) init();
-        else L().Listener.follow('app', function(e){
-            if(e.type == 'ready') init();
-        });
+        if(window.appready){
+            init();
+            return;
+        }
+
+        if(!BOOT_APP_FOLLOW){
+            BOOT_APP_FOLLOW = true;
+            try{
+                L().Listener.follow('app', function(e){
+                    if(e.type == 'ready') init();
+                });
+            }
+            catch(e){
+                BOOT_APP_FOLLOW = false;
+            }
+        }
+
+        // Страховка: событие app ready могло прийти до подписки.
+        if(BOOT_TRIES++ < 120) setTimeout(boot, 500);
     }
 
     boot();
