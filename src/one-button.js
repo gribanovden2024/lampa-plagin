@@ -2240,7 +2240,6 @@
             if(A.guard){ clearTimeout(A.guard); A.guard = null; }
         }
 
-        dbg('FAIL: ' + text);
         launchNotify(text);
         launchClean();
     }
@@ -2256,7 +2255,6 @@
 
         if(flow){ launchFail('уже выполняется другой запуск'); return; }
 
-        dbg('launchStart ' + (card.title || card.name || card.id));
         A.played = true;
         A.done = true;
         if(A.timer){ clearTimeout(A.timer); A.timer = null; }
@@ -2396,7 +2394,6 @@
         if(!A || A.played || A.done) return;
 
         var S = L().Storage;
-        dbg('runLaunch card=' + A.cardId + ' onebtn=' + S.field('onebtn_enabled') + ' parser=' + S.field('parser_use'));
         if(!S.field('onebtn_enabled') || !S.field('parser_use')){
             launchFail('плагин выключен или не включён парсер');
             return;
@@ -2438,14 +2435,12 @@
                 if(A.played || LAUNCH !== A) return;
 
                 var settled = false;
-                dbg('fetch' + attempt + ' ' + A.cardId);
                 // Даже если Api.full вообще не вызовет callback (запрос
                 // подвис до инициализации Android-моста Лампы), попытка
                 // завершается по таймауту и повторяется.
                 var attemptTimer = setTimeout(function(){
                     if(settled) return;
                     settled = true;
-                    dbg('timeout' + attempt);
                     if(A.played || LAUNCH !== A) return;
                     nextAttempt();
                 }, 9000);
@@ -2459,7 +2454,6 @@
                         // догружает API после холодного старта) — запускаем
                         // по минимальной карточке из команды агента.
                         A.expected = String(A.cardId);
-                        dbg('minimal card');
                         launchStart(minimalCard());
                     } else {
                         launchFail('не нашёл карточку ' + A.cardId);
@@ -2469,7 +2463,6 @@
                 launchFetchAny(A.cardId, A.media, function(card){
                     if(settled) return;
                     settled = true;
-                    dbg('cb' + attempt + ' card=' + (card ? card.id : 'null'));
                     clearTimeout(attemptTimer);
                     if(A.played || LAUNCH !== A) return;
 
@@ -2524,21 +2517,6 @@
         runLaunch(A);
     }
 
-    var DBG_TEXT = '';
-    function dbg(text){
-        try{
-            DBG_TEXT += (DBG_TEXT ? '\n' : '') + text;
-            var el = document.getElementById('onebtn-dbg');
-            if(!el){
-                el = document.createElement('div');
-                el.id = 'onebtn-dbg';
-                el.style.cssText = 'position:fixed;left:8px;top:70px;z-index:9999999;background:rgba(0,0,0,0.85);color:#0f0;font:14px monospace;padding:6px 8px;white-space:pre;max-width:96%;pointer-events:none;';
-                document.body.appendChild(el);
-            }
-            el.textContent = DBG_TEXT.slice(-1800);
-        }catch(e){}
-    }
-
     // Команда от TV Agent (облако Алисы → очередь → агент → локальный HTTP):
     // {card?, query?, media?, year?, season?, episode?, title?}
     function launchCommand(cmd){
@@ -2583,7 +2561,6 @@
         };
 
         LAUNCH = A;
-        dbg('cmd card=' + cardId + ' title=' + A.title + ' media=' + media);
         launchNotify('команда: ' + (cardId ? (cmd.title || cardId) : query));
         runLaunch(A);
     }
@@ -2607,13 +2584,11 @@
 
     function agentPoll(){
         AGENT_TIMER = null;
-        dbg('poll start enabled=' + agentEnabled());
 
         // Опрашиваем агента всегда, когда включён приём команд: на холодном
         // старте настройки Лампы могут быть ещё не готовы, а проверка
         // onebtn_enabled/parser_use всё равно выполняется в runLaunch.
         if(!agentEnabled()){
-            dbg('poll disabled');
             agentSchedule(5000);
             return;
         }
@@ -2645,7 +2620,6 @@
                     var cmd = null;
                     try{ cmd = JSON.parse(xhr.responseText); }catch(e){}
 
-                    dbg('poll200 cmd=' + (cmd ? 'yes' : 'no'));
                     if(cmd){
                         AGENT_BACKOFF = 3000;
                         try{ launchCommand(cmd); }catch(err){}
@@ -2661,7 +2635,6 @@
                     finish(50);
                 }
                 else{
-                    dbg('pollerr ' + xhr.status);
                     var wait = AGENT_BACKOFF;
                     AGENT_BACKOFF = Math.min(AGENT_BACKOFF * 2, 30000);
                     finish(wait);
@@ -2679,10 +2652,8 @@
             };
 
             xhr.send();
-            dbg('poll sent');
         }
         catch(err){
-            dbg('poll exc ' + err);
             finish(AGENT_BACKOFF);
         }
     }
@@ -2690,7 +2661,6 @@
     function agentStart(){
         if(AGENT_STARTED) return;
         AGENT_STARTED = true;
-        dbg('agentStart url=' + agentBaseUrl());
         agentSchedule(300);
     }
 
@@ -2855,7 +2825,6 @@
     function init(){
         if(INITED) return;
         INITED = true;
-        dbg('init ready=' + !!window.appready);
 
         addCss();
         addSettings();
