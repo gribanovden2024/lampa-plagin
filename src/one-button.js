@@ -2408,22 +2408,38 @@
             A.guard = setTimeout(function(){
                 if(A.played || LAUNCH !== A) return;
                 launchFail('не дождался карточки ' + A.cardId);
-            }, 20000);
+            }, 40000);
 
             function tryFetchCard(attempt){
                 if(A.played || LAUNCH !== A) return;
 
+                var settled = false;
+                // Даже если Api.full вообще не вызовет callback (запрос
+                // подвис до инициализации Android-моста Лампы), попытка
+                // завершается по таймауту и повторяется.
+                var attemptTimer = setTimeout(function(){
+                    if(settled) return;
+                    settled = true;
+                    if(A.played || LAUNCH !== A) return;
+                    nextAttempt();
+                }, 4500);
+
+                function nextAttempt(){
+                    if(A.played || LAUNCH !== A) return;
+                    if(attempt < 4){
+                        A.timer = setTimeout(function(){ tryFetchCard(attempt + 1); }, 1500);
+                    } else {
+                        launchFail('не нашёл карточку ' + A.cardId);
+                    }
+                }
+
                 launchFetchAny(A.cardId, A.media, function(card){
+                    if(settled) return;
+                    settled = true;
+                    clearTimeout(attemptTimer);
                     if(A.played || LAUNCH !== A) return;
 
-                    if(!card){
-                        if(attempt < 2){
-                            A.timer = setTimeout(function(){ tryFetchCard(attempt + 1); }, 1500);
-                            return;
-                        }
-                        launchFail('не нашёл карточку ' + A.cardId);
-                        return;
-                    }
+                    if(!card){ nextAttempt(); return; }
 
                     A.expected = String(card.id);
                     A.media = isSerialCard(card) ? 'tv' : 'movie';
@@ -2433,8 +2449,8 @@
 
             // Для URL ждём инициализацию страницы Лампы; команда от агента
             // приходит после app ready — на холодном старте Android-мост
-            // Лампы дописывает TMDB-адреса через ~1 с после load, поэтому
-            // первому запросу карточки даём время и повторяем при сбое.
+            // Лампы дописывает TMDB-адреса через несколько секунд, поэтому
+            // запрос карточки повторяется до готовности Лампы.
             A.timer = setTimeout(function(){ tryFetchCard(0); }, A.fromUrl ? 2500 : 2000);
 
             return;
