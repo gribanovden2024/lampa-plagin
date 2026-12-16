@@ -2094,9 +2094,13 @@
         }, 5000);
     }
 
-    /* ---------- external launch (URL) ---------- */
+    /* ---------- external launch (URL & TV agent) ---------- */
 
     var LAUNCH = null;
+    var AGENT_TIMER = null;
+    var AGENT_XHR = null;
+    var AGENT_STARTED = false;
+    var AGENT_BACKOFF = 3000;
 
     function launchParam(name){
         var m = (location.search || '').match(new RegExp('[?&]' + name + '=([^&#]*)'));
@@ -2185,13 +2189,16 @@
             expected: cardId,
             played: false,
             done: false,
-            timer: null
+            timer: null,
+            fromUrl: true
         };
 
         return LAUNCH;
     }
 
     function launchClean(){
+        if(!LAUNCH || !LAUNCH.fromUrl) return;
+
         try{
             var search = (location.search || '').replace(/^\?/, '');
             if(!search) return;
@@ -2378,8 +2385,8 @@
         }, 3500);
     }
 
-    function launchInit(){
-        var A = launchParse();
+    // Запуск по уже собранному описанию (из URL или от агента ТВ).
+    function runLaunch(A){
         if(!A || A.played || A.done) return;
 
         var S = L().Storage;
@@ -2391,6 +2398,8 @@
         if(A.cardId){
             if(A.timer){ clearTimeout(A.timer); A.timer = null; }
 
+            // Для URL ждём инициализацию страницы Лампы; команда от агента
+            // приходит, когда Lampa уже готова (плагин запущен).
             A.timer = setTimeout(function(){
                 if(A.played) return;
 
@@ -2403,7 +2412,7 @@
                     A.media = isSerialCard(card) ? 'tv' : 'movie';
                     launchStart(card);
                 });
-            }, 2500);
+            }, A.fromUrl ? 2500 : 0);
 
             return;
         }
@@ -2434,6 +2443,145 @@
                 launchOpen(card);
             });
         }, 0);
+    }
+
+    function launchInit(){
+        var A = launchParse();
+        if(!A || A.played || A.done) return;
+        runLaunch(A);
+    }
+
+    // Команда от TV Agent (облако Алисы → очередь → агент → локальный HTTP):
+    // {card?, query?, media?, year?, season?, episode?, title?}
+    function launchCommand(cmd){
+        if(!cmd || typeof cmd != 'object') return;
+
+        if(LAUNCH && !LAUNCH.done){
+            launchNotify('уже выполняется другой запуск');
+            return;
+        }
+
+        var query = (cmd.query || cmd.q || '').replace(/^\s+|\s+$/g, '').slice(0, 120);
+        var cardId = (cmd.card === undefined || cmd.card === null ? '' : cmd.card + '').replace(/[^\w-]/g, '');
+        if(!query && !cardId){ launchNotify('пустая команда'); return; }
+
+        var media = (cmd.media || '').toLowerCase();
+        if(media != 'movie' && media != 'tv') media = '';
+
+        var A = {
+            query: query,
+            cardId: cardId,
+            media: media,
+            year: parseInt(cmd.year, 10) || 0,
+            season: parseInt(cmd.season, 10) || 0,
+            episode: parseInt(cmd.episode, 10) || 0,
+            expected: cardId,
+            played: false,
+            done: false,
+            timer: null,
+            fromUrl: false
+        };
+
+        LAUNCH = A;
+        launchNotify('команда: ' + (cardId ? (cmd.title || cardId) : query));
+        runLaunch(A);
+    }
+
+    /* ---------- TV Agent polling ---------- */
+
+    function agentBaseUrl(){
+        var url = L().Storage.field('onebtn_agent_url') || 'http://127.0.0.1:17572';
+        return (url + '').replace(/^\s+|\s+$/g, '').replace(/\/+$/, '') || 'http://127.0.0.1:17572';
+    }
+
+    function agentEnabled(){
+        var v = L().Storage.get('onebtn_agent', true);
+        return v !== false && v !== 'false';
+    }
+
+    function agentSchedule(delay){
+        if(AGENT_TIMER) clearTimeout(AGENT_TIMER);
+        AGENT_TIMER = setTimeout(agentPoll, delay);
+    }
+
+    function agentPoll(){
+        AGENT_TIMER = null;
+
+        var S = L().Storage;
+        if(!S.field('onebtn_enabled') || !agentEnabled()){
+            agentSchedule(5000);
+            return;
+        }
+
+        if(typeof XMLHttpRequest == 'undefined'){
+            agentSchedule(10000);
+            return;
+        }
+
+        var xhr = new XMLHttpRequest();
+        var finished = false;
+        AGENT_XHR = xhr;
+
+        function finish(delay){
+            if(finished) return;
+            finished = true;
+            if(AGENT_XHR === xhr) AGENT_XHR = null;
+            agentSchedule(delay);
+        }
+
+        try{
+            xhr.open('GET', agentBaseUrl() + '/next?wait=20', true);
+            xhr.timeout = 25000;
+
+            xhr.onreadystatechange = function(){
+                if(xhr.readyState !== 4 || finished) return;
+
+                if(xhr.status === 200 && xhr.responseText){
+                    var cmd = null;
+                    try{ cmd = JSON.parse(xhr.responseText); }catch(e){}
+
+                    if(cmd){
+                        AGENT_BACKOFF = 3000;
+                        try{ launchCommand(cmd); }catch(err){}
+                        finish(200);
+                    }
+                    else{
+                        finish(1000);
+                    }
+                }
+                else if(xhr.status === 204){
+                    // long poll истёк без команды — сразу слушаем дальше
+                    AGENT_BACKOFF = 3000;
+                    finish(50);
+                }
+                else{
+                    var wait = AGENT_BACKOFF;
+                    AGENT_BACKOFF = Math.min(AGENT_BACKOFF * 2, 30000);
+                    finish(wait);
+                }
+            };
+
+            xhr.onerror = function(){
+                var wait = AGENT_BACKOFF;
+                AGENT_BACKOFF = Math.min(AGENT_BACKOFF * 2, 30000);
+                finish(wait);
+            };
+
+            xhr.ontimeout = function(){
+                finish(500);
+            };
+
+            xhr.send();
+        }
+        catch(err){
+            finish(AGENT_BACKOFF);
+        }
+    }
+
+    function agentStart(){
+        if(AGENT_STARTED) return;
+        AGENT_STARTED = true;
+        agentSchedule(300);
     }
 
     /* ---------- button ---------- */
@@ -2578,6 +2726,18 @@
                 description: 'Если выбранного качества нет, берётся ближайшее доступное'
             }
         });
+
+        A.addParam({
+            component: 'onebtn',
+            param: {name: 'onebtn_agent', type: 'trigger', default: true},
+            field: {name: 'Команды от агента ТВ', description: 'Принимать команды запуска фильма/сериала от TV Agent на 127.0.0.1:17572'}
+        });
+
+        A.addParam({
+            component: 'onebtn',
+            param: {name: 'onebtn_agent_url', type: 'input', values: '', default: 'http://127.0.0.1:17572'},
+            field: {name: 'Адрес агента ТВ', description: 'Локальный HTTP-адрес агента для приёма команд'}
+        });
     }
 
     function init(){
@@ -2600,6 +2760,7 @@
         }catch(err){}
 
         try{ launchInit(); }catch(err){}
+        try{ agentStart(); }catch(err){}
     }
 
     function boot(){
