@@ -756,21 +756,6 @@ try {
         tryQuery(0);
     }
 
-    function maybeFavorite(item) {
-        if (!isFutureDate(item.release_date || item.first_air_date)) return;
-        if (!Lampa.Storage.get('kinopoisk_add_to_favorites', false)) return;
-
-        try {
-            // Наше собственное добавление в «Позже» не должно запускать
-            // обратную синхронизацию в «Буду смотреть».
-            if (item.kinopoisk_id) later_ignore[kpKey(item)] = Date.now();
-
-            Lampa.Favorite.add('wath', item, 100);
-        } catch (e) {
-            log('Favorite add error', e);
-        }
-    }
-
     function jsonRequest(method, url, body, timeout, callback) {
         var fetch_fn = typeof fetch === 'function' ? fetch : (window.fetch || null);
         var Abort = typeof AbortController === 'function' ? AbortController : (window.AbortController || null);
@@ -948,9 +933,9 @@ try {
             if (ok) {
                 saveSoon(itemKind(item));
                 updateCardVisual(item);
-                maybeFavorite(item);
 
                 if (item._kp_history_pending) addToHistory(item);
+                if (item._kp_later_pending) addToLater(item);
 
                 log('Enriched', item.kinopoisk_id, item.id);
             } else {
@@ -1295,6 +1280,7 @@ try {
             stop();
 
             if (kind === LIST_WATCHED) syncWatchedToHistory();
+            else if (kind === LIST_PLANNED) syncPlannedToLater();
 
             if (refresh_after) setTimeout(refreshActive, 80);
         }
@@ -1554,6 +1540,7 @@ try {
             mergeList(kind, page.items, complete);
 
             if (kind === LIST_WATCHED) syncWatchedToHistory();
+            else if (kind === LIST_PLANNED) syncPlannedToLater();
 
             if (complete) {
                 state.auto_resume_count = 0;
@@ -1871,9 +1858,11 @@ try {
     // добавления в историю и из-за серии одинаковых событий Лампы.
     var history_ignore = {};
     var history_sync_at = {};
+    var history_syncing = false;
     // Обратная синхронизация «Позже» Лампы -> «Буду смотреть» Кинопоиска.
     var later_ignore = {};
     var later_sync_at = {};
+    var later_syncing = false;
 
     // Личные оценки пользователя на Кинопоиске: { kinopoisk_id: 1..10 }.
     var RATINGS_STORAGE = 'kinopoisk_user_ratings';
@@ -2213,6 +2202,25 @@ try {
         }, !!force);
     }
 
+    function favoriteIdMap(type) {
+        var result = {};
+        var cards = [];
+
+        try {
+            if (Lampa.Favorite && typeof Lampa.Favorite.get === 'function') {
+                cards = Lampa.Favorite.get({ type: type }) || [];
+            }
+        } catch (e) {
+            log('Favorite get error', e);
+        }
+
+        cards.forEach(function (card) {
+            if (card && card.id != null) result[String(card.id)] = 1;
+        });
+
+        return result;
+    }
+
     // Добавляем фильм в закладку «История» Лампы. Если TMDB-id ещё не
     // догрузился, откладываем до завершения обогащения — Favorite.add
     // опирается на card.id.
@@ -2235,6 +2243,34 @@ try {
         } catch (e) {
             log('History add error', e);
         }
+    }
+
+    // Добавляем фильм из «Буду смотреть» в закладку «Позже» Лампы.
+    function addToLater(item) {
+        if (!item) return;
+        if (!item.id) {
+            item._kp_later_pending = true;
+            return;
+        }
+
+        delete item._kp_later_pending;
+
+        var kp = kpKey(item);
+        if (kp) later_ignore[kp] = Date.now();
+
+        try {
+            if (Lampa.Favorite && typeof Lampa.Favorite.add === 'function') {
+                Lampa.Favorite.add('wath', item);
+            }
+        } catch (e) {
+            log('Later add error', e);
+        }
+    }
+
+    function laterSyncEnabled() {
+        var value = Lampa.Storage.get('kinopoisk_add_to_favorites', true);
+
+        return !(value === false || value === 'false' || value === 0 || value === '0');
     }
 
     function getWatchedSeen() {
@@ -2284,29 +2320,45 @@ try {
     }
 
     function syncWatchedToHistory() {
-        var movies = getCachedMovies(LIST_WATCHED);
+        var movies;
         var seen;
+        var existing;
         var pending = [];
-        var i;
-        var item;
-        var kp;
 
+        if (history_syncing) return;
+
+        movies = getCachedMovies(LIST_WATCHED);
         if (!movies.length) return;
 
         ensureWatchedSeenVersion();
 
         seen = getWatchedSeen();
+        existing = favoriteIdMap('history');
 
-        for (i = 0; i < movies.length; i++) {
-            item = movies[i];
-            kp = kpKey(item);
+        movies.forEach(function (item) {
+            var kp = kpKey(item);
 
-            if (!kp || seen[kp]) continue;
+            if (!kp) return;
+
+            // Сверяемся с фактическим содержимым закладок Лампы, а не только
+            // со служебной картой: если история Лампы потеряла записи, фильмы
+            // из «Просмотрено» добавятся снова.
+            if (item.id != null && existing[String(item.id)]) {
+                if (!seen[kp]) seen[kp] = 1;
+                return;
+            }
 
             pending.push(item);
+        });
+
+        if (!pending.length) {
+            saveWatchedSeen(seen);
+            return;
         }
 
-        if (!pending.length) return;
+        history_syncing = true;
+        // Добавляем от старых к новым, чтобы свежие оказались сверху истории.
+        pending.reverse();
 
         // Добавляем порциями, чтобы сотни записей не подвесили Лампу.
         (function step() {
@@ -2322,6 +2374,46 @@ try {
             saveWatchedSeen(seen);
 
             if (pending.length) setTimeout(step, 60);
+            else history_syncing = false;
+        })();
+    }
+
+    // Переносим «Буду смотреть» Кинопоиска в список «Позже» Лампы.
+    function syncPlannedToLater() {
+        var movies;
+        var existing;
+        var pending = [];
+
+        if (later_syncing) return;
+        if (String(Lampa.Storage.get('kinopoisk_enabled', false)) !== 'true') return;
+        if (!laterSyncEnabled()) return;
+
+        movies = getCachedMovies(LIST_PLANNED);
+        if (!movies.length) return;
+
+        existing = favoriteIdMap('wath');
+
+        movies.forEach(function (item) {
+            if (!item) return;
+            if (item.id != null && existing[String(item.id)]) return;
+
+            pending.push(item);
+        });
+
+        if (!pending.length) return;
+
+        later_syncing = true;
+        pending.reverse();
+
+        (function step() {
+            var chunk = pending.splice(0, 20);
+
+            chunk.forEach(function (item) {
+                addToLater(item);
+            });
+
+            if (pending.length) setTimeout(step, 80);
+            else later_syncing = false;
         })();
     }
 
@@ -3632,13 +3724,16 @@ try {
             param: {
                 name: 'kinopoisk_add_to_favorites',
                 type: 'trigger',
-                default: false
+                default: true
             },
             field: {
-                name: 'Добавлять в Избранное',
-                description: 'Будущие, еще не вышедшие релизы добавляются в список Позже'
+                name: 'Добавлять «Буду смотреть» в «Позже»',
+                description: 'Фильмы из «Буду смотреть» Кинопоиска добавляются в список «Позже» Лампы'
+            },
+            onChange: function () {
+                syncPlannedToLater();
             }
-        })        
+        })
         Lampa.SettingsApi.addParam({
             component: 'kinopoisk_settings',
             param: {
