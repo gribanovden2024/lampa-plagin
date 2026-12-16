@@ -2240,6 +2240,7 @@
             if(A.guard){ clearTimeout(A.guard); A.guard = null; }
         }
 
+        dbg('FAIL: ' + text);
         launchNotify(text);
         launchClean();
     }
@@ -2255,6 +2256,7 @@
 
         if(flow){ launchFail('уже выполняется другой запуск'); return; }
 
+        dbg('launchStart ' + (card.title || card.name || card.id));
         A.played = true;
         A.done = true;
         if(A.timer){ clearTimeout(A.timer); A.timer = null; }
@@ -2394,6 +2396,7 @@
         if(!A || A.played || A.done) return;
 
         var S = L().Storage;
+        dbg('runLaunch card=' + A.cardId + ' onebtn=' + S.field('onebtn_enabled') + ' parser=' + S.field('parser_use'));
         if(!S.field('onebtn_enabled') || !S.field('parser_use')){
             launchFail('плагин выключен или не включён парсер');
             return;
@@ -2435,12 +2438,14 @@
                 if(A.played || LAUNCH !== A) return;
 
                 var settled = false;
+                dbg('fetch' + attempt + ' ' + A.cardId);
                 // Даже если Api.full вообще не вызовет callback (запрос
                 // подвис до инициализации Android-моста Лампы), попытка
                 // завершается по таймауту и повторяется.
                 var attemptTimer = setTimeout(function(){
                     if(settled) return;
                     settled = true;
+                    dbg('timeout' + attempt);
                     if(A.played || LAUNCH !== A) return;
                     nextAttempt();
                 }, 9000);
@@ -2454,6 +2459,7 @@
                         // догружает API после холодного старта) — запускаем
                         // по минимальной карточке из команды агента.
                         A.expected = String(A.cardId);
+                        dbg('minimal card');
                         launchStart(minimalCard());
                     } else {
                         launchFail('не нашёл карточку ' + A.cardId);
@@ -2463,6 +2469,7 @@
                 launchFetchAny(A.cardId, A.media, function(card){
                     if(settled) return;
                     settled = true;
+                    dbg('cb' + attempt + ' card=' + (card ? card.id : 'null'));
                     clearTimeout(attemptTimer);
                     if(A.played || LAUNCH !== A) return;
 
@@ -2517,6 +2524,21 @@
         runLaunch(A);
     }
 
+    var DBG_TEXT = '';
+    function dbg(text){
+        try{
+            DBG_TEXT += (DBG_TEXT ? '\n' : '') + text;
+            var el = document.getElementById('onebtn-dbg');
+            if(!el){
+                el = document.createElement('div');
+                el.id = 'onebtn-dbg';
+                el.style.cssText = 'position:fixed;left:8px;top:70px;z-index:9999999;background:rgba(0,0,0,0.85);color:#0f0;font:14px monospace;padding:6px 8px;white-space:pre;max-width:96%;pointer-events:none;';
+                document.body.appendChild(el);
+            }
+            el.textContent = DBG_TEXT.slice(-1800);
+        }catch(e){}
+    }
+
     // Команда от TV Agent (облако Алисы → очередь → агент → локальный HTTP):
     // {card?, query?, media?, year?, season?, episode?, title?}
     function launchCommand(cmd){
@@ -2561,6 +2583,7 @@
         };
 
         LAUNCH = A;
+        dbg('cmd card=' + cardId + ' title=' + A.title + ' media=' + media);
         launchNotify('команда: ' + (cardId ? (cmd.title || cardId) : query));
         runLaunch(A);
     }
