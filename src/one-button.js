@@ -2556,8 +2556,10 @@
     function agentPoll(){
         AGENT_TIMER = null;
 
-        var S = L().Storage;
-        if(!S.field('onebtn_enabled') || !agentEnabled()){
+        // Опрашиваем агента всегда, когда включён приём команд: на холодном
+        // старте настройки Лампы могут быть ещё не готовы, а проверка
+        // onebtn_enabled/parser_use всё равно выполняется в runLaunch.
+        if(!agentEnabled()){
             agentSchedule(5000);
             return;
         }
@@ -2789,7 +2791,12 @@
         });
     }
 
+    var INITED = false;
+
     function init(){
+        if(INITED) return;
+        INITED = true;
+
         addCss();
         addSettings();
 
@@ -2812,8 +2819,16 @@
         try{ agentStart(); }catch(err){}
     }
 
+    var BOOT_TRIES = 0;
+
     function boot(){
-        if(!window.Lampa || !window.Lampa.Listener) return; // not inside Lampa (unit tests)
+        if(!window.Lampa || !window.Lampa.Listener){
+            // Плагин мог загрузиться раньше, чем Лампа создала Listener
+            // (холодный старт): пробуем ещё несколько секунд, а не молча
+            // выходим навсегда.
+            if(!window.Lampa && BOOT_TRIES++ < 60) setTimeout(boot, 500);
+            return;
+        }
 
         if(window.appready) init();
         else L().Listener.follow('app', function(e){
