@@ -2429,31 +2429,50 @@ try {
         });
     }
 
-    // Обратная связь: фильм добавили в историю Лампы (вручную или после
-    // просмотра) — отмечаем его просмотренным на Кинопоиске.
-    function syncHistoryToKinopoisk(card) {
-        var kp = card && card.kinopoisk_id ? String(card.kinopoisk_id) : '';
-
-        if (!kp && card && card.id) kp = findKpByTmdb(card.id);
-        var now;
-        var item;
+    function updateCachedMovieRating(kp, rate) {
+        var changed = false;
+        var comp;
 
         if (!kp) return;
-        if (String(Lampa.Storage.get('kinopoisk_enabled', false)) !== 'true') return;
-        if (!Lampa.Storage.get('kinopoisk_access_token', '')) return;
-        if (!getProxyUrl()) return;
 
-        now = Date.now();
+        [LIST_PLANNED, LIST_WATCHED].forEach(function (kind) {
+            var movies = getCachedMovies(kind);
+            var list_changed = false;
 
-        // Наше собственное добавление в историю и повторные события
-        // не должны запускать вторую отметку на Кинопоиске.
-        if (history_ignore[kp] && now - history_ignore[kp] < 30000) return;
-        if (history_sync_at[kp] && now - history_sync_at[kp] < 60000) return;
+            movies.forEach(function (movie) {
+                if (kpKey(movie) !== kp) return;
 
-        history_sync_at[kp] = now;
+                if (rate) movie._kp_user_rating = rate;
+                else delete movie._kp_user_rating;
 
-        requestReaction(kp, 0, function (error, data) {
+                list_changed = true;
+            });
+
+            if (list_changed) {
+                Lampa.Storage.set(listConf(kind).storage, movies);
+                changed = true;
+            }
+        });
+
+        if (rate) rememberUserRating(kp, rate);
+        else forgetUserRating(kp);
+
+        if (!changed) return;
+
+        comp = active_comp;
+        if (!comp || comp._kp_destroyed || !comp.items) return;
+
+        for (var i = 0; i < comp.items.length; i++) {
+            if (comp.items[i] && comp.items[i].data && kpKey(comp.items[i].data) === kp) {
+                updateUserVote(comp.items[i]);
+            }
+        }
+    }
+
+    function sendHistoryReaction(kp, rate) {
+        requestReaction(kp, rate, function (error, data) {
             var meta = data && data.meta;
+            var item;
 
             if (error || !meta || meta.action !== 'watched' || !meta.ok) return;
 
@@ -2462,8 +2481,97 @@ try {
             if (item) {
                 history_ignore[kp] = Date.now();
                 markWatchedSeen(kp);
-                moveToWatched(item, 0);
+                moveToWatched(item, rate);
+                return;
             }
+
+            // Фильма не было в «Буду смотреть»: обновляем оценку в уже
+            // закэшированных списках и в карте личных оценок.
+            updateCachedMovieRating(kp, rate);
+        });
+    }
+
+    function syncHistoryWithKp(card, kp) {
+        var now = Date.now();
+        var title = card && (card.title || card.name) ? (card.title || card.name) : 'Фильм';
+        var current = Number(card && card._kp_user_rating) || Number(getUserRatings()[kp]) || 0;
+        var answered = false;
+
+        if (!kp) return;
+        if (history_ignore[kp] && now - history_ignore[kp] < 30000) return;
+        if (history_sync_at[kp] && now - history_sync_at[kp] < 60000) return;
+
+        history_sync_at[kp] = now;
+
+        function finish(rate) {
+            if (answered) return;
+            answered = true;
+
+            toggleContent();
+            sendHistoryReaction(kp, rate);
+        }
+
+        if (!Lampa.Select || typeof Lampa.Select.show !== 'function') {
+            finish(0);
+            return;
+        }
+
+        try {
+            Lampa.Select.show({
+                title: 'Просмотрено: ' + title,
+                items: ratingItems(current),
+                onSelect: function (element) {
+                    finish(Number(element.value) || 0);
+                },
+                onBack: function () {
+                    // Закрыли выбор оценки — всё равно отмечаем просмотренным.
+                    finish(0);
+                }
+            });
+        } catch (e) {
+            log('History rating menu error', e);
+            finish(0);
+        }
+    }
+
+    // Обратная связь: фильм добавили в историю Лампы (вручную или после
+    // просмотра) — отмечаем его просмотренным на Кинопоиске и сразу
+    // предлагаем поставить оценку.
+    function syncHistoryToKinopoisk(card) {
+        var now;
+        var kp;
+        var tmdbKey;
+
+        if (!card) return;
+        if (String(Lampa.Storage.get('kinopoisk_enabled', false)) !== 'true') return;
+        if (!Lampa.Storage.get('kinopoisk_access_token', '')) return;
+        if (!getProxyUrl()) return;
+
+        kp = card.kinopoisk_id ? String(card.kinopoisk_id) : (card.kp_id ? String(card.kp_id) : '');
+        if (!kp && card.id) kp = findKpByTmdb(card.id);
+
+        if (kp) {
+            syncHistoryWithKp(card, kp);
+            return;
+        }
+
+        if (!card.id) return;
+
+        now = Date.now();
+        tmdbKey = 'tmdb:' + card.id;
+
+        if (history_sync_at[tmdbKey] && now - history_sync_at[tmdbKey] < 5000) return;
+        if (history_ignore[tmdbKey] && now - history_ignore[tmdbKey] < 30000) return;
+
+        history_sync_at[tmdbKey] = now;
+
+        requestAllohaTmdb(card.id, function (found) {
+            if (!found) {
+                log('Kp id not found for history tmdb', card.id);
+                return;
+            }
+
+            syncHistoryWithKp(card, found);
         });
     }
 
@@ -2487,9 +2595,15 @@ try {
 
         moved = item;
         moved._kp_list = LIST_WATCHED;
-        if (rate) moved._kp_user_rating = rate;
 
-        rememberUserRating(key, rate);
+        if (rate) {
+            moved._kp_user_rating = rate;
+            rememberUserRating(key, rate);
+        } else {
+            delete moved._kp_user_rating;
+            forgetUserRating(key);
+        }
+
         markWatchedSeen(key);
 
         // Кинопоиск сортирует «Просмотрено» по времени изменения -
