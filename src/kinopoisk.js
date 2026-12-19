@@ -3789,17 +3789,15 @@ try {
                         var permit = Lampa.Account && Lampa.Account.Permit;
                         var token = permit && permit.token;
                         var profile = permit && permit.account && permit.account.profile && permit.account.profile.id;
-                        var test = { id: 999000126, title: 'DBG fetch', original_title: 'DBG fetch', release_date: '2020-01-01' };
-                        var params = new URLSearchParams();
-                        params.append('type', 'wath');
-                        params.append('data', JSON.stringify(test));
-                        params.append('card_id', String(test.id));
-                        params.append('id', '0');
-                        fetch(location.protocol + '//' + Lampa.Manifest.cub_domain + '/api/bookmarks/add', {
-                            method: 'POST',
-                            headers: { 'token': token, 'profile': profile, 'Content-Type': 'application/x-www-form-urlencoded' },
-                            body: params.toString()
-                        }).then(function(r){ return r.text().then(function(t){ window.__kpDbgResp = r.status + ' ' + t.replace(/\s+/g,' ').slice(0, 140); }); }).catch(function(e){ window.__kpDbgResp = 'ERR ' + e; });
+                        var test = { id: 999000127, title: 'DBG net', original_title: 'DBG net', release_date: '2020-01-01' };
+                        var postData = { type: 'wath', data: JSON.stringify(test), card_id: test.id, id: 0 };
+                        var base = (Lampa.Utils && Lampa.Utils.protocol ? Lampa.Utils.protocol() : location.protocol + '//') + Lampa.Manifest.cub_domain + '/api/';
+                        window.__kpDbgResp = 'sending ' + base;
+                        network.quiet(base + 'bookmarks/add', function(data){
+                            window.__kpDbgResp = 'OK ' + JSON.stringify(data).slice(0, 120);
+                        }, function(err){
+                            window.__kpDbgResp = 'ERR ' + JSON.stringify(err || {}).slice(0, 140);
+                        }, postData, { timeout: 8000, headers: { token: token, profile: profile } });
                     } catch(e) { window.__kpDbgResp = 'EXC ' + e; }
                 }, 15000);
             }
