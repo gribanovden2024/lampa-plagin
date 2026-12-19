@@ -3905,10 +3905,8 @@ try {
                         + ' watch=' + wm.length + ' withId=' + wm.filter(function(x){return x.id;}).length
                         + '\nsync=' + sync + ' ls=' + later_syncing + ' hs=' + history_syncing
                         + ' hook=' + (favorite_add_orig ? 'Y' : 'N') + ' ev=' + (window.__kpDbgAdd || 0)
-                        + ' w=' + (window.__kpDbgWarn || 0) + ' ' + (window.__kpDbgLastWarn || '')
-                        + '\nresp=' + (window.__kpDbgResp || '-')
-                        + ' q=' + account_push_queue.length + ' a=' + account_push_active
-                        + ' ok=' + account_push_done + ' f=' + account_push_fail
+                        + '\nq=' + account_push_queue.length + ' a=' + account_push_active
+                        + ' ok=' + account_push_done + ' f=' + account_push_fail + ' sent=' + account_push_sent
                         + ' new=' + localStorage.getItem('kinopoisk_sync_planned_to_later') + ' old=' + localStorage.getItem('kinopoisk_add_to_favorites');
                 }
                 upd();
@@ -3919,26 +3917,7 @@ try {
                 window.__kpDbgLastWarn = '';
                 try {
                     Lampa.Favorite.listener.follow('add,added', function(){ window.__kpDbgAdd++; });
-                    var ow = console.warn;
-                    console.warn = function(){ window.__kpDbgWarn++; window.__kpDbgLastWarn = Array.prototype.slice.call(arguments).join(' ').slice(0, 90); return ow.apply(console, arguments); };
                 } catch(e) {}
-
-                setTimeout(function(){
-                    try {
-                        var permit = Lampa.Account && Lampa.Account.Permit;
-                        var token = permit && permit.token;
-                        var profile = permit && permit.account && permit.account.profile && permit.account.profile.id;
-                        var test = { id: 999000127, title: 'DBG net', original_title: 'DBG net', release_date: '2020-01-01' };
-                        var postData = { type: 'wath', data: JSON.stringify(test), card_id: test.id, id: 0 };
-                        var base = (Lampa.Utils && Lampa.Utils.protocol ? Lampa.Utils.protocol() : location.protocol + '//') + Lampa.Manifest.cub_domain + '/api/';
-                        window.__kpDbgResp = 'sending ' + base;
-                        network.quiet(base + 'bookmarks/add', function(data){
-                            window.__kpDbgResp = 'OK ' + JSON.stringify(data).slice(0, 120);
-                        }, function(err){
-                            window.__kpDbgResp = 'ERR ' + JSON.stringify(err || {}).slice(0, 140);
-                        }, postData, { timeout: 8000, headers: { token: token, profile: profile } });
-                    } catch(e) { window.__kpDbgResp = 'EXC ' + e; }
-                }, 15000);
             }
             if(document.body) addDebug(); else setTimeout(addDebug, 1000);
         })();
