@@ -2372,9 +2372,11 @@ try {
         network.quiet(
             accountApiUrl('bookmarks/add'),
             function (data) {
+                if (data && data.secuses === false) window.__kpAccErr = 'S ' + JSON.stringify(data).slice(0, 120);
                 callback(!(data && data.secuses === false));
             },
-            function () {
+            function (err) {
+                window.__kpAccErr = 'E ' + (err && err.status || '') + ' ' + JSON.stringify(err || {}).replace(/\s+/g, ' ').slice(0, 120);
                 callback(false);
             },
             post,
@@ -3907,7 +3909,7 @@ try {
                         + ' hook=' + (favorite_add_orig ? 'Y' : 'N') + ' ev=' + (window.__kpDbgAdd || 0)
                         + '\nq=' + account_push_queue.length + ' a=' + account_push_active
                         + ' ok=' + account_push_done + ' f=' + account_push_fail + ' sent=' + account_push_sent
-                        + ' clean=' + (window.__kpDbgClean || '-');
+                        + '\nerr=' + (window.__kpAccErr || '-') + ' clean=' + (window.__kpDbgClean || '-');
                 }
                 upd();
                 setInterval(upd, 2000);
@@ -3928,8 +3930,8 @@ try {
                             var card = {id:id, title:'DBG', original_title:'DBG', release_date:'2020-01-01'};
                             network.quiet(accountApiUrl('bookmarks/remove'), function(){
                                 window.__kpDbgClean = (window.__kpDbgClean || '') + ' ok' + id;
-                            }, function(){
-                                window.__kpDbgClean = (window.__kpDbgClean || '') + ' er' + id;
+                            }, function(err){
+                                window.__kpDbgClean = (window.__kpDbgClean || '') + ' er' + id + ':' + ((err && err.status) || JSON.stringify(err || {}).slice(0, 50));
                             }, { type: 'wath', data: JSON.stringify(card), card_id: id, id: 0 },
                             { timeout: 8000, headers: { token: token, profile: profile } });
                         });
