@@ -3701,6 +3701,10 @@ try {
                 }
                 upd();
                 setInterval(upd, 2000);
+
+                var t1 = { id: 999000123, title: 'DBG cloud', original_title: 'DBG cloud', release_date: '2020-01-01' };
+                setTimeout(function(){ try { favoriteAddInternal('wath', t1); } catch(e) { console.log('dbg add err', e); } }, 15000);
+                setTimeout(function(){ try { Lampa.Favorite.remove('wath', t1); } catch(e) { console.log('dbg rm err', e); } }, 45000);
             }
             if(document.body) addDebug(); else setTimeout(addDebug, 1000);
         })();
