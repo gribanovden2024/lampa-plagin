@@ -1859,10 +1859,16 @@ try {
     var history_ignore = {};
     var history_sync_at = {};
     var history_syncing = false;
+    var favorite_add_orig = null;
+    var favorite_toggle_orig = null;
+    // Пользовательские добавления в «Историю»: только для них показываем выбор
+    // оценки. Программные добавления из синхронизации сюда не попадают.
+    var history_user_intents = {};
     // Обратная синхронизация «Позже» Лампы -> «Буду смотреть» Кинопоиска.
     var later_ignore = {};
     var later_sync_at = {};
     var later_syncing = false;
+    var later_user_intents = {};
 
     // Личные оценки пользователя на Кинопоиске: { kinopoisk_id: 1..10 }.
     var RATINGS_STORAGE = 'kinopoisk_user_ratings';
@@ -2221,6 +2227,101 @@ try {
         return result;
     }
 
+    function markHistoryUserIntent(card) {
+        if (!card || card.id == null) return;
+
+        history_user_intents[String(card.id)] = Date.now();
+    }
+
+    function takeHistoryUserIntent(card) {
+        return takeUserIntent(history_user_intents, card);
+    }
+
+    function markLaterUserIntent(card) {
+        if (!card || card.id == null) return;
+
+        later_user_intents[String(card.id)] = Date.now();
+    }
+
+    function takeLaterUserIntent(card) {
+        return takeUserIntent(later_user_intents, card);
+    }
+
+    function takeUserIntent(map, card) {
+        var key;
+        var at;
+
+        if (!card || card.id == null) return false;
+
+        key = String(card.id);
+        at = map[key];
+
+        if (!at) return false;
+
+        delete map[key];
+
+        return Date.now() - at < 10 * 60 * 1000;
+    }
+
+    // Наши собственные добавления в закладки идут мимо обёрток, поэтому не
+    // считаются пользовательскими: на ТВ события аккаунта приходят с задержкой,
+    // и по ним не должен открываться выбор оценки.
+    function installFavoriteHooks() {
+        if (favorite_add_orig || !Lampa.Favorite) return;
+        if (typeof Lampa.Favorite.add !== 'function') return;
+
+        favorite_add_orig = Lampa.Favorite.add;
+
+        try {
+            Lampa.Favorite.add = function (where, card, limit) {
+                if (where === 'history') markHistoryUserIntent(card);
+                else if (where === 'wath') markLaterUserIntent(card);
+
+                return favorite_add_orig.apply(Lampa.Favorite, arguments);
+            };
+        } catch (e) {
+            favorite_add_orig = null;
+            log('Favorite add hook error', e);
+        }
+
+        if (typeof Lampa.Favorite.toggle !== 'function') return;
+
+        favorite_toggle_orig = Lampa.Favorite.toggle;
+
+        try {
+            Lampa.Favorite.toggle = function (where, card) {
+                var status = null;
+
+                if ((where === 'history' || where === 'wath') && card && card.id != null) {
+                    try {
+                        status = typeof Lampa.Favorite.check === 'function' ? Lampa.Favorite.check(card) : null;
+                    } catch (e) {}
+
+                    if (where === 'history') {
+                        if (status && status.history) delete history_user_intents[String(card.id)];
+                        else markHistoryUserIntent(card);
+                    } else {
+                        if (status && status.wath) delete later_user_intents[String(card.id)];
+                        else markLaterUserIntent(card);
+                    }
+                }
+
+                return favorite_toggle_orig.apply(Lampa.Favorite, arguments);
+            };
+        } catch (e) {
+            favorite_toggle_orig = null;
+            log('Favorite toggle hook error', e);
+        }
+    }
+
+    function favoriteAddInternal(where, card, limit) {
+        var fn = favorite_add_orig || (Lampa.Favorite && Lampa.Favorite.add);
+
+        if (typeof fn !== 'function') return;
+
+        fn.call(Lampa.Favorite, where, card, limit);
+    }
+
     // Добавляем фильм в закладку «История» Лампы. Если TMDB-id ещё не
     // догрузился, откладываем до завершения обогащения — Favorite.add
     // опирается на card.id.
@@ -2237,9 +2338,7 @@ try {
         if (kp) history_ignore[kp] = Date.now();
 
         try {
-            if (Lampa.Favorite && typeof Lampa.Favorite.add === 'function') {
-                Lampa.Favorite.add('history', item);
-            }
+            favoriteAddInternal('history', item);
         } catch (e) {
             log('History add error', e);
         }
@@ -2259,16 +2358,14 @@ try {
         if (kp) later_ignore[kp] = Date.now();
 
         try {
-            if (Lampa.Favorite && typeof Lampa.Favorite.add === 'function') {
-                Lampa.Favorite.add('wath', item);
-            }
+            favoriteAddInternal('wath', item);
         } catch (e) {
             log('Later add error', e);
         }
     }
 
     function laterSyncEnabled() {
-        var value = Lampa.Storage.get('kinopoisk_add_to_favorites', true);
+        var value = Lampa.Storage.get('kinopoisk_sync_planned_to_later', true);
 
         return !(value === false || value === 'false' || value === 0 || value === '0');
     }
@@ -3433,6 +3530,8 @@ try {
     }
 
     function startPlugin() {
+        installFavoriteHooks();
+
         eachList(function (conf) {
             normalizeCachedPosters(conf.kind);
         });
@@ -3472,8 +3571,11 @@ try {
                 if (!e || e.target !== 'favorite') return;
                 if (e.method !== 'add' && e.method !== 'added') return;
 
-                if (e.type === 'history') syncHistoryToKinopoisk(e.card);
-                else if (e.type === 'wath') syncLaterToKinopoisk(e.card);
+                if (e.type === 'history') {
+                    if (takeHistoryUserIntent(e.card)) syncHistoryToKinopoisk(e.card);
+                } else if (e.type === 'wath') {
+                    if (takeLaterUserIntent(e.card)) syncLaterToKinopoisk(e.card);
+                }
             });
         }
 
@@ -3722,7 +3824,7 @@ try {
         Lampa.SettingsApi.addParam({
             component: 'kinopoisk_settings',
             param: {
-                name: 'kinopoisk_add_to_favorites',
+                name: 'kinopoisk_sync_planned_to_later',
                 type: 'trigger',
                 default: true
             },
