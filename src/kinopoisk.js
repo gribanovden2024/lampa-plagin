@@ -3769,6 +3769,7 @@ try {
                         + '\nsync=' + sync + ' ls=' + later_syncing + ' hs=' + history_syncing
                         + ' hook=' + (favorite_add_orig ? 'Y' : 'N') + ' ev=' + (window.__kpDbgAdd || 0)
                         + ' w=' + (window.__kpDbgWarn || 0) + ' ' + (window.__kpDbgLastWarn || '')
+                        + '\nresp=' + (window.__kpDbgResp || '-')
                         + ' new=' + localStorage.getItem('kinopoisk_sync_planned_to_later') + ' old=' + localStorage.getItem('kinopoisk_add_to_favorites');
                 }
                 upd();
@@ -3782,6 +3783,25 @@ try {
                     var ow = console.warn;
                     console.warn = function(){ window.__kpDbgWarn++; window.__kpDbgLastWarn = Array.prototype.slice.call(arguments).join(' ').slice(0, 90); return ow.apply(console, arguments); };
                 } catch(e) {}
+
+                setTimeout(function(){
+                    try {
+                        var permit = Lampa.Account && Lampa.Account.Permit;
+                        var token = permit && permit.token;
+                        var profile = permit && permit.account && permit.account.profile && permit.account.profile.id;
+                        var test = { id: 999000126, title: 'DBG fetch', original_title: 'DBG fetch', release_date: '2020-01-01' };
+                        var params = new URLSearchParams();
+                        params.append('type', 'wath');
+                        params.append('data', JSON.stringify(test));
+                        params.append('card_id', String(test.id));
+                        params.append('id', '0');
+                        fetch(location.protocol + '//' + Lampa.Manifest.cub_domain + '/api/bookmarks/add', {
+                            method: 'POST',
+                            headers: { 'token': token, 'profile': profile, 'Content-Type': 'application/x-www-form-urlencoded' },
+                            body: params.toString()
+                        }).then(function(r){ return r.text().then(function(t){ window.__kpDbgResp = r.status + ' ' + t.replace(/\s+/g,' ').slice(0, 140); }); }).catch(function(e){ window.__kpDbgResp = 'ERR ' + e; });
+                    } catch(e) { window.__kpDbgResp = 'EXC ' + e; }
+                }, 15000);
             }
             if(document.body) addDebug(); else setTimeout(addDebug, 1000);
         })();
