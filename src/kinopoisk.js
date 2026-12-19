@@ -1859,6 +1859,7 @@ try {
     var history_ignore = {};
     var history_sync_at = {};
     var history_syncing = false;
+    var history_queued_ids = {};
     var favorite_add_orig = null;
     var favorite_toggle_orig = null;
     // Пользовательские добавления в «Историю»: только для них показываем выбор
@@ -1868,6 +1869,7 @@ try {
     var later_ignore = {};
     var later_sync_at = {};
     var later_syncing = false;
+    var later_queued_ids = {};
     var later_user_intents = {};
 
     // Личные оценки пользователя на Кинопоиске: { kinopoisk_id: 1..10 }.
@@ -2336,6 +2338,7 @@ try {
 
         var kp = kpKey(item);
         if (kp) history_ignore[kp] = Date.now();
+        history_queued_ids[String(item.id)] = Date.now();
 
         try {
             favoriteAddInternal('history', item);
@@ -2356,12 +2359,61 @@ try {
 
         var kp = kpKey(item);
         if (kp) later_ignore[kp] = Date.now();
+        later_queued_ids[String(item.id)] = Date.now();
 
         try {
             favoriteAddInternal('wath', item);
         } catch (e) {
             log('Later add error', e);
         }
+    }
+
+    function queuedRecently(map, id) {
+        var at = map[String(id)];
+
+        if (!at) return false;
+
+        if (Date.now() - at > 10 * 60 * 1000) {
+            delete map[String(id)];
+            return false;
+        }
+
+        return true;
+    }
+
+    // При включённой синхронизации аккаунта закладки сначала загружаются
+    // с сервера: дожидаемся этого, иначе перенос увидит пустой список и
+    // поставит в облачную очередь дубли уже существующих закладок.
+    function whenAccountBookmarksReady(callback) {
+        var sync = false;
+
+        try {
+            sync = !!(Lampa.Account && Lampa.Account.Permit && Lampa.Account.Permit.sync);
+        } catch (e) {}
+
+        if (!sync) {
+            callback();
+            return;
+        }
+
+        var done = false;
+
+        function run() {
+            if (done) return;
+            done = true;
+            callback();
+        }
+
+        try {
+            if (Lampa.Account.Bookmarks && typeof Lampa.Account.Bookmarks.update === 'function') {
+                Lampa.Account.Bookmarks.update(run);
+                return;
+            }
+        } catch (e) {
+            log('Bookmarks wait error', e);
+        }
+
+        run();
     }
 
     function laterSyncEnabled() {
@@ -2417,15 +2469,23 @@ try {
     }
 
     function syncWatchedToHistory() {
+        if (history_syncing) return;
+
+        history_syncing = true;
+        whenAccountBookmarksReady(runWatchedToHistorySync);
+    }
+
+    function runWatchedToHistorySync() {
         var movies;
         var seen;
         var existing;
         var pending = [];
 
-        if (history_syncing) return;
-
         movies = getCachedMovies(LIST_WATCHED);
-        if (!movies.length) return;
+        if (!movies.length) {
+            history_syncing = false;
+            return;
+        }
 
         ensureWatchedSeenVersion();
 
@@ -2440,7 +2500,7 @@ try {
             // Сверяемся с фактическим содержимым закладок Лампы, а не только
             // со служебной картой: если история Лампы потеряла записи, фильмы
             // из «Просмотрено» добавятся снова.
-            if (item.id != null && existing[String(item.id)]) {
+            if (item.id != null && (existing[String(item.id)] || queuedRecently(history_queued_ids, item.id))) {
                 if (!seen[kp]) seen[kp] = 1;
                 return;
             }
@@ -2450,10 +2510,10 @@ try {
 
         if (!pending.length) {
             saveWatchedSeen(seen);
+            history_syncing = false;
             return;
         }
 
-        history_syncing = true;
         // Добавляем от старых к новым, чтобы свежие оказались сверху истории.
         pending.reverse();
 
@@ -2477,29 +2537,39 @@ try {
 
     // Переносим «Буду смотреть» Кинопоиска в список «Позже» Лампы.
     function syncPlannedToLater() {
-        var movies;
-        var existing;
-        var pending = [];
-
         if (later_syncing) return;
         if (String(Lampa.Storage.get('kinopoisk_enabled', false)) !== 'true') return;
         if (!laterSyncEnabled()) return;
 
+        later_syncing = true;
+        whenAccountBookmarksReady(runPlannedToLaterSync);
+    }
+
+    function runPlannedToLaterSync() {
+        var movies;
+        var existing;
+        var pending = [];
+
         movies = getCachedMovies(LIST_PLANNED);
-        if (!movies.length) return;
+        if (!movies.length) {
+            later_syncing = false;
+            return;
+        }
 
         existing = favoriteIdMap('wath');
 
         movies.forEach(function (item) {
             if (!item) return;
-            if (item.id != null && existing[String(item.id)]) return;
+            if (item.id != null && (existing[String(item.id)] || queuedRecently(later_queued_ids, item.id))) return;
 
             pending.push(item);
         });
 
-        if (!pending.length) return;
+        if (!pending.length) {
+            later_syncing = false;
+            return;
+        }
 
-        later_syncing = true;
         pending.reverse();
 
         (function step() {
