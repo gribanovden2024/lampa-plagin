@@ -2322,7 +2322,7 @@ try {
     var account_push_done = 0;
     var account_push_fail = 0;
     var account_push_sent = 0;
-    var ACCOUNT_PUSH_PARALLEL = 4;
+    var ACCOUNT_PUSH_PARALLEL = 8;
 
     function accountSyncActive() {
         try {
@@ -2430,7 +2430,7 @@ try {
 
                     if (!account_push_queue.length && !account_push_active) {
                         accountRefreshBookmarksSoon();
-                    } else if (account_push_done && account_push_done % 15 === 0) {
+                    } else if (account_push_done && account_push_done % 30 === 0) {
                         accountRefreshBookmarksSoon();
                     }
 
