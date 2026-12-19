@@ -2316,7 +2316,125 @@ try {
         }
     }
 
+    var account_push_queue = [];
+    var account_push_active = 0;
+    var account_push_refresh = null;
+    var ACCOUNT_PUSH_PARALLEL = 4;
+
+    function accountSyncActive() {
+        try {
+            return !!(Lampa.Account && Lampa.Account.Permit && Lampa.Account.Permit.sync);
+        } catch (e) {
+            return false;
+        }
+    }
+
+    function cleanBookmarkCard(card) {
+        var result = {};
+
+        Object.keys(card || {}).forEach(function (key) {
+            if (key.charAt(0) === '_' || key === 'params') return;
+            result[key] = card[key];
+        });
+
+        return result;
+    }
+
+    function accountApiUrl(path) {
+        var proto = Lampa.Utils && typeof Lampa.Utils.protocol === 'function'
+            ? Lampa.Utils.protocol()
+            : location.protocol + '//';
+
+        return proto + Lampa.Manifest.cub_domain + '/api/' + path;
+    }
+
+    function accountPushBookmark(type, card, callback) {
+        var permit = Lampa.Account && Lampa.Account.Permit;
+        var account = permit && permit.account;
+        var token = permit && permit.token;
+        var profile = account && account.profile && account.profile.id;
+
+        if (!token || !profile) {
+            callback(false);
+            return;
+        }
+
+        var post = {
+            type: type,
+            data: JSON.stringify(cleanBookmarkCard(card)),
+            card_id: card.id,
+            id: 0
+        };
+
+        network.quiet(
+            accountApiUrl('bookmarks/add'),
+            function (data) {
+                callback(!(data && data.secuses === false));
+            },
+            function () {
+                callback(false);
+            },
+            post,
+            {
+                timeout: 8000,
+                headers: {
+                    token: token,
+                    profile: profile
+                }
+            }
+        );
+    }
+
+    function accountRefreshBookmarksSoon() {
+        if (account_push_refresh) return;
+
+        account_push_refresh = setTimeout(function () {
+            account_push_refresh = null;
+
+            if (!Lampa.Account || !Lampa.Account.Bookmarks || typeof Lampa.Account.Bookmarks.update !== 'function') return;
+
+            Lampa.Account.Bookmarks.update(function () {
+                try {
+                    Lampa.Listener.send('state:changed', {
+                        target: 'favorite',
+                        reason: 'update'
+                    });
+                } catch (e) {}
+            });
+        }, 1200);
+    }
+
+    function accountPumpBookmarks() {
+        while (account_push_active < ACCOUNT_PUSH_PARALLEL && account_push_queue.length) {
+            (function (task) {
+                account_push_active++;
+
+                accountPushBookmark(task.type, task.card, function (ok) {
+                    account_push_active--;
+
+                    if (!ok) log('Account bookmark push failed', task.type, task.card && task.card.id);
+
+                    accountRefreshBookmarksSoon();
+                    accountPumpBookmarks();
+                });
+            })(account_push_queue.shift());
+        }
+    }
+
+    // В облачном режиме Lampa отправляет закладки строго по одной и обновляет
+    // список только после всей очереди. Для массового переноса шлём параллельно
+    // и периодически обновляем облачный кэш.
+    function accountQueueBookmark(type, card) {
+        account_push_queue.push({ type: type, card: card });
+        accountPumpBookmarks();
+    }
+
     function favoriteAddInternal(where, card, limit) {
+        if (accountSyncActive() && card && card.id != null && (where === 'history' || where === 'wath')) {
+            accountQueueBookmark(where, card);
+            return;
+        }
+
         var fn = favorite_add_orig || (Lampa.Favorite && Lampa.Favorite.add);
 
         if (typeof fn !== 'function') return;
