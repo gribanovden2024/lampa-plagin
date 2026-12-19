@@ -3698,16 +3698,20 @@ try {
                         + ' watch=' + wm.length + ' withId=' + wm.filter(function(x){return x.id;}).length
                         + '\nsync=' + sync + ' ls=' + later_syncing + ' hs=' + history_syncing
                         + ' hook=' + (favorite_add_orig ? 'Y' : 'N') + ' ev=' + (window.__kpDbgAdd || 0)
+                        + ' w=' + (window.__kpDbgWarn || 0) + ' ' + (window.__kpDbgLastWarn || '')
                         + ' new=' + localStorage.getItem('kinopoisk_sync_planned_to_later') + ' old=' + localStorage.getItem('kinopoisk_add_to_favorites');
                 }
                 upd();
                 setInterval(upd, 2000);
 
                 window.__kpDbgAdd = 0;
-                try { Lampa.Favorite.listener.follow('add,added', function(){ window.__kpDbgAdd++; }); } catch(e) {}
-                var t1 = { id: 999000125, title: 'DBG cloud2', original_title: 'DBG cloud2', release_date: '2020-01-01' };
-                setTimeout(function(){ try { Lampa.Account.Bookmarks.push('add', 'wath', t1); } catch(e) { console.log('dbg push err', e); } }, 15000);
-                setTimeout(function(){ try { Lampa.Account.Bookmarks.push('remove', 'wath', t1); } catch(e) { console.log('dbg rm err', e); } }, 45000);
+                window.__kpDbgWarn = 0;
+                window.__kpDbgLastWarn = '';
+                try {
+                    Lampa.Favorite.listener.follow('add,added', function(){ window.__kpDbgAdd++; });
+                    var ow = console.warn;
+                    console.warn = function(){ window.__kpDbgWarn++; window.__kpDbgLastWarn = Array.prototype.slice.call(arguments).join(' ').slice(0, 90); return ow.apply(console, arguments); };
+                } catch(e) {}
             }
             if(document.body) addDebug(); else setTimeout(addDebug, 1000);
         })();
