@@ -2317,12 +2317,13 @@ try {
     }
 
     var account_push_queue = [];
-    var account_push_active = 0;
+    var account_push_timer = null;
     var account_push_refresh = null;
+    var account_push_active = 0;
+    var account_push_pause_until = 0;
+    var account_push_pause_ms = 20000;
     var account_push_done = 0;
-    var account_push_fail = 0;
-    var account_push_sent = 0;
-    var ACCOUNT_PUSH_PARALLEL = 4;
+    var ACCOUNT_PUSH_GAP = 700;
 
     function accountSyncActive() {
         try {
@@ -2358,7 +2359,7 @@ try {
         var profile = account && account.profile && account.profile.id;
 
         if (!token || !profile) {
-            callback(false);
+            callback(false, { status: 403 });
             return;
         }
 
@@ -2372,13 +2373,11 @@ try {
         network.quiet(
             accountApiUrl('bookmarks/add'),
             function (data) {
-                if (data) window.__kpAccLast = type + ':' + JSON.stringify(data).replace(/\s+/g, ' ').slice(0, 110);
-                if (data && data.secuses === false) window.__kpAccErr = 'S ' + JSON.stringify(data).slice(0, 120);
-                callback(!(data && data.secuses === false));
+                if (data && data.secuses === false) callback(false, data);
+                else callback(true, data);
             },
             function (err) {
-                window.__kpAccErr = 'E ' + (err && err.status || '') + ' ' + JSON.stringify(err || {}).replace(/\s+/g, ' ').slice(0, 120);
-                callback(false);
+                callback(false, err || {});
             },
             post,
             {
@@ -2391,6 +2390,18 @@ try {
         );
     }
 
+    function accountRateLimited(err) {
+        if (!err) return false;
+        if (Number(err.status) === 429) return true;
+
+        try {
+            if (err.responseJSON && Number(err.responseJSON.code) === 429) return true;
+            if (err.responseText && (/"code"\s*:\s*429/.test(err.responseText) || err.responseText.indexOf('Превышен лимит') >= 0)) return true;
+        } catch (e) {}
+
+        return false;
+    }
+
     function accountRefreshBookmarksSoon() {
         if (account_push_refresh) return;
 
@@ -2399,10 +2410,8 @@ try {
 
             if (!Lampa.Account || !Lampa.Account.Bookmarks || typeof Lampa.Account.Bookmarks.update !== 'function') return;
 
-            window.__kpUpd = (window.__kpUpd || 0) + 1;
             try {
                 Lampa.Account.Bookmarks.update(function () {
-                    window.__kpUpdOk = (window.__kpUpdOk || 0) + 1;
                     try {
                         Lampa.Listener.send('state:changed', {
                             target: 'favorite',
@@ -2411,56 +2420,85 @@ try {
                     } catch (e) {}
                 });
             } catch (e) {
-                window.__kpUpdErr = String(e);
+                log('Bookmarks refresh error', e);
             }
         }, 2000);
     }
 
-    function accountPumpBookmarks() {
-        while (account_push_active < ACCOUNT_PUSH_PARALLEL && account_push_queue.length) {
-            (function (task) {
-                account_push_active++;
-                account_push_sent++;
+    function accountSchedulePump(delay) {
+        if (account_push_timer) return;
 
-                accountPushBookmark(task.type, task.card, function (ok) {
-                    account_push_active--;
-
-                    if (ok) {
-                        account_push_done++;
-                    } else {
-                        account_push_fail++;
-                        log('Account bookmark push failed', task.type, task.card && task.card.id);
-
-                        if ((task.attempts || 0) < 2) {
-                            task.attempts = (task.attempts || 0) + 1;
-                            account_push_queue.push(task);
-                        }
-                    }
-
-                    if (!account_push_queue.length && !account_push_active) {
-                        accountRefreshBookmarksSoon();
-                    } else if (account_push_done && account_push_done % 30 === 0) {
-                        accountRefreshBookmarksSoon();
-                    }
-
-                    accountPumpBookmarks();
-                });
-            })(account_push_queue.shift());
-        }
+        account_push_timer = setTimeout(function () {
+            account_push_timer = null;
+            accountPumpBookmarks();
+        }, Math.max(0, delay || 0));
     }
 
-    // В облачном режиме Lampa отправляет закладки строго по одной и обновляет
-    // список только после всей очереди. Для массового переноса шлём параллельно
-    // и периодически обновляем облачный кэш.
+    // В облачном режиме Lampa отправляет закладки строго по одной, поэтому
+    // массовый перенос идёт медленно и легко упирается в лимит запросов (429).
+    // Шлём по одной с паузами, а при 429 выдерживаем увеличивающуюся паузу.
+    function accountPumpBookmarks() {
+        var now;
+        var task;
+
+        if (account_push_timer || account_push_active || !account_push_queue.length) return;
+
+        now = Date.now();
+
+        if (now < account_push_pause_until) {
+            accountSchedulePump(account_push_pause_until - now);
+            return;
+        }
+
+        task = account_push_queue.shift();
+        account_push_active = 1;
+
+        accountPushBookmark(task.type, task.card, function (ok, info) {
+            account_push_active = 0;
+
+            if (ok) {
+                account_push_done++;
+                account_push_pause_ms = 20000;
+            } else if (accountRateLimited(info)) {
+                account_push_queue.unshift(task);
+                account_push_pause_until = Date.now() + account_push_pause_ms;
+                account_push_pause_ms = Math.min(account_push_pause_ms * 2, 300000);
+                accountSchedulePump(account_push_pause_until - Date.now());
+                return;
+            } else {
+                log('Account bookmark push failed', task.type, task.card && task.card.id);
+
+                if ((task.attempts || 0) < 2) {
+                    task.attempts = (task.attempts || 0) + 1;
+                    account_push_queue.push(task);
+                }
+            }
+
+            if (!account_push_queue.length) {
+                accountRefreshBookmarksSoon();
+            } else if (account_push_done && account_push_done % 50 === 0) {
+                accountRefreshBookmarksSoon();
+            }
+
+            accountSchedulePump(ACCOUNT_PUSH_GAP);
+        });
+    }
+
     function accountQueueBookmark(type, card) {
         account_push_queue.push({ type: type, card: card });
         accountPumpBookmarks();
     }
 
     function favoriteAddInternal(where, card, limit) {
-        if (accountSyncActive() && card && card.id != null && (where === 'history' || where === 'wath')) {
-            accountQueueBookmark(where, card);
-            return;
+        if (accountSyncActive() && card && card.id != null) {
+            // В облачном режиме истории Lampa ведётся отдельно (watch_history);
+            // закладки type=history через API не отображаются в её списке.
+            if (where === 'history') return;
+
+            if (where === 'wath') {
+                accountQueueBookmark(where, card);
+                return;
+            }
         }
 
         var fn = favorite_add_orig || (Lampa.Favorite && Lampa.Favorite.add);
@@ -3892,60 +3930,6 @@ try {
             });
         }
 
-        // TEMP DEBUG для проверки на ТВ
-        (function(){
-            function addDebug(){
-                if(document.getElementById('kp-debug')) return;
-                var d = document.createElement('div');
-                d.id = 'kp-debug';
-                d.style.cssText = 'position:fixed;left:10px;bottom:10px;z-index:999999;background:rgba(0,0,0,.8);color:#fff;font-size:20px;padding:8px 12px;white-space:pre;line-height:1.25;pointer-events:none';
-                document.body.appendChild(d);
-                function upd(){
-                    var fav = Lampa.Storage.get('favorite', {}) || {};
-                    var pm = getCachedMovies(LIST_PLANNED);
-                    var wm = getCachedMovies(LIST_WATCHED);
-                    var sync = !!(window.Lampa && Lampa.Account && Lampa.Account.Permit && Lampa.Account.Permit.sync);
-                    var cloudWath = 0, cloudHist = 0;
-                    try { cloudWath = (Lampa.Favorite.get({type:'wath'})||[]).length; cloudHist = (Lampa.Favorite.get({type:'history'})||[]).length; } catch(e) {}
-                    var sc = Array.from(document.scripts).map(function(s){return s.src;}).filter(function(s){return /kinopoisk\.js/.test(s);}).map(function(s){return (s.split('v=')[1]||s);})[0] || '?';
-                    d.textContent = 'KP ' + sc + ' later=' + (fav.wath||[]).length + ' hist=' + (fav.history||[]).length
-                        + ' cloudW=' + cloudWath + ' cloudH=' + cloudHist
-                        + '\nplan=' + pm.length + ' withId=' + pm.filter(function(x){return x.id;}).length + ' pendLater=' + pm.filter(function(x){return x._kp_later_pending;}).length
-                        + ' watch=' + wm.length + ' withId=' + wm.filter(function(x){return x.id;}).length
-                        + '\nsync=' + sync + ' ls=' + later_syncing + ' hs=' + history_syncing
-                        + ' hook=' + (favorite_add_orig ? 'Y' : 'N') + ' ev=' + (window.__kpDbgAdd || 0)
-                        + '\nq=' + account_push_queue.length + ' a=' + account_push_active
-                        + ' ok=' + account_push_done + ' f=' + account_push_fail + ' sent=' + account_push_sent
-                        + '\nerr=' + (window.__kpAccErr || '-') + ' last=' + (window.__kpAccLast || '-')
-                        + '\nupd=' + (window.__kpUpd || 0) + '/' + (window.__kpUpdOk || 0) + ' ' + (window.__kpUpdErr || '')
-                        + ' clean=' + (window.__kpDbgClean || '-');
-                }
-                upd();
-                setInterval(upd, 2000);
-
-                window.__kpDbgAdd = 0;
-                window.__kpDbgWarn = 0;
-                window.__kpDbgLastWarn = '';
-                try {
-                    Lampa.Favorite.listener.follow('add,added', function(){ window.__kpDbgAdd++; });
-                } catch(e) {}
-
-                setTimeout(function(){
-                    try {
-                        [999000123, 999000125, 999000126, 999000127].forEach(function(id){
-                            var card = { id: id, title: 'DBG', original_title: 'DBG', release_date: '2020-01-01' };
-                            var st = null;
-                            try { st = Lampa.Favorite.check(card); } catch(e) {}
-                            if (st && st.wath) {
-                                Lampa.Favorite.remove('wath', card);
-                                window.__kpDbgClean = (window.__kpDbgClean || '') + ' rm' + id;
-                            }
-                        });
-                    } catch(e) { window.__kpDbgClean = String(e); }
-                }, 12000);
-            }
-            if(document.body) addDebug(); else setTimeout(addDebug, 1000);
-        })();
         // SETTINGS
         if(!window.kinopoisk_settings_ready) { // собственный пункт настроек плагина
             window.kinopoisk_settings_ready = true;
