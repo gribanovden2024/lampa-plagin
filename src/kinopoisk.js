@@ -3689,11 +3689,15 @@ try {
                     var pm = getCachedMovies(LIST_PLANNED);
                     var wm = getCachedMovies(LIST_WATCHED);
                     var sync = !!(window.Lampa && Lampa.Account && Lampa.Account.Permit && Lampa.Account.Permit.sync);
+                    var cloudWath = 0, cloudHist = 0;
+                    try { cloudWath = (Lampa.Favorite.get({type:'wath'})||[]).length; cloudHist = (Lampa.Favorite.get({type:'history'})||[]).length; } catch(e) {}
                     var sc = Array.from(document.scripts).map(function(s){return s.src;}).filter(function(s){return /kinopoisk\.js/.test(s);}).map(function(s){return (s.split('v=')[1]||s);})[0] || '?';
                     d.textContent = 'KP ' + sc + ' later=' + (fav.wath||[]).length + ' hist=' + (fav.history||[]).length
+                        + ' cloudW=' + cloudWath + ' cloudH=' + cloudHist
                         + '\nplan=' + pm.length + ' withId=' + pm.filter(function(x){return x.id;}).length + ' pendLater=' + pm.filter(function(x){return x._kp_later_pending;}).length
                         + ' watch=' + wm.length + ' withId=' + wm.filter(function(x){return x.id;}).length
-                        + '\nsync=' + sync + ' new=' + localStorage.getItem('kinopoisk_sync_planned_to_later') + ' old=' + localStorage.getItem('kinopoisk_add_to_favorites');
+                        + '\nsync=' + sync + ' ls=' + later_syncing + ' hs=' + history_syncing
+                        + ' new=' + localStorage.getItem('kinopoisk_sync_planned_to_later') + ' old=' + localStorage.getItem('kinopoisk_add_to_favorites');
                 }
                 upd();
                 setInterval(upd, 2000);
