@@ -2399,14 +2399,20 @@ try {
 
             if (!Lampa.Account || !Lampa.Account.Bookmarks || typeof Lampa.Account.Bookmarks.update !== 'function') return;
 
-            Lampa.Account.Bookmarks.update(function () {
-                try {
-                    Lampa.Listener.send('state:changed', {
-                        target: 'favorite',
-                        reason: 'update'
-                    });
-                } catch (e) {}
-            });
+            window.__kpUpd = (window.__kpUpd || 0) + 1;
+            try {
+                Lampa.Account.Bookmarks.update(function () {
+                    window.__kpUpdOk = (window.__kpUpdOk || 0) + 1;
+                    try {
+                        Lampa.Listener.send('state:changed', {
+                            target: 'favorite',
+                            reason: 'update'
+                        });
+                    } catch (e) {}
+                });
+            } catch (e) {
+                window.__kpUpdErr = String(e);
+            }
         }, 2000);
     }
 
@@ -3911,6 +3917,7 @@ try {
                         + '\nq=' + account_push_queue.length + ' a=' + account_push_active
                         + ' ok=' + account_push_done + ' f=' + account_push_fail + ' sent=' + account_push_sent
                         + '\nerr=' + (window.__kpAccErr || '-') + ' last=' + (window.__kpAccLast || '-')
+                        + '\nupd=' + (window.__kpUpd || 0) + '/' + (window.__kpUpdOk || 0) + ' ' + (window.__kpUpdErr || '')
                         + ' clean=' + (window.__kpDbgClean || '-');
                 }
                 upd();
@@ -3925,17 +3932,14 @@ try {
 
                 setTimeout(function(){
                     try {
-                        var permit = Lampa.Account && Lampa.Account.Permit;
-                        var token = permit && permit.token;
-                        var profile = permit && permit.account && permit.account.profile && permit.account.profile.id;
                         [999000123, 999000125, 999000126, 999000127].forEach(function(id){
-                            var card = {id:id, title:'DBG', original_title:'DBG', release_date:'2020-01-01'};
-                            network.quiet(accountApiUrl('bookmarks/remove'), function(){
-                                window.__kpDbgClean = (window.__kpDbgClean || '') + ' ok' + id;
-                            }, function(err){
-                                window.__kpDbgClean = (window.__kpDbgClean || '') + ' er' + id + ':' + ((err && err.status) || JSON.stringify(err || {}).slice(0, 50));
-                            }, { type: 'wath', data: JSON.stringify(card), card_id: id, id: 0 },
-                            { timeout: 8000, headers: { token: token, profile: profile } });
+                            var card = { id: id, title: 'DBG', original_title: 'DBG', release_date: '2020-01-01' };
+                            var st = null;
+                            try { st = Lampa.Favorite.check(card); } catch(e) {}
+                            if (st && st.wath) {
+                                Lampa.Favorite.remove('wath', card);
+                                window.__kpDbgClean = (window.__kpDbgClean || '') + ' rm' + id;
+                            }
                         });
                     } catch(e) { window.__kpDbgClean = String(e); }
                 }, 12000);
