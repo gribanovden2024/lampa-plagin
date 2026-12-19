@@ -2319,6 +2319,9 @@ try {
     var account_push_queue = [];
     var account_push_active = 0;
     var account_push_refresh = null;
+    var account_push_done = 0;
+    var account_push_fail = 0;
+    var account_push_sent = 0;
     var ACCOUNT_PUSH_PARALLEL = 4;
 
     function accountSyncActive() {
@@ -2401,20 +2404,36 @@ try {
                     });
                 } catch (e) {}
             });
-        }, 1200);
+        }, 2000);
     }
 
     function accountPumpBookmarks() {
         while (account_push_active < ACCOUNT_PUSH_PARALLEL && account_push_queue.length) {
             (function (task) {
                 account_push_active++;
+                account_push_sent++;
 
                 accountPushBookmark(task.type, task.card, function (ok) {
                     account_push_active--;
 
-                    if (!ok) log('Account bookmark push failed', task.type, task.card && task.card.id);
+                    if (ok) {
+                        account_push_done++;
+                    } else {
+                        account_push_fail++;
+                        log('Account bookmark push failed', task.type, task.card && task.card.id);
 
-                    accountRefreshBookmarksSoon();
+                        if ((task.attempts || 0) < 2) {
+                            task.attempts = (task.attempts || 0) + 1;
+                            account_push_queue.push(task);
+                        }
+                    }
+
+                    if (!account_push_queue.length && !account_push_active) {
+                        accountRefreshBookmarksSoon();
+                    } else if (account_push_done && account_push_done % 15 === 0) {
+                        accountRefreshBookmarksSoon();
+                    }
+
                     accountPumpBookmarks();
                 });
             })(account_push_queue.shift());
@@ -3888,6 +3907,8 @@ try {
                         + ' hook=' + (favorite_add_orig ? 'Y' : 'N') + ' ev=' + (window.__kpDbgAdd || 0)
                         + ' w=' + (window.__kpDbgWarn || 0) + ' ' + (window.__kpDbgLastWarn || '')
                         + '\nresp=' + (window.__kpDbgResp || '-')
+                        + ' q=' + account_push_queue.length + ' a=' + account_push_active
+                        + ' ok=' + account_push_done + ' f=' + account_push_fail
                         + ' new=' + localStorage.getItem('kinopoisk_sync_planned_to_later') + ' old=' + localStorage.getItem('kinopoisk_add_to_favorites');
                 }
                 upd();
