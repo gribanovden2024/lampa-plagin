@@ -2372,6 +2372,7 @@ try {
         network.quiet(
             accountApiUrl('bookmarks/add'),
             function (data) {
+                if (data) window.__kpAccLast = type + ':' + JSON.stringify(data).replace(/\s+/g, ' ').slice(0, 110);
                 if (data && data.secuses === false) window.__kpAccErr = 'S ' + JSON.stringify(data).slice(0, 120);
                 callback(!(data && data.secuses === false));
             },
@@ -3909,7 +3910,8 @@ try {
                         + ' hook=' + (favorite_add_orig ? 'Y' : 'N') + ' ev=' + (window.__kpDbgAdd || 0)
                         + '\nq=' + account_push_queue.length + ' a=' + account_push_active
                         + ' ok=' + account_push_done + ' f=' + account_push_fail + ' sent=' + account_push_sent
-                        + '\nerr=' + (window.__kpAccErr || '-') + ' clean=' + (window.__kpDbgClean || '-');
+                        + '\nerr=' + (window.__kpAccErr || '-') + ' last=' + (window.__kpAccLast || '-')
+                        + ' clean=' + (window.__kpDbgClean || '-');
                 }
                 upd();
                 setInterval(upd, 2000);
