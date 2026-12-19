@@ -3675,6 +3675,31 @@ try {
                 if(e.type == 'ready') syncMenu();
             });
         }
+
+        // TEMP DEBUG для проверки на ТВ
+        (function(){
+            function addDebug(){
+                if(document.getElementById('kp-debug')) return;
+                var d = document.createElement('div');
+                d.id = 'kp-debug';
+                d.style.cssText = 'position:fixed;left:10px;bottom:10px;z-index:999999;background:rgba(0,0,0,.8);color:#fff;font-size:20px;padding:8px 12px;white-space:pre;line-height:1.25;pointer-events:none';
+                document.body.appendChild(d);
+                function upd(){
+                    var fav = Lampa.Storage.get('favorite', {}) || {};
+                    var pm = getCachedMovies(LIST_PLANNED);
+                    var wm = getCachedMovies(LIST_WATCHED);
+                    var sync = !!(window.Lampa && Lampa.Account && Lampa.Account.Permit && Lampa.Account.Permit.sync);
+                    var sc = Array.from(document.scripts).map(function(s){return s.src;}).filter(function(s){return /kinopoisk\.js/.test(s);}).map(function(s){return (s.split('v=')[1]||s);})[0] || '?';
+                    d.textContent = 'KP ' + sc + ' later=' + (fav.wath||[]).length + ' hist=' + (fav.history||[]).length
+                        + '\nplan=' + pm.length + ' withId=' + pm.filter(function(x){return x.id;}).length + ' pendLater=' + pm.filter(function(x){return x._kp_later_pending;}).length
+                        + ' watch=' + wm.length + ' withId=' + wm.filter(function(x){return x.id;}).length
+                        + '\nsync=' + sync + ' new=' + localStorage.getItem('kinopoisk_sync_planned_to_later') + ' old=' + localStorage.getItem('kinopoisk_add_to_favorites');
+                }
+                upd();
+                setInterval(upd, 2000);
+            }
+            if(document.body) addDebug(); else setTimeout(addDebug, 1000);
+        })();
         // SETTINGS
         if(!window.kinopoisk_settings_ready) { // собственный пункт настроек плагина
             window.kinopoisk_settings_ready = true;
