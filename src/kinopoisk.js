@@ -2322,7 +2322,7 @@ try {
     var account_push_done = 0;
     var account_push_fail = 0;
     var account_push_sent = 0;
-    var ACCOUNT_PUSH_PARALLEL = 8;
+    var ACCOUNT_PUSH_PARALLEL = 4;
 
     function accountSyncActive() {
         try {
@@ -3907,7 +3907,7 @@ try {
                         + ' hook=' + (favorite_add_orig ? 'Y' : 'N') + ' ev=' + (window.__kpDbgAdd || 0)
                         + '\nq=' + account_push_queue.length + ' a=' + account_push_active
                         + ' ok=' + account_push_done + ' f=' + account_push_fail + ' sent=' + account_push_sent
-                        + ' new=' + localStorage.getItem('kinopoisk_sync_planned_to_later') + ' old=' + localStorage.getItem('kinopoisk_add_to_favorites');
+                        + ' clean=' + (window.__kpDbgClean || '-');
                 }
                 upd();
                 setInterval(upd, 2000);
@@ -3918,6 +3918,23 @@ try {
                 try {
                     Lampa.Favorite.listener.follow('add,added', function(){ window.__kpDbgAdd++; });
                 } catch(e) {}
+
+                setTimeout(function(){
+                    try {
+                        var permit = Lampa.Account && Lampa.Account.Permit;
+                        var token = permit && permit.token;
+                        var profile = permit && permit.account && permit.account.profile && permit.account.profile.id;
+                        [999000123, 999000125, 999000126, 999000127].forEach(function(id){
+                            var card = {id:id, title:'DBG', original_title:'DBG', release_date:'2020-01-01'};
+                            network.quiet(accountApiUrl('bookmarks/remove'), function(){
+                                window.__kpDbgClean = (window.__kpDbgClean || '') + ' ok' + id;
+                            }, function(){
+                                window.__kpDbgClean = (window.__kpDbgClean || '') + ' er' + id;
+                            }, { type: 'wath', data: JSON.stringify(card), card_id: id, id: 0 },
+                            { timeout: 8000, headers: { token: token, profile: profile } });
+                        });
+                    } catch(e) { window.__kpDbgClean = String(e); }
+                }, 12000);
             }
             if(document.body) addDebug(); else setTimeout(addDebug, 1000);
         })();
