@@ -2257,7 +2257,11 @@
         var tv = isSerialCard(card);
         if(A.media && ((A.media == 'tv') != tv)) return;
 
-        if(flow){ launchFail('уже выполняется другой запуск'); return; }
+        if(flow){
+            // Новая команда важнее предыдущего запуска: отменяем старый
+            // поток (его оверлей, загрузки и торрент) и продолжаем.
+            try{ cancel(); }catch(e){}
+        }
 
         A.played = true;
         A.done = true;
@@ -2547,8 +2551,7 @@
         }catch(e){}
     }
 
-    function stopPlaybackCommand(){
-        try{ if(flow) cancel(); }catch(e){}
+    function resetLaunch(){
         try{
             if(LAUNCH){
                 LAUNCH.done = true;
@@ -2556,9 +2559,26 @@
                 if(LAUNCH.timer){ clearTimeout(LAUNCH.timer); LAUNCH.timer = null; }
                 if(LAUNCH.guard){ clearTimeout(LAUNCH.guard); LAUNCH.guard = null; }
             }
-            LAUNCH = null;
         }catch(e){}
+        LAUNCH = null;
+    }
+
+    function playerOpened(){
+        try{
+            return !!(L().Player && typeof L().Player.opened == 'function' && L().Player.opened());
+        }catch(e){
+            return false;
+        }
+    }
+
+    function closePlayer(){
         try{ if(L().Player && typeof L().Player.close == 'function') L().Player.close(); }catch(e){}
+    }
+
+    function stopPlaybackCommand(){
+        try{ if(flow) cancel(); }catch(e){}
+        resetLaunch();
+        closePlayer();
         stopLampaTorrents();
         setTimeout(function(){
             try{
@@ -2577,17 +2597,15 @@
             return;
         }
 
-        if(LAUNCH && !LAUNCH.done){
-            // Зависший запуск (например, API не ответил) не должен навсегда
-            // блокировать новые команды.
-            var age = LAUNCH.startedAt ? (now() - LAUNCH.startedAt) : 0;
-            if(age < 25000){
-                launchNotify('уже выполняется другой запуск');
-                return;
-            }
-            LAUNCH.done = true;
-            if(LAUNCH.timer){ clearTimeout(LAUNCH.timer); LAUNCH.timer = null; }
-            if(LAUNCH.guard){ clearTimeout(LAUNCH.guard); LAUNCH.guard = null; }
+        // Новая команда всегда заменяет предыдущую: если фильм уже играет
+        // или прошлый запуск завис, закрываем плеер, отменяем поток и
+        // убираем старые торренты Лампы, затем ищем заново.
+        var prevActive = !!(flow || (LAUNCH && LAUNCH.played) || playerOpened());
+        resetLaunch();
+        try{ if(flow) cancel(); }catch(e){}
+        if(prevActive){
+            closePlayer();
+            stopLampaTorrents();
         }
 
         var query = (cmd.query || cmd.q || '').replace(/^\s+|\s+$/g, '').slice(0, 120);
