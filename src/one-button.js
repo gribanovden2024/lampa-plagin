@@ -1691,25 +1691,29 @@
     /* ---------- search & main flow ---------- */
 
     function searchParams(card){
+        // У TV-карточек TMDB поля называются name/original_name,
+        // у фильмов — title/original_title; поддерживаем оба варианта.
+        var title = card.title || card.name || '';
+        var original = card.original_title || card.original_name || title;
         var year = ((card.first_air_date || card.release_date || '0000') + '').slice(0, 4);
         var combos = {
-            'df': card.original_title,
-            'df_year': card.original_title + ' ' + year,
-            'df_lg': card.original_title + ' ' + card.title,
-            'df_lg_year': card.original_title + ' ' + card.title + ' ' + year,
-            'lg': card.title,
-            'lg_year': card.title + ' ' + year,
-            'lg_df': card.title + ' ' + card.original_title,
-            'lg_df_year': card.title + ' ' + card.original_title + ' ' + year
+            'df': original,
+            'df_year': original + ' ' + year,
+            'df_lg': original + ' ' + title,
+            'df_lg_year': original + ' ' + title + ' ' + year,
+            'lg': title,
+            'lg_year': title + ' ' + year,
+            'lg_df': title + ' ' + original,
+            'lg_df_year': title + ' ' + original + ' ' + year
         };
 
         return {
             url: '',
             title: '',
             component: 'torrents',
-            search: combos[L().Storage.field('parse_lang')] || card.original_title || card.title,
-            search_one: card.title,
-            search_two: card.original_title,
+            search: combos[L().Storage.field('parse_lang')] || original || title,
+            search_one: title,
+            search_two: original,
             movie: card,
             page: 1
         };
@@ -2422,6 +2426,8 @@
                 if(tv){
                     card.name = title;
                     card.original_name = original;
+                    card.title = title;
+                    card.original_title = original;
                     card.first_air_date = A.year ? (A.year + '-01-01') : '';
                 } else {
                     card.title = title;
