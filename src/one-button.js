@@ -2523,10 +2523,59 @@
         runLaunch(A);
     }
 
+    function stopLampaTorrents(){
+        try{
+            var base = ((L().Torserver && typeof L().Torserver.url == 'function' && L().Torserver.url()) || 'http://127.0.0.1:8090').replace(/\/+$/, '');
+            var n = new (L().Reguest)();
+            n.timeout(3000);
+            n.silent(base + '/torrents', function(list){
+                try{
+                    var arr = list && list.torrents ? list.torrents : list;
+                    if(!arr || typeof arr.length != 'number') return;
+                    for(var i = 0; i < arr.length; i++){
+                        var item = arr[i] || {};
+                        var title = String(item.title || '');
+                        var hash = item.hash || '';
+                        if(hash && title.indexOf('[LAMPA]') === 0){
+                            var rm = new (L().Reguest)();
+                            rm.timeout(2000);
+                            rm.silent(base + '/torrents', function(){}, function(){}, JSON.stringify({action: 'rem', hash: hash}));
+                        }
+                    }
+                }catch(e){}
+            }, function(){}, JSON.stringify({action: 'list'}));
+        }catch(e){}
+    }
+
+    function stopPlaybackCommand(){
+        try{ if(flow) cancel(); }catch(e){}
+        try{
+            if(LAUNCH){
+                LAUNCH.done = true;
+                LAUNCH.played = true;
+                if(LAUNCH.timer){ clearTimeout(LAUNCH.timer); LAUNCH.timer = null; }
+                if(LAUNCH.guard){ clearTimeout(LAUNCH.guard); LAUNCH.guard = null; }
+            }
+            LAUNCH = null;
+        }catch(e){}
+        try{ if(L().Player && typeof L().Player.close == 'function') L().Player.close(); }catch(e){}
+        stopLampaTorrents();
+        setTimeout(function(){
+            try{
+                if(window.AndroidJS && typeof window.AndroidJS.exit == 'function') window.AndroidJS.exit();
+            }catch(e){}
+        }, 500);
+    }
+
     // Команда от TV Agent (облако Алисы → очередь → агент → локальный HTTP):
-    // {card?, query?, media?, year?, season?, episode?, title?}
+    // {card?, query?, media?, year?, season?, episode?, title?} или {action:'stop'}
     function launchCommand(cmd){
         if(!cmd || typeof cmd != 'object') return;
+
+        if(cmd.action === 'stop'){
+            stopPlaybackCommand();
+            return;
+        }
 
         if(LAUNCH && !LAUNCH.done){
             // Зависший запуск (например, API не ответил) не должен навсегда
