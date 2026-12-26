@@ -24,6 +24,7 @@ try {
 
     var STORAGE_ENABLED = 'rutubevk_enabled';
     var STORAGE_SOURCE = 'rutubevk_source';
+    var STORAGE_QUALITY = 'rutubevk_quality';
 
     // Гостевой клиент VK Видео: без входа в аккаунт, только общедоступные ролики.
     var VK_CLIENT = '52461373';
@@ -414,30 +415,57 @@ body.light--version .rtvk__retry.focus{background:#111;color:#fff}
         }, tracker);
     }
 
-    function pickVkQuality(quality) {
-        var preferred = toInt(Lampa.Storage.field('video_quality_default')) || 1080;
+    // Настройка «Качество»: max (по умолчанию), lampa или число (2160/1440/1080/720/480).
+    function selectedQualitySetting() {
+        try {
+            var value = String(Lampa.Storage.field(STORAGE_QUALITY) || 'max');
+
+            if (value === 'max' || value === 'lampa') return value;
+
+            var height = parseInt(value, 10);
+
+            if (height > 0) return height;
+        } catch (e) {}
+
+        return 'max';
+    }
+
+    function pickQuality(quality) {
+        var keys = [], key;
+
+        for (key in quality) {
+            if (Object.prototype.hasOwnProperty.call(quality, key)) {
+                var height = toInt(key);
+
+                if (height > 0 && quality[key]) keys.push(height);
+            }
+        }
+
+        if (!keys.length) return '';
+
+        keys.sort(function (a, b) { return b - a; });
+
+        var setting = selectedQualitySetting();
+
+        if (setting === 'max') return quality[keys[0] + 'p'];
+
+        var preferred = setting === 'lampa'
+            ? (toInt(Lampa.Storage.field('video_quality_default')) || 1080)
+            : setting;
 
         if (quality[preferred + 'p']) return quality[preferred + 'p'];
 
-        var heights = [], key;
-
-        for (key in quality) {
-            if (Object.prototype.hasOwnProperty.call(quality, key)) heights.push(toInt(key));
-        }
-
-        heights.sort(function (a, b) { return b - a; });
-
         var below = 0, above = 99999;
 
-        for (var i = 0; i < heights.length; i++) {
-            if (heights[i] <= preferred && heights[i] > below) below = heights[i];
-            if (heights[i] > preferred && heights[i] < above) above = heights[i];
+        for (var i = 0; i < keys.length; i++) {
+            if (keys[i] <= preferred && keys[i] > below) below = keys[i];
+            if (keys[i] > preferred && keys[i] < above) above = keys[i];
         }
 
         if (below) return quality[below + 'p'];
         if (above !== 99999) return quality[above + 'p'];
 
-        return quality[heights[0] + 'p'];
+        return quality[keys[0] + 'p'];
     }
 
     function vkStream(files) {
@@ -458,7 +486,7 @@ body.light--version .rtvk__retry.focus{background:#111;color:#fff}
             }
         }
 
-        if (count) return { url: pickVkQuality(quality), quality: quality };
+        if (count) return { url: pickQuality(quality), quality: quality };
 
         var hls = safeHttps(files.hls_fmp4) || safeHttps(files.hls) ||
             safeHttps(files.hls_url) || safeHttps(files.hls_ondemand);
@@ -557,6 +585,97 @@ body.light--version .rtvk__retry.focus{background:#111;color:#fff}
         }, tracker);
     }
 
+    function absoluteUrl(base, reference) {
+        if (/^https?:\/\//i.test(reference)) return reference;
+
+        try {
+            return new URL(reference, base).href;
+        } catch (e) {}
+
+        var origin = /^(https?:\/\/[^\/]+)/i.exec(base);
+
+        if (!origin) return '';
+
+        if (reference.charAt(0) === '/') return origin[1] + reference;
+
+        return base.replace(/[^\/]*$/, '') + reference;
+    }
+
+    // Разбор master-плейлиста RuTube: доступные качества и признак отдельных аудиодорожек.
+    function parseRutubeMaster(text, baseUrl) {
+        var result = { audio: false, quality: {} };
+
+        if (typeof text !== 'string' || text.indexOf('#EXTM3U') < 0) return result;
+
+        var lines = text.split(/\r?\n/);
+
+        for (var i = 0; i < lines.length; i++) {
+            var line = trim(lines[i]);
+
+            if (!line) continue;
+
+            if (line.indexOf('#EXT-X-MEDIA:') === 0) {
+                result.audio = true;
+                continue;
+            }
+
+            if (line.indexOf('#EXT-X-STREAM-INF:') !== 0) continue;
+
+            if (/(?:^|[:,])AUDIO=/i.test(line)) result.audio = true;
+
+            var resolution = /(?:^|[:,])RESOLUTION=(\d{1,5})x(\d{1,5})/i.exec(line);
+            var next = '';
+
+            for (var j = i + 1; j < lines.length; j++) {
+                var candidate = trim(lines[j]);
+
+                if (!candidate || candidate.charAt(0) === '#') continue;
+
+                next = candidate;
+                i = j;
+                break;
+            }
+
+            if (!resolution || !next) continue;
+
+            var height = parseInt(resolution[2], 10);
+
+            if (!(height > 0) || height > 4320) continue;
+
+            var variant = safeHttps(absoluteUrl(baseUrl, next));
+
+            if (!variant) continue;
+
+            var qualityKey = height + 'p';
+
+            if (!result.quality[qualityKey]) result.quality[qualityKey] = variant;
+        }
+
+        return result;
+    }
+
+    function resolveRutubeStream(masterUrl, cb, tracker) {
+        // «Как в настройках Лампы» — отдаём master и адаптивный HLS выбирает уровень сам.
+        if (selectedQualitySetting() === 'lampa') return cb(null, { url: masterUrl });
+
+        if (masterUrl.indexOf('.m3u8') < 0) return cb(null, { url: masterUrl });
+
+        send(masterUrl, null, 'text', 12000, function (text) {
+            var parsed = parseRutubeMaster(text, masterUrl);
+
+            // С отдельными аудиодорожками (EXT-X-MEDIA) master не дробим: плеер покажет выбор дорожек.
+            if (parsed.audio || !Object.keys(parsed.quality).length) return cb(null, { url: masterUrl });
+
+            var picked = pickQuality(parsed.quality);
+
+            if (!picked) return cb(null, { url: masterUrl });
+
+            cb(null, { url: picked, quality: parsed.quality });
+        }, function () {
+            cb(null, { url: masterUrl });
+        }, tracker);
+    }
+
     function resolveRutube(item, cb, tracker) {
         var url = 'https://rutube.ru/api/play/options/' + encodeURIComponent(item.id) + '/?format=json';
 
@@ -589,7 +708,7 @@ body.light--version .rtvk__retry.focus{background:#111;color:#fff}
 
             if (!stream) return cb('no_stream');
 
-            cb(null, { url: stream });
+            resolveRutubeStream(stream, cb, tracker);
         }, function () {
             cb('net');
         }, tracker);
@@ -1508,6 +1627,28 @@ body.light--version .rtvk__retry.focus{background:#111;color:#fff}
             field: {
                 name: 'Источник',
                 description: 'Где искать: оба сервиса, только RuTube или только VK Видео'
+            }
+        });
+
+        Lampa.SettingsApi.addParam({
+            component: COMPONENT,
+            param: {
+                name: STORAGE_QUALITY,
+                type: 'select',
+                values: {
+                    max: 'Максимальное',
+                    lampa: 'Как в настройках Лампы',
+                    '2160': '2160p (4K)',
+                    '1440': '1440p',
+                    '1080': '1080p',
+                    '720': '720p',
+                    '480': '480p'
+                },
+                default: 'max'
+            },
+            field: {
+                name: 'Качество',
+                description: 'Максимальное — лучшее доступное у источника (VK до 2160p, RuTube до 1080p); «Как в настройках Лампы» использует «Качество видео по умолчанию»'
             }
         });
     }
