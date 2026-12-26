@@ -3,10 +3,12 @@
  * регистрирует: раздел настроек rutubevk_settings (по умолчанию выключен);
  *   при включении — кнопку «RuTube / VK» на карточке фильма/сериала и
  *   компонент rutubevk со списком найденных роликов
- * примечание: поиск идёт напрямую через rutube.ru/api и гостевую сессию VK
- *   (api.vkvideo.ru, api.vk.com) без входа в аккаунт; запросы выполняются
- *   нативным HTTP Лампы (на Android TV без CORS), потоки HLS/MP4 играет
- *   штатный плеер Лампы
+ * примечание: в настройках один параметр «Источник»: все / RuTube / VK Видео
+ *   (по умолчанию все); на экране результатов — кнопка «Источник» с выпадающим
+ *   списком и общим списком роликов; поиск идёт напрямую через rutube.ru/api
+ *   и гостевую сессию VK (api.vkvideo.ru, api.vk.com) без входа в аккаунт;
+ *   запросы выполняются нативным HTTP Лампы (на Android TV без CORS), потоки
+ *   HLS/MP4 играет штатный плеер Лампы
  * ======================================================================== */
 
 try {
@@ -21,8 +23,7 @@ try {
     var SCREEN = 'rutubevk';
 
     var STORAGE_ENABLED = 'rutubevk_enabled';
-    var STORAGE_RUTUBE = 'rutubevk_rutube';
-    var STORAGE_VK = 'rutubevk_vk';
+    var STORAGE_SOURCE = 'rutubevk_source';
 
     // Гостевой клиент VK Видео: без входа в аккаунт, только общедоступные ролики.
     var VK_CLIENT = '52461373';
@@ -49,6 +50,9 @@ try {
 .rtvk__scroll{height:100%}
 .rtvk__scroll .scroll__content{padding:.3em .4em .8em}
 .rtvk__heading{font-size:.88em;letter-spacing:.04em;text-transform:uppercase;opacity:.55;padding:.35em .75em .55em}
+.rtvk__section{font-size:.95em;font-weight:600;letter-spacing:.03em;opacity:.78;padding:1em .75em .45em}
+.rtvk__section:first-child,.rtvk__heading + .rtvk__section{padding-top:.3em}
+.rtvk__empty--in{text-align:left;padding:.6em .75em .9em;font-size:.95em}
 .rtvk__row{display:flex;align-items:center;gap:1em;padding:.65em .8em;margin-bottom:.5em;border-radius:.6em;background:rgba(255,255,255,.055);cursor:pointer;position:relative}
 .rtvk__row.focus{background:rgba(255,255,255,.16)}
 .rtvk__row.focus::after{content:'';position:absolute;left:-.2em;top:-.2em;right:-.2em;bottom:-.2em;border:.18em solid #fff;border-radius:.8em;pointer-events:none;z-index:3}
@@ -108,13 +112,24 @@ body.light--version .rtvk__retry.focus{background:#111;color:#fff}
         return fieldBool(STORAGE_ENABLED, false);
     }
 
+    // Источник из настроек: all (оба сервиса), rutube или vk.
+    function selectedSourceSetting() {
+        try {
+            var value = String(Lampa.Storage.field(STORAGE_SOURCE) || '');
+
+            if (value === 'rutube' || value === 'vk') return value;
+        } catch (e) {}
+
+        return 'all';
+    }
+
     function enabledSources() {
-        var list = [];
+        var value = selectedSourceSetting();
 
-        if (fieldBool(STORAGE_RUTUBE, true)) list.push('rutube');
-        if (fieldBool(STORAGE_VK, true)) list.push('vk');
+        if (value === 'rutube') return ['rutube'];
+        if (value === 'vk') return ['vk'];
 
-        return list;
+        return ['rutube', 'vk'];
     }
 
     function formatDuration(seconds) {
@@ -670,7 +685,7 @@ body.light--version .rtvk__retry.focus{background:#111;color:#fff}
             alt: trim(object && object.altSearch),
             season: 0,
             episode: 0,
-            active: '',
+            filter: 'all',
             focusKey: '',
             data: {
                 rutube: { status: 'idle', items: [], error: '' },
@@ -686,22 +701,31 @@ body.light--version .rtvk__retry.focus{background:#111;color:#fff}
             series = info.series;
         }
 
-        function sourceKey(id) { return 'source:' + id; }
+        function sourceKey() { return 'chip:source'; }
         function itemKey(source, item) { return 'item:' + source + ':' + item.id; }
         function seasonKey() { return 'chip:season'; }
         function episodeKey() { return 'chip:episode'; }
         function queryKey() { return 'chip:query'; }
         function retryKey() { return 'chip:retry'; }
 
-        function ensureActive() {
+        // Фильтр «Источник» на экране результатов: all / rutube / vk.
+        function ensureFilter() {
             var sources = enabledSources();
 
-            if (!sources.length) {
-                state.active = '';
-                return;
-            }
+            if (state.filter !== 'all' && sources.indexOf(state.filter) < 0) state.filter = 'all';
+        }
 
-            if (!state.active || sources.indexOf(state.active) < 0) state.active = sources[0];
+        // Видимые источники с учётом фильтра на экране результатов.
+        function visibleSources() {
+            var sources = enabledSources();
+
+            if (!sources.length) return [];
+
+            ensureFilter();
+
+            if (state.filter !== 'all' && sources.indexOf(state.filter) >= 0) return [state.filter];
+
+            return sources;
         }
 
         function suffix() {
@@ -802,13 +826,17 @@ body.light--version .rtvk__retry.focus{background:#111;color:#fff}
 
             if (!sources.length) return '';
 
-            ensureActive();
+            var visible = visibleSources();
 
-            var data = state.data[state.active];
+            for (var i = 0; i < visible.length; i++) {
+                var data = state.data[visible[i]];
 
-            if (data && data.status === 'done' && data.items.length) return itemKey(state.active, data.items[0]);
+                if (data && data.status === 'done' && data.items.length) {
+                    return itemKey(visible[i], data.items[0]);
+                }
+            }
 
-            return sourceKey(state.active);
+            return sources.length > 1 ? sourceKey() : '';
         }
 
         function ensureVisible(row) {
@@ -845,17 +873,6 @@ body.light--version .rtvk__retry.focus{background:#111;color:#fff}
             return chip;
         }
 
-        function sourceLabel(id) {
-            var data = state.data[id];
-            var name = SOURCES[id].name;
-
-            if (data.status === 'loading') return name + ' …';
-            if (data.status === 'done') return name + ' (' + data.items.length + ')';
-            if (data.status === 'error') return name + ' — ошибка';
-
-            return name;
-        }
-
         function renderControls() {
             controlsEl.empty();
 
@@ -863,15 +880,15 @@ body.light--version .rtvk__retry.focus{background:#111;color:#fff}
 
             if (!sources.length) return;
 
-            sources.forEach(function (id) {
-                controlsEl.append(makeChip(sourceLabel(id), sourceKey(id), state.active === id, function () {
-                    if (state.active === id) return;
+            ensureFilter();
 
-                    state.active = id;
-                    state.focusKey = sourceKey(id);
-                    renderAll();
-                }));
-            });
+            if (sources.length > 1) {
+                var filterLabel = state.filter === 'all'
+                    ? 'Источник: все'
+                    : 'Источник: ' + SOURCES[state.filter].name;
+
+                controlsEl.append(makeChip(filterLabel, sourceKey(), false, pickSource));
+            }
 
             if (series && seasonNumbers().length) {
                 controlsEl.append(makeChip(
@@ -893,7 +910,7 @@ body.light--version .rtvk__retry.focus{background:#111;color:#fff}
             ));
         }
 
-        function buildRow(item) {
+        function buildRow(item, withSource) {
             var key = itemKey(item.source, item);
             var row = $(
                 '<div class="rtvk__row selector">' +
@@ -910,6 +927,7 @@ body.light--version .rtvk__retry.focus{background:#111;color:#fff}
 
             var meta = [];
 
+            if (withSource) meta.push(SOURCES[item.source].name);
             if (item.author) meta.push(item.author);
             if (item.duration) meta.push(formatDuration(item.duration));
 
@@ -936,6 +954,19 @@ body.light--version .rtvk__retry.focus{background:#111;color:#fff}
             return row;
         }
 
+        function makeRetryRow() {
+            var retry = $('<div class="rtvk__retry selector"><span>Повторить поиск</span></div>');
+
+            retry.attr('data-key', retryKey());
+            retry.on('hover:focus', function () {
+                state.focusKey = retryKey();
+                ensureVisible(retry);
+            });
+            retry.on('hover:enter', function () { runSearch(); });
+
+            return retry;
+        }
+
         function renderList() {
             scroll.clear();
 
@@ -948,48 +979,81 @@ body.light--version .rtvk__retry.focus{background:#111;color:#fff}
                 return;
             }
 
-            ensureActive();
+            var visible = visibleSources();
+            var single = visible.length === 1;
+            var loading = false, done = 0, itemsCount = 0;
+            var errors = [], i;
 
-            var source = SOURCES[state.active];
-            var data = state.data[state.active];
+            for (i = 0; i < visible.length; i++) {
+                var info = state.data[visible[i]] || { status: 'idle', items: [], error: '' };
 
-            if (!data || data.status === 'idle' || data.status === 'loading') {
-                scroll.append($('<div class="rtvk__empty"></div>').text('Поиск: ' + source.name + '…'));
+                if (info.status === 'done') {
+                    done++;
+                    itemsCount += info.items.length;
+                } else if (info.status === 'error') {
+                    errors.push(visible[i]);
+                } else {
+                    loading = true;
+                }
+            }
+
+            if (!done && !errors.length) {
+                var names = [];
+
+                for (i = 0; i < visible.length; i++) names.push(SOURCES[visible[i]].name);
+
+                scroll.append($('<div class="rtvk__empty"></div>').text('Поиск: ' + names.join(' и ') + '…'));
                 return;
             }
 
-            if (data.status === 'error') {
-                scroll.append($('<div class="rtvk__empty"></div>').text(errorText(state.active, data.error)));
+            var heading = $('<div class="rtvk__heading"></div>');
 
-                var retry = $('<div class="rtvk__retry selector"><span>Повторить поиск</span></div>');
+            heading.text(single
+                ? SOURCES[visible[0]].name + ' — «' + currentQuery() + '»'
+                : '«' + currentQuery() + '»');
+            scroll.append(heading);
 
-                retry.attr('data-key', retryKey());
-                retry.on('hover:focus', function () {
-                    state.focusKey = retryKey();
-                    ensureVisible(retry);
-                });
-                retry.on('hover:enter', function () { runSearch(); });
-                scroll.append(retry);
-                return;
-            }
-
-            if (!data.items.length) {
+            if (!itemsCount && !loading && !errors.length) {
                 scroll.append($('<div class="rtvk__empty"></div>').text(
                     'Ничего не найдено. Измените запрос или выберите другой сезон/серию.'
                 ));
                 return;
             }
 
-            var heading = $('<div class="rtvk__heading"></div>');
+            var needHeadings = !single;
 
-            heading.text(source.name + ' — «' + currentQuery() + '»');
-            scroll.append(heading);
+            for (i = 0; i < visible.length; i++) {
+                var id = visible[i];
+                var source = SOURCES[id];
+                var data = state.data[id] || { status: 'idle', items: [], error: '' };
 
-            for (var i = 0; i < data.items.length; i++) scroll.append(buildRow(data.items[i]));
+                if (needHeadings) {
+                    scroll.append($('<div class="rtvk__section"></div>').text(
+                        source.name + (data.status === 'done' ? ' · ' + data.items.length : '')
+                    ));
+                }
+
+                if (data.status === 'done') {
+                    if (!data.items.length) {
+                        scroll.append($('<div class="rtvk__empty rtvk__empty--in"></div>').text('Ничего не найдено'));
+                        continue;
+                    }
+
+                    for (var j = 0; j < data.items.length; j++) {
+                        scroll.append(buildRow(data.items[j], needHeadings));
+                    }
+                } else if (data.status === 'error') {
+                    scroll.append($('<div class="rtvk__empty rtvk__empty--in"></div>').text(errorText(id, data.error)));
+                } else {
+                    scroll.append($('<div class="rtvk__empty rtvk__empty--in"></div>').text('Поиск: ' + source.name + '…'));
+                }
+            }
+
+            if (errors.length) scroll.append(makeRetryRow());
         }
 
         function renderAll(focus) {
-            ensureActive();
+            ensureFilter();
             renderControls();
             renderList();
 
@@ -1018,12 +1082,11 @@ body.light--version .rtvk__retry.focus{background:#111;color:#fff}
                 error: err || ''
             };
 
-            if (state.active === id) {
-                var data = state.data[id];
+            var data = state.data[id];
 
-                if (data.status === 'done' && data.items.length && state.focusKey === sourceKey(id)) {
-                    state.focusKey = itemKey(id, data.items[0]);
-                }
+            if (data.status === 'done' && data.items.length && state.focusKey === sourceKey() &&
+                (state.filter === 'all' || state.filter === id)) {
+                state.focusKey = itemKey(id, data.items[0]);
             }
 
             renderAll();
@@ -1059,13 +1122,12 @@ body.light--version .rtvk__retry.focus{background:#111;color:#fff}
             var sources = enabledSources();
 
             if (!sources.length) {
-                state.active = '';
                 state.focusKey = '';
                 renderAll();
                 return;
             }
 
-            ensureActive();
+            ensureFilter();
 
             var focusWasItem = state.focusKey.indexOf('item:') === 0;
 
@@ -1073,13 +1135,45 @@ body.light--version .rtvk__retry.focus{background:#111;color:#fff}
                 state.data[sources[i]] = { status: 'loading', items: [], error: '' };
             }
 
-            if (!state.focusKey || focusWasItem || state.focusKey.indexOf('source:') === 0) {
-                if (!state.focusKey || focusWasItem) state.focusKey = sourceKey(state.active);
+            if (!state.focusKey || focusWasItem) {
+                state.focusKey = sources.length > 1 ? sourceKey() : '';
             }
 
             renderAll();
 
             for (var j = 0; j < sources.length; j++) searchWithFallback(sources[j], mySeq);
+        }
+
+        function pickSource() {
+            if (!Lampa.Select || typeof Lampa.Select.show !== 'function') return;
+
+            var sources = enabledSources();
+
+            if (sources.length < 2) return;
+
+            var items = [{ title: 'Все', value: 'all', selected: state.filter === 'all' }];
+
+            sources.forEach(function (id) {
+                var data = state.data[id];
+                var title = SOURCES[id].name + (data && data.status === 'done' ? ' (' + data.items.length + ')' : '');
+
+                items.push({ title: title, value: id, selected: state.filter === id });
+            });
+
+            Lampa.Select.show({
+                title: 'Источник',
+                items: items,
+                onSelect: function (item) {
+                    if (Lampa.Controller && Lampa.Controller.toggle) Lampa.Controller.toggle('content');
+
+                    state.filter = item.value;
+                    state.focusKey = sourceKey();
+                    renderAll();
+                },
+                onBack: function () {
+                    if (Lampa.Controller && Lampa.Controller.toggle) Lampa.Controller.toggle('content');
+                }
+            });
         }
 
         function pickSeason() {
@@ -1232,11 +1326,11 @@ body.light--version .rtvk__retry.focus{background:#111;color:#fff}
         this.create = function () {
             build();
 
-            state.active = '';
+            state.filter = 'all';
             state.focusKey = '';
-            ensureActive();
+            ensureFilter();
 
-            if (state.active) state.focusKey = sourceKey(state.active);
+            if (enabledSources().length > 1) state.focusKey = sourceKey();
 
             renderAll(false);
 
@@ -1402,28 +1496,18 @@ body.light--version .rtvk__retry.focus{background:#111;color:#fff}
         Lampa.SettingsApi.addParam({
             component: COMPONENT,
             param: {
-                name: STORAGE_RUTUBE,
-                type: 'trigger',
-                values: '',
-                default: true
+                name: STORAGE_SOURCE,
+                type: 'select',
+                values: {
+                    all: 'Все',
+                    rutube: 'RuTube',
+                    vk: 'VK Видео'
+                },
+                default: 'all'
             },
             field: {
-                name: 'RuTube',
-                description: 'Искать видео на RuTube'
-            }
-        });
-
-        Lampa.SettingsApi.addParam({
-            component: COMPONENT,
-            param: {
-                name: STORAGE_VK,
-                type: 'trigger',
-                values: '',
-                default: true
-            },
-            field: {
-                name: 'VK Видео',
-                description: 'Искать видео в VK Видео через гостевую сессию, без входа в аккаунт'
+                name: 'Источник',
+                description: 'Где искать: оба сервиса, только RuTube или только VK Видео'
             }
         });
     }
