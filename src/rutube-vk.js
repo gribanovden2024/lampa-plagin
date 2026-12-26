@@ -8,7 +8,9 @@
  *   списком и общим списком роликов; поиск идёт напрямую через rutube.ru/api
  *   и гостевую сессию VK (api.vkvideo.ru, api.vk.com) без входа в аккаунт;
  *   запросы выполняются нативным HTTP Лампы (на Android TV без CORS), потоки
- *   HLS/MP4 играет штатный плеер Лампы
+ *   HLS/MP4 играет штатный плеер Лампы; у продолжений сериалов сдвиг нумерации
+ *   сезонов (карточка 1–2 → у источников 10–11) определяется разведочным
+ *   поиском по названию с годом карточки
  * ======================================================================== */
 
 try {
@@ -96,6 +98,22 @@ body.light--version .rtvk__retry.focus{background:#111;color:#fff}
 
     function safeHttps(url) {
         return typeof url === 'string' && /^https:\/\/[^\s"'<>]+$/i.test(url) ? url : '';
+    }
+
+    function yearFromString(value) {
+        var year = parseInt(String(value || '').slice(0, 4), 10);
+
+        return year > 1900 && year < 2100 ? year : 0;
+    }
+
+    function yearFromTimestamp(value) {
+        var timestamp = parseInt(value, 10);
+
+        if (!(timestamp > 0)) return 0;
+
+        var year = new Date(timestamp * 1000).getFullYear();
+
+        return year > 1900 && year < 2100 ? year : 0;
     }
 
     function fieldBool(name, fallback) {
@@ -392,6 +410,7 @@ body.light--version .rtvk__retry.focus{background:#111;color:#fff}
                 title: title,
                 author: author,
                 duration: toInt(video.duration),
+                uploadedYear: yearFromTimestamp(video.date),
                 thumbnail: vkThumb(video.image) || vkThumb(video.first_frame),
                 files: video.files && typeof video.files === 'object' ? video.files : null
             });
@@ -564,6 +583,7 @@ body.light--version .rtvk__retry.focus{background:#111;color:#fff}
                 title: title,
                 author: video.author && typeof video.author.name === 'string' ? trim(video.author.name) : '',
                 duration: toInt(video.duration),
+                uploadedYear: yearFromString(video.publication_ts || video.created_ts),
                 thumbnail: safeHttps(video.thumbnail_url) ||
                     safeHttps(video.author && video.author.avatar_url) || ''
             });
@@ -750,6 +770,72 @@ body.light--version .rtvk__retry.focus{background:#111;color:#fff}
 
     /* ---------- данные карточки ---------- */
 
+    // Сезон и серия из заголовка ролика: «Клиника 10 сезон 1 серия»,
+    // «Клиника. Сезон 10. Серия 1», «Scrubs.2026.S02E09», «2 сезон 11 - 15 серии».
+    function parseSeasonEpisode(title) {
+        var text = String(title || '');
+        var season = 0, episode = 0, episodeEnd = 0, match, rest = text;
+
+        if ((match = /\bS\s*0*(\d{1,2})\s*[._ -]?\s*E\s*0*(\d{1,4})/i.exec(text))) {
+            season = parseInt(match[1], 10);
+            episode = parseInt(match[2], 10);
+        } else if ((match = /\b0*(\d{1,2})\s*[xх]\s*0*(\d{1,4})\b/i.exec(text))) {
+            season = parseInt(match[1], 10);
+            episode = parseInt(match[2], 10);
+        } else if ((match = /\bS\s*0*(\d{1,2})\b/i.exec(text))) {
+            season = parseInt(match[1], 10);
+        } else {
+            if ((match = /(\d{1,2})\s*(?:-?й\s*)?(?:сезон|season)/i.exec(text))) {
+                season = parseInt(match[1], 10);
+            } else if ((match = /(?:сезон|season)\s*[.:№#-]?\s*(\d{1,2})(?!\d)/i.exec(text))) {
+                season = parseInt(match[1], 10);
+            }
+
+            if (season > 0 && match) {
+                rest = text.slice(0, match.index) + ' ' + text.slice(match.index + match[0].length);
+            }
+        }
+
+        if (!episode) {
+            if ((match = /(\d{1,4})(?:\s*[-–—]\s*(\d{1,4}))?\s*(?:-?я\s*)?(?:серия|серии|серию|серий|эпизод|episodes?)/i.exec(rest))) {
+                episode = parseInt(match[1], 10);
+                if (match[2]) episodeEnd = parseInt(match[2], 10);
+            } else if ((match = /(?:серия|серии|серию|серий|эпизод|episodes?)\s*[.:№#-]?\s*(\d{1,4})(?:\s*[-–—]\s*(\d{1,4}))?/i.exec(rest))) {
+                episode = parseInt(match[1], 10);
+                if (match[2]) episodeEnd = parseInt(match[2], 10);
+            }
+        }
+
+        if (season > 99) season = 0;
+        if (episode > 999) episode = 0;
+        if (episodeEnd > 999) episodeEnd = 0;
+
+        return { season: season, episode: episode, episodeEnd: episodeEnd };
+    }
+
+    // Годы в заголовке: «(сериал, 2026)», «(2026–...)», «(2001–2010)».
+    function titleYears(title) {
+        var years = [], match;
+        var re = /\b((?:19|20)\d{2})\b/g;
+        var text = String(title || '');
+
+        while ((match = re.exec(text))) years.push(parseInt(match[1], 10));
+
+        return years;
+    }
+
+    // Диапазон сезонов: «1-4 сезон», «[s01-s04]», «Сезон 1-4».
+    // Не путать с «11 сезон 1-2 серии» — там диапазон серий.
+    function hasSeasonRange(title) {
+        var text = String(title || '');
+
+        if (/\[s\s*\d{1,2}\s*[-–—]\s*\d{1,2}\]/i.test(text)) return true;
+        if (/\d{1,2}\s*[-–—]\s*\d{1,2}\s*(?:-?й\s*)?(?:сезон|season)/i.test(text)) return true;
+        if (/(?:сезон|season)\s*[:№#-]?\s*\d{1,2}\s*[-–—]\s*\d{1,2}(?!\d)(?!\s*(?:-?я\s*)?(?:серия|серии|серию|серий|эпизод|episode))/i.test(text)) return true;
+
+        return false;
+    }
+
     function isSeriesCard(card) {
         if (!card) return false;
 
@@ -793,6 +879,7 @@ body.light--version .rtvk__retry.focus{background:#111;color:#fff}
         var initialized = false;
         var seq = 0;
         var requests = [];
+        var discoveryRequests = [];
         var resolveRequests = [];
         var busy = false;
         var playToken = 0;
@@ -803,9 +890,14 @@ body.light--version .rtvk__retry.focus{background:#111;color:#fff}
             base: trim(object && object.search),
             alt: trim(object && object.altSearch),
             season: 0,
+            extraSeason: 0,
+            extraSeasons: [],
             episode: 0,
             filter: 'all',
             focusKey: '',
+            year: 0,
+            seasonOffset: 0,
+            discoveryDone: false,
             data: {
                 rutube: { status: 'idle', items: [], error: '' },
                 vk: { status: 'idle', items: [], error: '' }
@@ -818,6 +910,18 @@ body.light--version .rtvk__retry.focus{background:#111;color:#fff}
             state.base = info.title;
             state.alt = info.alt;
             series = info.series;
+        }
+
+        state.year = cardYear();
+
+        if (series && state.year) {
+            var cachedMapping = readCachedMapping();
+
+            if (cachedMapping) {
+                state.seasonOffset = cachedMapping.offset;
+                state.extraSeasons = cachedMapping.extras;
+                state.discoveryDone = true;
+            }
         }
 
         function sourceKey() { return 'chip:source'; }
@@ -847,13 +951,358 @@ body.light--version .rtvk__retry.focus{background:#111;color:#fff}
             return sources;
         }
 
+        function mappedSeason() {
+            if (state.extraSeason > 0) return state.extraSeason;
+            if (state.season > 0) return state.season + state.seasonOffset;
+
+            return 0;
+        }
+
+        function findExtraSeason(number) {
+            for (var i = 0; i < state.extraSeasons.length; i++) {
+                if (state.extraSeasons[i].number === number) return state.extraSeasons[i];
+            }
+
+            return null;
+        }
+
+        function currentEpisodeTotal() {
+            if (state.extraSeason > 0) {
+                var extra = findExtraSeason(state.extraSeason);
+
+                return extra ? extra.episodes || 0 : 0;
+            }
+
+            return state.season > 0 ? episodeCount(state.season) : 0;
+        }
+
+        function hasSeasonSelector() {
+            return series && (seasonNumbers().length > 0 || state.extraSeasons.length > 0);
+        }
+
         function suffix() {
+            var season = mappedSeason();
             var result = '';
 
-            if (state.season > 0) result += ' ' + state.season + ' сезон';
+            if (season > 0) result += ' ' + season + ' сезон';
             if (state.episode > 0) result += ' ' + state.episode + ' серия';
+            // У продолжения без выбранного сезона «все» ищем по году карточки,
+            // иначе выдача из старых сезонов того же названия.
+            if (!season && state.seasonOffset > 0 && state.year) result += ' ' + state.year;
 
             return result;
+        }
+
+        function seasonLabel() {
+            if (state.extraSeason > 0) {
+                var extra = findExtraSeason(state.extraSeason);
+
+                return 'Сезон ' + state.extraSeason + (extra && extra.year ? ' (' + extra.year + ')' : '');
+            }
+
+            if (!state.season) return 'Сезон: все';
+
+            var mapped = state.season + state.seasonOffset;
+
+            return mapped !== state.season ? 'Сезон ' + state.season + ' → ' + mapped : 'Сезон ' + state.season;
+        }
+
+        function cardYear() {
+            var date = movie.first_air_date || (Array.isArray(movie.seasons) && movie.seasons[0] && movie.seasons[0].air_date) || '';
+            var year = parseInt(String(date).slice(0, 4), 10);
+
+            return year > 1900 && year < 2100 ? year : 0;
+        }
+
+        // Последний известный год карточки: last_air_date, даты сезонов, первый год.
+        function cardLastYear() {
+            var last = state.year;
+            var date = movie.last_air_date || '';
+            var year = parseInt(String(date).slice(0, 4), 10);
+
+            if (year > last && year < 2100) last = year;
+
+            var list = Array.isArray(movie.seasons) ? movie.seasons : [];
+
+            for (var i = 0; i < list.length; i++) {
+                year = parseInt(String(list[i] && list[i].air_date || '').slice(0, 4), 10);
+                if (year > last && year < 2100) last = year;
+            }
+
+            return last;
+        }
+
+        function mapCacheKey() {
+            return 'rutubevk_seasonmap2_' + (movie.id || movie.tmdb_id || state.base) + '_' +
+                state.year + '_' + seasonNumbers().join('-');
+        }
+
+        function readCachedMapping() {
+            try {
+                var raw = localStorage.getItem(mapCacheKey());
+
+                if (!raw) return null;
+
+                var entry = JSON.parse(raw);
+
+                if (entry && typeof entry.offset === 'number' && entry.offset >= 0 && entry.offset <= 50 &&
+                    Date.now() - (entry.at || 0) < (entry.ttl || 7 * 24 * 3600 * 1000)) {
+                    return {
+                        offset: entry.offset,
+                        extras: Array.isArray(entry.extras) ? entry.extras : []
+                    };
+                }
+            } catch (e) {}
+
+            return null;
+        }
+
+        function writeCachedMapping(offset, extras, ttl) {
+            try {
+                localStorage.setItem(mapCacheKey(), JSON.stringify({
+                    offset: offset,
+                    extras: extras || [],
+                    at: Date.now(),
+                    ttl: ttl || 7 * 24 * 3600 * 1000
+                }));
+            } catch (e) {}
+        }
+
+        // Подходит ли ролик под год карточки: по годам в заголовке («(сериал, 2026)»,
+        // «(2001–2010)») или по году загрузки, если в заголовке года нет.
+        function resultMatchesYear(item, year) {
+            var years = titleYears(item && item.title);
+
+            if (years.length) {
+                for (var i = 0; i < years.length; i++) if (years[i] === year) return true;
+
+                if (years.length >= 2) {
+                    var min = Math.min.apply(null, years);
+                    var max = Math.max.apply(null, years);
+
+                    if (year >= min && year <= max && max - min <= 15) return true;
+                }
+
+                return false;
+            }
+
+            return !!(item && item.uploadedYear && Math.abs(item.uploadedYear - year) <= 1);
+        }
+
+        function itemLatestYear(item) {
+            var years = titleYears(item && item.title);
+            var latest = 0;
+
+            for (var i = 0; i < years.length; i++) if (years[i] > latest) latest = years[i];
+
+            if (item && item.uploadedYear > latest) latest = item.uploadedYear;
+
+            return latest;
+        }
+
+        function collectDiscovery(items, stats, filterByYear) {
+            if (!Array.isArray(items)) return;
+
+            for (var i = 0; i < items.length; i++) {
+                var item = items[i];
+
+                if (!item || !item.title) continue;
+                if (hasSeasonRange(item.title)) continue;
+
+                var parsed = parseSeasonEpisode(item.title);
+
+                if (!(parsed.season > 0)) continue;
+                if (filterByYear && !resultMatchesYear(item, state.year)) continue;
+
+                var entry = stats[parsed.season] || (stats[parsed.season] = { maxEpisode: 0, count: 0, latestYear: 0 });
+
+                entry.count++;
+
+                var episode = Math.max(parsed.episode || 0, parsed.episodeEnd || 0);
+
+                if (episode > entry.maxEpisode) entry.maxEpisode = episode;
+
+                var year = itemLatestYear(item);
+
+                if (year > entry.latestYear) entry.latestYear = year;
+            }
+        }
+
+        function hasDiscoveryStats(stats) {
+            for (var key in stats) {
+                if (Object.prototype.hasOwnProperty.call(stats, key)) return true;
+            }
+
+            return false;
+        }
+
+        // Сдвиг нумерации: карточка «Клиника» (2026) нумерует сезоны 1–2,
+        // а на RuTube/VK это 10-й и 11-й (продолжение после первых 9 сезонов).
+        // Сначала сверяем число серий в сезоне из карточки с максимумом серий
+        // в найденных заголовках, иначе берём максимальный номер сезона в выдаче.
+        function inferSeasonOffset(stats) {
+            var list = seasonNumbers();
+            var maxSeason = 0, maxCard = 0, key, i;
+
+            for (key in stats) {
+                if (Object.prototype.hasOwnProperty.call(stats, key) && parseInt(key, 10) > maxSeason) {
+                    maxSeason = parseInt(key, 10);
+                }
+            }
+
+            for (i = 0; i < list.length; i++) if (list[i] > maxCard) maxCard = list[i];
+
+            var votes = {};
+
+            for (key in stats) {
+                if (!Object.prototype.hasOwnProperty.call(stats, key)) continue;
+
+                var seasonNumber = parseInt(key, 10);
+                var entry = stats[key];
+
+                if (!(seasonNumber > 0) || !(entry.maxEpisode > 0)) continue;
+
+                for (i = 0; i < list.length; i++) {
+                    var number = list[i];
+                    var episodes = episodeCount(number);
+
+                    if (episodes > 0 && entry.maxEpisode === episodes) {
+                        var delta = seasonNumber - number;
+
+                        if (delta >= 0 && delta <= 50) votes[delta] = (votes[delta] || 0) + 1;
+                    }
+                }
+            }
+
+            var best = null, bestVotes = 0;
+
+            for (key in votes) {
+                if (!Object.prototype.hasOwnProperty.call(votes, key)) continue;
+
+                var voteDelta = parseInt(key, 10);
+                var count = votes[key];
+
+                if (count > bestVotes ||
+                    (count === bestVotes && maxSeason > maxCard && (best === null || voteDelta > best))) {
+                    best = voteDelta;
+                    bestVotes = count;
+                }
+            }
+
+            if (best !== null && bestVotes > 0) return best;
+
+            // Запасной вариант — только если в выдаче есть номера выше всех
+            // сезонов карточки и их столько же, сколько сезонов в карточке.
+            var high = {}, highCount = 0;
+
+            for (key in stats) {
+                if (!Object.prototype.hasOwnProperty.call(stats, key)) continue;
+
+                var season = parseInt(key, 10);
+
+                if (season > maxCard && season <= maxCard + 50 && !high[season]) {
+                    high[season] = true;
+                    highCount++;
+                }
+            }
+
+            if (maxSeason > maxCard && highCount >= Math.max(1, maxCard)) return maxSeason - maxCard;
+
+            return 0;
+        }
+
+        // Сезоны выше максимума карточки, вышедшие заметно позже её последнего
+        // сезона: например, у старой «Клиники» (2001, сезоны 1–9) это 10 и 11 (2026).
+        function extractExtraSeasons(stats) {
+            var list = seasonNumbers();
+            var maxCard = 0, lastYear = cardLastYear(), extras = [], i;
+
+            for (i = 0; i < list.length; i++) if (list[i] > maxCard) maxCard = list[i];
+
+            for (var key in stats) {
+                if (!Object.prototype.hasOwnProperty.call(stats, key)) continue;
+
+                var number = parseInt(key, 10);
+                var entry = stats[key];
+
+                if (!(number > maxCard && number <= maxCard + 50) || !entry) continue;
+                if (!(entry.latestYear >= lastYear + 2)) continue;
+
+                extras.push({
+                    number: number,
+                    episodes: Math.min(entry.maxEpisode || 0, 60),
+                    year: entry.latestYear
+                });
+            }
+
+            extras.sort(function (a, b) { return a.number - b.number; });
+
+            return extras;
+        }
+
+        function gatherDiscovery(sources, query, filterByYear, done) {
+            var stats = {};
+            var left = sources.length;
+            var succeeded = 0;
+
+            sources.forEach(function (id) {
+                SOURCES[id].search(query, function (err, items) {
+                    if (destroyed) return;
+
+                    if (!err) {
+                        succeeded++;
+                        collectDiscovery(items, stats, filterByYear);
+                    }
+
+                    left--;
+
+                    if (left === 0) done(succeeded, stats);
+                }, discoveryRequests);
+            });
+        }
+
+        // Разведочный поиск по «название + год карточки»: узнаём, как источники
+        // нумеруют сезоны продолжения, и кэшируем сдвиг для этой карточки.
+        function startDiscovery() {
+            if (!series || state.discoveryDone || !state.year || !state.base) return;
+
+            var sources = enabledSources();
+
+            if (!sources.length) return;
+
+            state.discoveryDone = true;
+
+            gatherDiscovery(sources, trim(state.base + ' ' + state.year), true, function (succeeded, stats) {
+                if (destroyed || !succeeded) return;
+
+                var before = currentQuery();
+                var hasStats = hasDiscoveryStats(stats);
+                var offset = inferSeasonOffset(stats);
+
+                if (offset > 0) {
+                    state.seasonOffset = offset;
+                    state.extraSeasons = [];
+                    writeCachedMapping(offset, [], hasStats ? 0 : 24 * 3600 * 1000);
+
+                    if (initialized && currentQuery() !== before) runSearch();
+
+                    return;
+                }
+
+                // Сезоны карточки могут быть не последними: продолжение бывает
+                // отдельной карточкой (старая «Клиника» 1–9, новая 1–2 = 10–11
+                // у источников). Ищем сезоны выше максимума карточки в общей выдаче.
+                gatherDiscovery(sources, state.base, false, function (ok, allStats) {
+                    if (destroyed) return;
+
+                    var extras = ok ? extractExtraSeasons(allStats) : [];
+
+                    state.seasonOffset = 0;
+                    state.extraSeasons = extras;
+
+                    writeCachedMapping(0, extras, (hasStats || extras.length) ? 0 : 24 * 3600 * 1000);
+                });
+            });
         }
 
         function currentQuery() {
@@ -1009,14 +1458,11 @@ body.light--version .rtvk__retry.focus{background:#111;color:#fff}
                 controlsEl.append(makeChip(filterLabel, sourceKey(), false, pickSource));
             }
 
-            if (series && seasonNumbers().length) {
-                controlsEl.append(makeChip(
-                    state.season ? 'Сезон ' + state.season : 'Сезон: все',
-                    seasonKey(), false, pickSeason
-                ));
+            if (hasSeasonSelector()) {
+                controlsEl.append(makeChip(seasonLabel(), seasonKey(), false, pickSeason));
             }
 
-            if (series && state.season > 0 && episodeCount(state.season) > 0) {
+            if ((state.season > 0 || state.extraSeason > 0) && currentEpisodeTotal() > 0) {
                 controlsEl.append(makeChip(
                     state.episode ? 'Серия ' + state.episode : 'Серия: все',
                     episodeKey(), false, pickEpisode
@@ -1298,11 +1744,36 @@ body.light--version .rtvk__retry.focus{background:#111;color:#fff}
         function pickSeason() {
             if (!Lampa.Select || typeof Lampa.Select.show !== 'function') return;
 
-            var items = [{ title: 'Все сезоны', value: 0, selected: state.season === 0 }];
+            var items = [{
+                title: 'Все сезоны',
+                value: 0,
+                selected: !state.season && !state.extraSeason
+            }];
 
             seasonNumbers().forEach(function (number) {
-                items.push({ title: 'Сезон ' + number, value: number, selected: state.season === number });
+                var mapped = number + state.seasonOffset;
+
+                items.push({
+                    title: mapped !== number
+                        ? 'Сезон ' + number + ' (в источниках ' + mapped + ')'
+                        : 'Сезон ' + number,
+                    value: number,
+                    selected: !state.extraSeason && state.season === number
+                });
             });
+
+            if (state.extraSeasons.length) {
+                items.push({ title: 'Продолжение', separator: true });
+
+                state.extraSeasons.forEach(function (extra) {
+                    items.push({
+                        title: 'Сезон ' + extra.number + (extra.year ? ' (' + extra.year + ')' : ''),
+                        value: extra.number,
+                        extra: true,
+                        selected: state.extraSeason === extra.number
+                    });
+                });
+            }
 
             Lampa.Select.show({
                 title: 'Сезон',
@@ -1310,10 +1781,17 @@ body.light--version .rtvk__retry.focus{background:#111;color:#fff}
                 onSelect: function (item) {
                     if (Lampa.Controller && Lampa.Controller.toggle) Lampa.Controller.toggle('content');
 
-                    state.season = item.value;
-
-                    if (state.episode > 0 && !(state.season > 0 && episodeCount(state.season) >= state.episode)) {
+                    if (item.extra) {
+                        state.extraSeason = item.value;
+                        state.season = 0;
                         state.episode = 0;
+                    } else {
+                        state.extraSeason = 0;
+                        state.season = item.value;
+
+                        if (state.episode > 0 && !(state.season > 0 && episodeCount(state.season) >= state.episode)) {
+                            state.episode = 0;
+                        }
                     }
 
                     state.focusKey = seasonKey();
@@ -1328,7 +1806,7 @@ body.light--version .rtvk__retry.focus{background:#111;color:#fff}
         function pickEpisode() {
             if (!Lampa.Select || typeof Lampa.Select.show !== 'function') return;
 
-            var total = episodeCount(state.season);
+            var total = currentEpisodeTotal();
 
             if (!total) return;
 
@@ -1372,6 +1850,7 @@ body.light--version .rtvk__retry.focus{background:#111;color:#fff}
                 state.base = value;
                 state.alt = '';
                 state.season = 0;
+                state.extraSeason = 0;
                 state.episode = 0;
                 state.focusKey = queryKey();
                 runSearch();
@@ -1496,6 +1975,7 @@ body.light--version .rtvk__retry.focus{background:#111;color:#fff}
 
             if (!initialized) {
                 initialized = true;
+                startDiscovery();
                 runSearch();
             }
         };
@@ -1514,6 +1994,7 @@ body.light--version .rtvk__retry.focus{background:#111;color:#fff}
             busy = false;
 
             cancelAll(requests);
+            cancelAll(discoveryRequests);
             cancelAll(resolveRequests);
 
             if (wasBusy && Lampa.Loading && typeof Lampa.Loading.stop === 'function') {
