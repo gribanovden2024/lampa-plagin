@@ -84,6 +84,16 @@ const plugins = [
             component: 'seasonfix_settings',
             name: 'Сезоны в торрентах'
         }
+    },
+    {
+        num: 7,
+        name: 'RuTube и VK Видео — поиск фильмов и сериалов',
+        file: 'src/rutube-vk.js',
+        settings: {
+            order: 35,
+            component: 'rutubevk_settings',
+            name: 'RuTube и VK Видео'
+        }
     }
 ];
 

@@ -1,0 +1,1496 @@
+/* ========================================================================
+ * RuTube и VK Видео — поиск фильмов и сериалов (rutubevk)
+ * регистрирует: раздел настроек rutubevk_settings (по умолчанию выключен);
+ *   при включении — кнопку «RuTube / VK» на карточке фильма/сериала и
+ *   компонент rutubevk со списком найденных роликов
+ * примечание: поиск идёт напрямую через rutube.ru/api и гостевую сессию VK
+ *   (api.vkvideo.ru, api.vk.com) без входа в аккаунт; запросы выполняются
+ *   нативным HTTP Лампы (на Android TV без CORS), потоки HLS/MP4 играет
+ *   штатный плеер Лампы
+ * ======================================================================== */
+
+try {
+(function () {
+    'use strict';
+
+    if (!window.Lampa || window.rutubevk_plugin_ready) return;
+    window.rutubevk_plugin_ready = true;
+
+    var PLUGIN_NAME = 'RuTube и VK Видео';
+    var COMPONENT = 'rutubevk_settings';
+    var SCREEN = 'rutubevk';
+
+    var STORAGE_ENABLED = 'rutubevk_enabled';
+    var STORAGE_RUTUBE = 'rutubevk_rutube';
+    var STORAGE_VK = 'rutubevk_vk';
+
+    // Гостевой клиент VK Видео: без входа в аккаунт, только общедоступные ролики.
+    var VK_CLIENT = '52461373';
+    var VK_VERSION = '5.282';
+    var VK_TOKEN_KEY = 'rutubevk_vk_token';
+
+    var RUTUBE_LIMIT = 20;
+    var VK_LIMIT = 20;
+
+    var ICON = '<svg width="37" height="37" viewBox="0 0 37 37" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+        '<rect x="4" y="7" width="29" height="23" rx="4" stroke="currentColor" stroke-width="3"/>' +
+        '<path d="M15 13.5L23.5 18.5L15 23.5V13.5Z" fill="currentColor"/>' +
+    '</svg>';
+
+    var CSS = `
+.rtvk{position:relative;box-sizing:border-box;padding:1.4em 2em 1.2em 1.6em;overflow:hidden;line-height:1.3;display:flex;flex-direction:column;height:100%}
+.rtvk *{box-sizing:border-box}
+.rtvk__controls{display:flex;flex-wrap:wrap;gap:.5em;margin-bottom:.8em;flex-shrink:0;position:relative;z-index:5}
+.rtvk__chip{display:inline-flex;align-items:center;height:2.4em;padding:0 1.1em;border-radius:2em;background:rgba(255,255,255,.1);color:rgba(255,255,255,.88);font-size:.95em;cursor:pointer;max-width:28em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rtvk__chip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rtvk__chip--active{background:rgba(255,255,255,.26);color:#fff;font-weight:600}
+.rtvk__chip.focus{background:#fff;color:#111;box-shadow:0 0 0 .18em rgba(255,255,255,.45)}
+.rtvk__scrollbox{position:relative;flex:1;min-height:0}
+.rtvk__scroll{height:100%}
+.rtvk__scroll .scroll__content{padding:.3em .4em .8em}
+.rtvk__heading{font-size:.88em;letter-spacing:.04em;text-transform:uppercase;opacity:.55;padding:.35em .75em .55em}
+.rtvk__row{display:flex;align-items:center;gap:1em;padding:.65em .8em;margin-bottom:.5em;border-radius:.6em;background:rgba(255,255,255,.055);cursor:pointer;position:relative}
+.rtvk__row.focus{background:rgba(255,255,255,.16)}
+.rtvk__row.focus::after{content:'';position:absolute;left:-.2em;top:-.2em;right:-.2em;bottom:-.2em;border:.18em solid #fff;border-radius:.8em;pointer-events:none;z-index:3}
+.rtvk__thumb{width:13.5em;height:7.6em;flex:0 0 auto;border-radius:.45em;overflow:hidden;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center}
+.rtvk__thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.rtvk__thumb--empty::after{content:'▶';font-size:2em;opacity:.35}
+.rtvk__info{flex:1;min-width:0;display:flex;flex-direction:column;gap:.35em}
+.rtvk__title{font-size:1.15em;font-weight:500;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.25;word-break:break-word}
+.rtvk__meta{font-size:.9em;opacity:.62;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rtvk__empty{padding:2em .5em;font-size:1.05em;opacity:.65;text-align:center}
+.rtvk__retry{display:block;width:max-content;max-width:100%;padding:.7em 1.4em;margin:.2em auto 0;border-radius:.5em;background:rgba(255,255,255,.12);cursor:pointer;font-size:1em}
+.rtvk__retry.focus{background:#fff;color:#111}
+@media screen and (max-width:767px){
+.rtvk{padding:1em .8em}
+.rtvk__thumb{width:9.5em;height:5.4em}
+.rtvk__title{font-size:1em}
+}
+body.light--version .rtvk__chip{background:rgba(0,0,0,.08);color:#222}
+body.light--version .rtvk__chip--active{background:rgba(0,0,0,.16);color:#000}
+body.light--version .rtvk__chip.focus{background:#111;color:#fff}
+body.light--version .rtvk__row{background:rgba(0,0,0,.06)}
+body.light--version .rtvk__row.focus{background:rgba(0,0,0,.14)}
+body.light--version .rtvk__row.focus::after{border-color:#111}
+body.light--version .rtvk__thumb{background:rgba(0,0,0,.1)}
+body.light--version .rtvk__retry{background:rgba(0,0,0,.08)}
+body.light--version .rtvk__retry.focus{background:#111;color:#fff}
+`;
+
+    /* ---------- общие помощники ---------- */
+
+    function trim(value) {
+        return String(value == null ? '' : value).replace(/^\s+|\s+$/g, '');
+    }
+
+    function toInt(value) {
+        var number = parseInt(value, 10);
+
+        return isNaN(number) || number < 0 ? 0 : number;
+    }
+
+    function safeHttps(url) {
+        return typeof url === 'string' && /^https:\/\/[^\s"'<>]+$/i.test(url) ? url : '';
+    }
+
+    function fieldBool(name, fallback) {
+        try {
+            var value = Lampa.Storage.field(name);
+
+            if (value === true || value === 'true' || value === 1 || value === '1') return true;
+            if (value === false || value === 'false' || value === 0 || value === '0') return false;
+        } catch (e) {}
+
+        return fallback;
+    }
+
+    function isEnabled() {
+        return fieldBool(STORAGE_ENABLED, false);
+    }
+
+    function enabledSources() {
+        var list = [];
+
+        if (fieldBool(STORAGE_RUTUBE, true)) list.push('rutube');
+        if (fieldBool(STORAGE_VK, true)) list.push('vk');
+
+        return list;
+    }
+
+    function formatDuration(seconds) {
+        seconds = toInt(seconds);
+
+        if (!seconds) return '';
+
+        var hours = Math.floor(seconds / 3600);
+        var minutes = Math.floor((seconds % 3600) / 60);
+        var rest = seconds % 60;
+        var pad = function (number) {
+            return (number < 10 ? '0' : '') + number;
+        };
+
+        return hours ? hours + ':' + pad(minutes) + ':' + pad(rest) : minutes + ':' + pad(rest);
+    }
+
+    function shorten(text, limit) {
+        text = String(text || '');
+
+        return text.length > limit ? text.slice(0, limit - 1) + '…' : text;
+    }
+
+    // Отправка запроса нативным HTTP Лампы: на Android TV без ограничений CORS.
+    // tracker — массив, в котором можно отменить запросы через network.clear().
+    function send(url, form, dataType, timeout, onOk, onErr, tracker) {
+        var network = new Lampa.Reguest();
+        var body = form ? $.param(form) : false;
+
+        network.timeout(timeout || 15000);
+
+        if (tracker) tracker.push(network);
+
+        network.native(url, function (data) {
+            try {
+                onOk(data);
+            } catch (e) {
+                console.error('[lampa-plagin]', PLUGIN_NAME, e);
+                if (onErr) onErr(e);
+            }
+        }, function (xhr) {
+            if (onErr) onErr(xhr || {});
+        }, body, { dataType: dataType || 'json' });
+
+        return network;
+    }
+
+    function cancelAll(list) {
+        if (!list) return;
+
+        for (var i = 0; i < list.length; i++) {
+            try {
+                list[i].clear();
+            } catch (e) {}
+        }
+
+        list.length = 0;
+    }
+
+    /* ---------- VK Видео ---------- */
+
+    var tokenWaiters = [];
+    var tokenLoading = false;
+
+    function readVkToken() {
+        try {
+            var raw = localStorage.getItem(VK_TOKEN_KEY);
+            if (!raw) return null;
+
+            var data = JSON.parse(raw);
+            var now = Math.floor(Date.now() / 1000);
+
+            if (data && typeof data.access_token === 'string' && data.access_token &&
+                (!data.expired_at || Number(data.expired_at) > now + 60)) {
+                return data.access_token;
+            }
+        } catch (e) {}
+
+        return null;
+    }
+
+    function storeVkToken(token, expiredAt) {
+        try {
+            localStorage.setItem(VK_TOKEN_KEY, JSON.stringify({
+                access_token: token,
+                expired_at: toInt(expiredAt)
+            }));
+        } catch (e) {}
+    }
+
+    function dropVkToken() {
+        try {
+            localStorage.removeItem(VK_TOKEN_KEY);
+        } catch (e) {}
+    }
+
+    // Гостевая сессия VK: выдаётся на сутки, хранится в localStorage.
+    function getVkToken(force, cb) {
+        if (!force) {
+            var cached = readVkToken();
+
+            if (cached) return cb(null, cached);
+        }
+
+        tokenWaiters.push(cb);
+
+        if (tokenLoading) return;
+
+        tokenLoading = true;
+
+        var url = 'https://api.vk.com/oauth/get_anonym_token?client_id=' + VK_CLIENT + '&scope=video';
+
+        send(url, null, 'json', 12000, function (data) {
+            var token = data && (data.token || (data.data && data.data.access_token));
+            var expired = data && (data.expired_at || (data.data && data.data.expired_at));
+            var waiters = tokenWaiters.splice(0);
+
+            tokenLoading = false;
+
+            if (typeof token === 'string' && token) {
+                storeVkToken(token, expired);
+
+                for (var i = 0; i < waiters.length; i++) waiters[i](null, token);
+            } else {
+                for (var j = 0; j < waiters.length; j++) waiters[j]('token');
+            }
+        }, function () {
+            var waiters = tokenWaiters.splice(0);
+
+            tokenLoading = false;
+
+            for (var i = 0; i < waiters.length; i++) waiters[i]('net');
+        });
+    }
+
+    // Вызов метода VK API с гостевым токеном и повтором при его истечении.
+    function vkRequest(url, form, cb, tracker) {
+        function call(token, retried) {
+            var body = {}, name;
+
+            for (name in form) {
+                if (Object.prototype.hasOwnProperty.call(form, name)) body[name] = form[name];
+            }
+
+            body.access_token = token;
+
+            send(url, body, 'json', 15000, function (data) {
+                if (data && data.error) {
+                    var code = Number(data.error.error_code);
+
+                    if (code === 5 && !retried) {
+                        dropVkToken();
+
+                        return getVkToken(true, function (err, fresh) {
+                            if (err) return cb(err);
+
+                            call(fresh, true);
+                        });
+                    }
+
+                    return cb('vk:' + code);
+                }
+
+                cb(null, data && data.response);
+            }, function () {
+                cb('net');
+            }, tracker);
+        }
+
+        getVkToken(false, function (err, token) {
+            if (err) return cb(err);
+
+            call(token, false);
+        });
+    }
+
+    function vkGroupNames(groups) {
+        var map = {};
+
+        if (!Array.isArray(groups)) return map;
+
+        for (var i = 0; i < groups.length; i++) {
+            var group = groups[i];
+
+            if (group && typeof group.name === 'string' && group.id !== undefined) {
+                map[String(group.id)] = trim(group.name);
+            }
+        }
+
+        return map;
+    }
+
+    function vkThumb(imageList) {
+        if (!Array.isArray(imageList)) return '';
+
+        var best = '', bestScore = null;
+
+        for (var i = 0; i < imageList.length; i++) {
+            var image = imageList[i];
+
+            if (!image) continue;
+
+            var url = safeHttps(image.url);
+
+            if (!url) continue;
+
+            var width = toInt(image.width);
+            var height = toInt(image.height);
+            var score = [width < 320 ? 1 : 0, Math.abs(width - 320), Math.abs(width * 9 - height * 16)];
+            var better = !bestScore ||
+                score[0] < bestScore[0] ||
+                (score[0] === bestScore[0] && (score[1] < bestScore[1] ||
+                (score[1] === bestScore[1] && score[2] < bestScore[2])));
+
+            if (better) {
+                best = url;
+                bestScore = score;
+            }
+        }
+
+        return best;
+    }
+
+    function normalizeVk(entries, groups) {
+        var names = vkGroupNames(groups);
+        var items = [], seen = {};
+
+        if (!Array.isArray(entries)) return items;
+
+        for (var i = 0; i < entries.length && items.length < VK_LIMIT; i++) {
+            var entry = entries[i];
+            var video = entry && (entry.video || entry);
+
+            if (!video || typeof video !== 'object') continue;
+
+            var id = String(video.owner_id) + '_' + String(video.id);
+
+            if (!/^-?[1-9][0-9]*_[1-9][0-9]*$/.test(id) || seen[id]) continue;
+
+            if (video.live === 1 || video.live === '1' || video.live === true) continue;
+            if (video.is_private || video.is_deleted || video.content_restricted ||
+                video.processing || video.converting || video.upcoming) continue;
+            if (video.can_view === 0 || video.can_view === '0' || video.can_view === false) continue;
+
+            var title = trim(video.title);
+
+            if (!title) continue;
+
+            seen[id] = true;
+
+            var author = '';
+
+            if (video.owner_id < 0) author = names[String(-video.owner_id)] || '';
+            if (!author && typeof video.owner_name === 'string') author = trim(video.owner_name);
+
+            items.push({
+                source: 'vk',
+                id: id,
+                title: title,
+                author: author,
+                duration: toInt(video.duration),
+                thumbnail: vkThumb(video.image) || vkThumb(video.first_frame),
+                files: video.files && typeof video.files === 'object' ? video.files : null
+            });
+        }
+
+        return items;
+    }
+
+    function searchVk(query, cb, tracker) {
+        var url = 'https://api.vkvideo.ru/method/catalog.getVideoSearchWeb2?v=' + VK_VERSION +
+            '&client_id=' + VK_CLIENT;
+
+        vkRequest(url, { q: query, count: VK_LIMIT, content_type: 'video' }, function (err, response) {
+            if (err) return cb(err);
+
+            if (!response || typeof response !== 'object') return cb('bad');
+
+            if (!Array.isArray(response.catalog_videos)) return cb(null, []);
+
+            cb(null, normalizeVk(response.catalog_videos, response.groups));
+        }, tracker);
+    }
+
+    function pickVkQuality(quality) {
+        var preferred = toInt(Lampa.Storage.field('video_quality_default')) || 1080;
+
+        if (quality[preferred + 'p']) return quality[preferred + 'p'];
+
+        var heights = [], key;
+
+        for (key in quality) {
+            if (Object.prototype.hasOwnProperty.call(quality, key)) heights.push(toInt(key));
+        }
+
+        heights.sort(function (a, b) { return b - a; });
+
+        var below = 0, above = 99999;
+
+        for (var i = 0; i < heights.length; i++) {
+            if (heights[i] <= preferred && heights[i] > below) below = heights[i];
+            if (heights[i] > preferred && heights[i] < above) above = heights[i];
+        }
+
+        if (below) return quality[below + 'p'];
+        if (above !== 99999) return quality[above + 'p'];
+
+        return quality[heights[0] + 'p'];
+    }
+
+    function vkStream(files) {
+        if (!files || typeof files !== 'object') return null;
+
+        var heights = [2160, 1440, 1080, 720, 480, 360, 240, 144];
+        var quality = {}, count = 0;
+
+        for (var i = 0; i < heights.length; i++) {
+            var height = heights[i];
+            var url = safeHttps(files['mp4_' + height]) ||
+                safeHttps(files['url' + height]) ||
+                safeHttps(files['cache' + height]);
+
+            if (url) {
+                quality[height + 'p'] = url;
+                count++;
+            }
+        }
+
+        if (count) return { url: pickVkQuality(quality), quality: quality };
+
+        var hls = safeHttps(files.hls_fmp4) || safeHttps(files.hls) ||
+            safeHttps(files.hls_url) || safeHttps(files.hls_ondemand);
+
+        if (hls) return { url: hls };
+
+        return null;
+    }
+
+    function resolveVk(item, cb, tracker) {
+        var url = 'https://api.vk.com/method/video.getByIds?v=' + VK_VERSION + '&client_id=' + VK_CLIENT;
+
+        vkRequest(url, { videos: item.id, video_fields: 'files' }, function (err, response) {
+            var list = [];
+
+            if (!err && response) {
+                if (Array.isArray(response)) list = response;
+                else if (Array.isArray(response.items)) list = response.items;
+            }
+
+            for (var i = 0; i < list.length; i++) {
+                var video = list[i];
+
+                if (!video || String(video.owner_id) + '_' + String(video.id) !== item.id) continue;
+
+                if (video.is_private || video.is_deleted || video.content_restricted ||
+                    video.processing || video.converting || video.upcoming) {
+                    return cb('unavailable');
+                }
+
+                var stream = vkStream(video.files);
+
+                if (stream) return cb(null, stream);
+            }
+
+            // Ссылки из выдачи VK тоже содержат потоки: они привязаны к IP и живут до ~суток.
+            var fallback = item.files ? vkStream(item.files) : null;
+
+            if (fallback) return cb(null, fallback);
+
+            if (err && err !== 'vk:5') return cb(err);
+
+            cb('no_stream');
+        }, tracker);
+    }
+
+    /* ---------- RuTube ---------- */
+
+    function normalizeRutube(results) {
+        var items = [], seen = {};
+
+        if (!Array.isArray(results)) return items;
+
+        for (var i = 0; i < results.length && items.length < RUTUBE_LIMIT; i++) {
+            var video = results[i];
+
+            if (!video || typeof video !== 'object') continue;
+
+            var id = String(video.id || '');
+
+            if (!/^[0-9a-f]{32}$/.test(id) || seen[id]) continue;
+
+            if (video.is_paid || video.is_deleted || video.is_hidden || video.is_locked || video.is_audio) continue;
+            if (video.is_livestream === true || video.stream_type === 'broadcast') continue;
+
+            var title = trim(video.title);
+
+            if (!title) continue;
+
+            seen[id] = true;
+
+            items.push({
+                source: 'rutube',
+                id: id,
+                title: title,
+                author: video.author && typeof video.author.name === 'string' ? trim(video.author.name) : '',
+                duration: toInt(video.duration),
+                thumbnail: safeHttps(video.thumbnail_url) ||
+                    safeHttps(video.author && video.author.avatar_url) || ''
+            });
+        }
+
+        return items;
+    }
+
+    function searchRutube(query, cb, tracker) {
+        var url = 'https://rutube.ru/api/search/video/?perpage=' + RUTUBE_LIMIT +
+            '&query=' + encodeURIComponent(query.slice(0, 120));
+
+        send(url, null, 'json', 15000, function (data) {
+            if (!data || !Array.isArray(data.results)) return cb('bad');
+
+            cb(null, normalizeRutube(data.results));
+        }, function () {
+            cb('net');
+        }, tracker);
+    }
+
+    function resolveRutube(item, cb, tracker) {
+        var url = 'https://rutube.ru/api/play/options/' + encodeURIComponent(item.id) + '/?format=json';
+
+        send(url, null, 'json', 15000, function (data) {
+            if (!data || typeof data !== 'object') return cb('bad');
+
+            if (data.is_paid || data.is_deleted || data.is_hidden || data.is_locked || data.is_audio) {
+                return cb('unavailable');
+            }
+
+            if (data.drm_token) return cb('drm');
+
+            if (data.has_video === false || data.has_video === 0) return cb('unavailable');
+
+            var access = data.acl_access;
+
+            if (access && typeof access === 'object' &&
+                (access.allowed === false || access.allowed === 0 || access.allowed === '0')) {
+                return cb('unavailable');
+            }
+
+            var balancer = data.video_balancer || {};
+            var candidates = [balancer.m3u8, balancer.hls, balancer.default, balancer.mp4];
+            var stream = '';
+
+            for (var i = 0; i < candidates.length; i++) {
+                stream = safeHttps(candidates[i]);
+                if (stream) break;
+            }
+
+            if (!stream) return cb('no_stream');
+
+            cb(null, { url: stream });
+        }, function () {
+            cb('net');
+        }, tracker);
+    }
+
+    var SOURCES = {
+        rutube: { id: 'rutube', name: 'RuTube', search: searchRutube, resolve: resolveRutube },
+        vk: { id: 'vk', name: 'VK Видео', search: searchVk, resolve: resolveVk }
+    };
+
+    function errorText(source, err) {
+        err = String(err || '');
+
+        if (err === 'net') {
+            return source === 'rutube'
+                ? 'RuTube не ответил. В браузере запросы к RuTube блокирует CORS — работает в Android-приложении Лампы.'
+                : 'VK Видео не ответил. В браузере запросы к VK блокирует CORS — работает в Android-приложении Лампы.';
+        }
+
+        if (err === 'token') return 'VK не открыл гостевую сессию. Попробуйте позже.';
+        if (err === 'unavailable') return source === 'rutube' ? 'RuTube ограничил доступ к этому видео.' : 'VK ограничил доступ к этому видео.';
+        if (err === 'drm') return 'Это видео RuTube защищено DRM и не воспроизводится напрямую.';
+        if (err === 'no_stream') return source === 'rutube' ? 'RuTube не выдал ссылку на поток.' : 'VK не выдал прямую ссылку — попробуйте другой ролик.';
+        if (err === 'bad') return 'Источник вернул неожиданный ответ.';
+
+        if (err.indexOf('vk:') === 0) {
+            var code = parseInt(err.slice(3), 10);
+
+            if (code === 6) return 'Слишком много запросов к VK. Повторите позже.';
+            if (code === 5) return 'VK отклонил гостевую сессию. Попробуйте ещё раз.';
+            if (code === 7 || code === 15 || code === 30 || code === 203 || code === 204) return 'VK ограничил гостевой поиск.';
+            if (code === 14 || code === 17) return 'VK требует подтвердить вход или пройти проверку.';
+
+            return 'VK вернул ошибку ' + code + '.';
+        }
+
+        return 'Не удалось получить видео.';
+    }
+
+    /* ---------- данные карточки ---------- */
+
+    function isSeriesCard(card) {
+        if (!card) return false;
+
+        return card.media_type === 'tv' ||
+            (card.media_type !== 'movie' && !!(
+                card.first_air_date ||
+                card.number_of_seasons ||
+                (card.seasons && card.seasons.length) ||
+                (!card.release_date && (card.name || card.original_name))
+            ));
+    }
+
+    function cardInfo(card) {
+        var series = isSeriesCard(card);
+        var title, alt;
+
+        if (series) {
+            title = card.name || card.original_name || card.title || card.original_title;
+            alt = card.original_name || card.original_title;
+        } else {
+            title = card.title || card.original_title || card.name || card.original_name;
+            alt = card.original_title || card.original_name;
+        }
+
+        title = trim(title);
+        alt = trim(alt);
+
+        if (alt.toLowerCase() === title.toLowerCase()) alt = '';
+
+        return { series: series, title: title, alt: alt };
+    }
+
+    /* ---------- экран результатов ---------- */
+
+    function SearchComponent(object) {
+        var root = $('<div class="rtvk layer--wheight"></div>');
+        var controlsEl = null;
+        var scrollBox = null;
+        var scroll = null;
+        var destroyed = false;
+        var initialized = false;
+        var seq = 0;
+        var requests = [];
+        var resolveRequests = [];
+        var busy = false;
+        var playToken = 0;
+
+        var movie = (object && object.movie) || {};
+        var series = !!(object && object.isSeries);
+        var state = {
+            base: trim(object && object.search),
+            alt: trim(object && object.altSearch),
+            season: 0,
+            episode: 0,
+            active: '',
+            focusKey: '',
+            data: {
+                rutube: { status: 'idle', items: [], error: '' },
+                vk: { status: 'idle', items: [], error: '' }
+            }
+        };
+
+        if (!state.base) {
+            var info = cardInfo(movie);
+
+            state.base = info.title;
+            state.alt = info.alt;
+            series = info.series;
+        }
+
+        function sourceKey(id) { return 'source:' + id; }
+        function itemKey(source, item) { return 'item:' + source + ':' + item.id; }
+        function seasonKey() { return 'chip:season'; }
+        function episodeKey() { return 'chip:episode'; }
+        function queryKey() { return 'chip:query'; }
+        function retryKey() { return 'chip:retry'; }
+
+        function ensureActive() {
+            var sources = enabledSources();
+
+            if (!sources.length) {
+                state.active = '';
+                return;
+            }
+
+            if (!state.active || sources.indexOf(state.active) < 0) state.active = sources[0];
+        }
+
+        function suffix() {
+            var result = '';
+
+            if (state.season > 0) result += ' ' + state.season + ' сезон';
+            if (state.episode > 0) result += ' ' + state.episode + ' серия';
+
+            return result;
+        }
+
+        function currentQuery() {
+            return trim(state.base + suffix());
+        }
+
+        function altQuery() {
+            return state.alt ? trim(state.alt + suffix()) : '';
+        }
+
+        function seasonNumbers() {
+            var map = {}, i;
+
+            var list = Array.isArray(movie.seasons) ? movie.seasons : [];
+
+            for (i = 0; i < list.length; i++) {
+                var number = parseInt(list[i] && list[i].season_number, 10);
+
+                if (number > 0 && number <= 50) map[number] = true;
+            }
+
+            var total = parseInt(movie.number_of_seasons, 10);
+
+            if (total > 0 && total <= 50) {
+                for (i = 1; i <= total; i++) map[i] = true;
+            }
+
+            return Object.keys(map).map(Number).sort(function (a, b) { return a - b; });
+        }
+
+        function episodeCount(season) {
+            var count = 0;
+
+            var list = Array.isArray(movie.seasons) ? movie.seasons : [];
+
+            for (var i = 0; i < list.length; i++) {
+                var item = list[i];
+
+                if (!item || parseInt(item.season_number, 10) !== season) continue;
+
+                var episodes = parseInt(item.episode_count, 10);
+
+                if (episodes > count) count = episodes;
+            }
+
+            if (!count && parseInt(movie.number_of_seasons, 10) === 1) {
+                var total = parseInt(movie.number_of_episodes, 10);
+
+                if (total > 0) count = total;
+            }
+
+            return Math.min(count || 0, 60);
+        }
+
+        function isCurrent() {
+            try {
+                if (!Lampa.Activity || typeof Lampa.Activity.active !== 'function') return false;
+
+                return Lampa.Activity.active() === object;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function isContentActive() {
+            try {
+                if (!isCurrent() || !Lampa.Controller || typeof Lampa.Controller.enabled !== 'function') return false;
+
+                return Lampa.Controller.enabled().name === 'content';
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function findFocusable(key) {
+            if (!key) return null;
+
+            var list = root.find('.selector');
+
+            for (var i = 0; i < list.length; i++) {
+                if (list.eq(i).attr('data-key') === key) return list[i];
+            }
+
+            return null;
+        }
+
+        function defaultFocusKey() {
+            var sources = enabledSources();
+
+            if (!sources.length) return '';
+
+            ensureActive();
+
+            var data = state.data[state.active];
+
+            if (data && data.status === 'done' && data.items.length) return itemKey(state.active, data.items[0]);
+
+            return sourceKey(state.active);
+        }
+
+        function ensureVisible(row) {
+            if (!scroll || !row || !row.length) return;
+
+            var scroller = scroll.render(true);
+
+            if (scroller && typeof scroll.shift === 'function') {
+                var scrollerRect = scroller.getBoundingClientRect();
+                var rowRect = row[0].getBoundingClientRect();
+                var margin = 8;
+                var delta = 0;
+
+                if (rowRect.top < scrollerRect.top + margin) delta = rowRect.top - scrollerRect.top - margin;
+                else if (rowRect.bottom > scrollerRect.bottom - margin) delta = rowRect.bottom - scrollerRect.bottom + margin;
+
+                if (delta) scroll.shift(delta);
+            } else {
+                scroll.update(row);
+            }
+        }
+
+        function makeChip(label, key, active, onEnter) {
+            var chip = $('<div class="rtvk__chip selector"><span></span></div>');
+
+            chip.attr('data-key', key);
+
+            if (active) chip.addClass('rtvk__chip--active');
+
+            chip.find('span').text(label);
+            chip.on('hover:focus', function () { state.focusKey = key; });
+            chip.on('hover:enter', function () { onEnter(); });
+
+            return chip;
+        }
+
+        function sourceLabel(id) {
+            var data = state.data[id];
+            var name = SOURCES[id].name;
+
+            if (data.status === 'loading') return name + ' …';
+            if (data.status === 'done') return name + ' (' + data.items.length + ')';
+            if (data.status === 'error') return name + ' — ошибка';
+
+            return name;
+        }
+
+        function renderControls() {
+            controlsEl.empty();
+
+            var sources = enabledSources();
+
+            if (!sources.length) return;
+
+            sources.forEach(function (id) {
+                controlsEl.append(makeChip(sourceLabel(id), sourceKey(id), state.active === id, function () {
+                    if (state.active === id) return;
+
+                    state.active = id;
+                    state.focusKey = sourceKey(id);
+                    renderAll();
+                }));
+            });
+
+            if (series && seasonNumbers().length) {
+                controlsEl.append(makeChip(
+                    state.season ? 'Сезон ' + state.season : 'Сезон: все',
+                    seasonKey(), false, pickSeason
+                ));
+            }
+
+            if (series && state.season > 0 && episodeCount(state.season) > 0) {
+                controlsEl.append(makeChip(
+                    state.episode ? 'Серия ' + state.episode : 'Серия: все',
+                    episodeKey(), false, pickEpisode
+                ));
+            }
+
+            controlsEl.append(makeChip(
+                'Запрос: ' + shorten(currentQuery(), 34),
+                queryKey(), false, editQuery
+            ));
+        }
+
+        function buildRow(item) {
+            var key = itemKey(item.source, item);
+            var row = $(
+                '<div class="rtvk__row selector">' +
+                    '<div class="rtvk__thumb"></div>' +
+                    '<div class="rtvk__info">' +
+                        '<div class="rtvk__title"></div>' +
+                        '<div class="rtvk__meta"></div>' +
+                    '</div>' +
+                '</div>'
+            );
+
+            row.attr('data-key', key);
+            row.find('.rtvk__title').text(item.title);
+
+            var meta = [];
+
+            if (item.author) meta.push(item.author);
+            if (item.duration) meta.push(formatDuration(item.duration));
+
+            row.find('.rtvk__meta').text(meta.join(' · '));
+
+            if (item.thumbnail) {
+                var image = $('<img alt="">');
+
+                image.on('error', function () { image.remove(); });
+                image.attr('src', item.thumbnail);
+                row.find('.rtvk__thumb').append(image);
+            } else {
+                row.find('.rtvk__thumb').addClass('rtvk__thumb--empty');
+            }
+
+            row.on('hover:focus', function () {
+                state.focusKey = key;
+                ensureVisible(row);
+            });
+            row.on('hover:enter', function () {
+                play(item);
+            });
+
+            return row;
+        }
+
+        function renderList() {
+            scroll.clear();
+
+            var sources = enabledSources();
+
+            if (!sources.length) {
+                scroll.append($('<div class="rtvk__empty"></div>').text(
+                    'Включите RuTube или VK Видео в «Мои плагины → ' + PLUGIN_NAME + '».'
+                ));
+                return;
+            }
+
+            ensureActive();
+
+            var source = SOURCES[state.active];
+            var data = state.data[state.active];
+
+            if (!data || data.status === 'idle' || data.status === 'loading') {
+                scroll.append($('<div class="rtvk__empty"></div>').text('Поиск: ' + source.name + '…'));
+                return;
+            }
+
+            if (data.status === 'error') {
+                scroll.append($('<div class="rtvk__empty"></div>').text(errorText(state.active, data.error)));
+
+                var retry = $('<div class="rtvk__retry selector"><span>Повторить поиск</span></div>');
+
+                retry.attr('data-key', retryKey());
+                retry.on('hover:focus', function () {
+                    state.focusKey = retryKey();
+                    ensureVisible(retry);
+                });
+                retry.on('hover:enter', function () { runSearch(); });
+                scroll.append(retry);
+                return;
+            }
+
+            if (!data.items.length) {
+                scroll.append($('<div class="rtvk__empty"></div>').text(
+                    'Ничего не найдено. Измените запрос или выберите другой сезон/серию.'
+                ));
+                return;
+            }
+
+            var heading = $('<div class="rtvk__heading"></div>');
+
+            heading.text(source.name + ' — «' + currentQuery() + '»');
+            scroll.append(heading);
+
+            for (var i = 0; i < data.items.length; i++) scroll.append(buildRow(data.items[i]));
+        }
+
+        function renderAll(focus) {
+            ensureActive();
+            renderControls();
+            renderList();
+
+            if (focus === false || !isContentActive()) return;
+
+            var key = state.focusKey;
+
+            if (!findFocusable(key)) key = defaultFocusKey();
+
+            state.focusKey = key;
+
+            var element = findFocusable(key);
+
+            if (element) {
+                Lampa.Controller.collectionSet(root[0]);
+                Lampa.Controller.collectionFocus(element, root[0]);
+            }
+        }
+
+        function applyResult(id, err, items, mySeq) {
+            if (destroyed || mySeq !== seq) return;
+
+            state.data[id] = {
+                status: err ? 'error' : 'done',
+                items: items || [],
+                error: err || ''
+            };
+
+            if (state.active === id) {
+                var data = state.data[id];
+
+                if (data.status === 'done' && data.items.length && state.focusKey === sourceKey(id)) {
+                    state.focusKey = itemKey(id, data.items[0]);
+                }
+            }
+
+            renderAll();
+        }
+
+        function searchWithFallback(id, mySeq) {
+            var source = SOURCES[id];
+            var query = currentQuery();
+            var alternative = altQuery();
+
+            source.search(query, function (err, items) {
+                if (destroyed || mySeq !== seq) return;
+
+                if (err || (items && items.length) || !alternative || alternative === query) {
+                    return applyResult(id, err, items, mySeq);
+                }
+
+                source.search(alternative, function (err2, items2) {
+                    if (destroyed || mySeq !== seq) return;
+
+                    applyResult(id, null, err2 ? [] : (items2 || []), mySeq);
+                }, requests);
+            }, requests);
+        }
+
+        function runSearch() {
+            seq++;
+
+            var mySeq = seq;
+
+            cancelAll(requests);
+
+            var sources = enabledSources();
+
+            if (!sources.length) {
+                state.active = '';
+                state.focusKey = '';
+                renderAll();
+                return;
+            }
+
+            ensureActive();
+
+            var focusWasItem = state.focusKey.indexOf('item:') === 0;
+
+            for (var i = 0; i < sources.length; i++) {
+                state.data[sources[i]] = { status: 'loading', items: [], error: '' };
+            }
+
+            if (!state.focusKey || focusWasItem || state.focusKey.indexOf('source:') === 0) {
+                if (!state.focusKey || focusWasItem) state.focusKey = sourceKey(state.active);
+            }
+
+            renderAll();
+
+            for (var j = 0; j < sources.length; j++) searchWithFallback(sources[j], mySeq);
+        }
+
+        function pickSeason() {
+            if (!Lampa.Select || typeof Lampa.Select.show !== 'function') return;
+
+            var items = [{ title: 'Все сезоны', value: 0, selected: state.season === 0 }];
+
+            seasonNumbers().forEach(function (number) {
+                items.push({ title: 'Сезон ' + number, value: number, selected: state.season === number });
+            });
+
+            Lampa.Select.show({
+                title: 'Сезон',
+                items: items,
+                onSelect: function (item) {
+                    if (Lampa.Controller && Lampa.Controller.toggle) Lampa.Controller.toggle('content');
+
+                    state.season = item.value;
+
+                    if (state.episode > 0 && !(state.season > 0 && episodeCount(state.season) >= state.episode)) {
+                        state.episode = 0;
+                    }
+
+                    state.focusKey = seasonKey();
+                    runSearch();
+                },
+                onBack: function () {
+                    if (Lampa.Controller && Lampa.Controller.toggle) Lampa.Controller.toggle('content');
+                }
+            });
+        }
+
+        function pickEpisode() {
+            if (!Lampa.Select || typeof Lampa.Select.show !== 'function') return;
+
+            var total = episodeCount(state.season);
+
+            if (!total) return;
+
+            var items = [{ title: 'Все серии', value: 0, selected: state.episode === 0 }];
+
+            for (var i = 1; i <= total; i++) {
+                items.push({ title: 'Серия ' + i, value: i, selected: state.episode === i });
+            }
+
+            Lampa.Select.show({
+                title: 'Серия',
+                items: items,
+                onSelect: function (item) {
+                    if (Lampa.Controller && Lampa.Controller.toggle) Lampa.Controller.toggle('content');
+
+                    state.episode = item.value;
+                    state.focusKey = episodeKey();
+                    runSearch();
+                },
+                onBack: function () {
+                    if (Lampa.Controller && Lampa.Controller.toggle) Lampa.Controller.toggle('content');
+                }
+            });
+        }
+
+        function editQuery() {
+            if (!Lampa.Input || typeof Lampa.Input.edit !== 'function') return;
+
+            Lampa.Input.edit({
+                title: 'Название для поиска',
+                value: state.base,
+                free: true,
+                nosave: true
+            }, function (value) {
+                if (Lampa.Controller && Lampa.Controller.toggle) Lampa.Controller.toggle('content');
+
+                value = trim(value);
+
+                if (!value || value === state.base) return;
+
+                state.base = value;
+                state.alt = '';
+                state.season = 0;
+                state.episode = 0;
+                state.focusKey = queryKey();
+                runSearch();
+            });
+        }
+
+        function play(item) {
+            if (busy) return;
+
+            busy = true;
+
+            var token = ++playToken;
+            var controller = 'content';
+
+            try {
+                controller = Lampa.Controller.enabled().name || 'content';
+            } catch (e) {}
+
+            if (Lampa.Loading && typeof Lampa.Loading.start === 'function') {
+                Lampa.Loading.start(function () {
+                    playToken++;
+                    busy = false;
+
+                    if (Lampa.Loading.stop) Lampa.Loading.stop();
+                });
+            }
+
+            SOURCES[item.source].resolve(item, function (err, stream) {
+                if (token !== playToken || destroyed) return;
+
+                busy = false;
+
+                if (Lampa.Loading && typeof Lampa.Loading.stop === 'function') Lampa.Loading.stop();
+
+                if (err || !stream || !stream.url) {
+                    Lampa.Noty.show(errorText(item.source, err || 'no_stream'));
+                    return;
+                }
+
+                var video = { title: item.title, url: stream.url };
+
+                if (stream.quality) video.quality = stream.quality;
+
+                try {
+                    Lampa.Player.play(video);
+                    Lampa.Player.playlist([video]);
+                    Lampa.Player.callback(function () {
+                        try {
+                            Lampa.Controller.toggle(controller);
+                        } catch (e) {}
+                    });
+                } catch (e) {
+                    console.error('[lampa-plagin]', PLUGIN_NAME, e);
+                    Lampa.Noty.show('Не удалось запустить плеер');
+                }
+            }, resolveRequests);
+        }
+
+        function build() {
+            root.html(
+                '<div class="rtvk__controls"></div>' +
+                '<div class="rtvk__scrollbox"></div>'
+            );
+
+            controlsEl = root.find('.rtvk__controls');
+            scrollBox = root.find('.rtvk__scrollbox');
+            scroll = new Lampa.Scroll({ over: true });
+            scroll.render().addClass('rtvk__scroll').appendTo(scrollBox);
+        }
+
+        this.create = function () {
+            build();
+
+            state.active = '';
+            state.focusKey = '';
+            ensureActive();
+
+            if (state.active) state.focusKey = sourceKey(state.active);
+
+            renderAll(false);
+
+            return root;
+        };
+
+        this.start = function () {
+            if (destroyed) return;
+
+            Lampa.Layer.update(root);
+
+            Lampa.Controller.add('content', {
+                invisible: true,
+                toggle: function () {
+                    Lampa.Controller.collectionSet(root[0]);
+
+                    var key = state.focusKey;
+
+                    if (!findFocusable(key)) key = defaultFocusKey();
+
+                    state.focusKey = key;
+                    Lampa.Controller.collectionFocus(findFocusable(key) || false, root[0]);
+                },
+                left: function () {
+                    if (window.Navigator && Navigator.canmove('left')) Navigator.move('left');
+                    else Lampa.Controller.toggle('menu');
+                },
+                up: function () {
+                    if (window.Navigator && Navigator.canmove('up')) Navigator.move('up');
+                    else Lampa.Controller.toggle('head');
+                },
+                down: function () {
+                    if (window.Navigator && Navigator.canmove('down')) Navigator.move('down');
+                },
+                right: function () {
+                    if (window.Navigator && Navigator.canmove('right')) Navigator.move('right');
+                },
+                back: function () {
+                    if (Lampa.Activity && Lampa.Activity.backward) Lampa.Activity.backward();
+                }
+            });
+
+            Lampa.Controller.toggle('content');
+
+            if (!initialized) {
+                initialized = true;
+                runSearch();
+            }
+        };
+
+        this.render = function () {
+            return root;
+        };
+
+        this.destroy = function () {
+            destroyed = true;
+            seq++;
+            playToken++;
+
+            var wasBusy = busy;
+
+            busy = false;
+
+            cancelAll(requests);
+            cancelAll(resolveRequests);
+
+            if (wasBusy && Lampa.Loading && typeof Lampa.Loading.stop === 'function') {
+                try { Lampa.Loading.stop(); } catch (e) {}
+            }
+
+            if (scroll) {
+                try {
+                    scroll.clear();
+                    scroll.destroy();
+                } catch (e) {}
+            }
+
+            root.remove();
+        };
+    }
+
+    /* ---------- кнопка на карточке ---------- */
+
+    function openFromCard(card) {
+        var info = cardInfo(card);
+
+        if (!info.title) {
+            Lampa.Noty.show('У карточки нет названия для поиска');
+            return;
+        }
+
+        Lampa.Activity.push({
+            component: SCREEN,
+            url: '',
+            title: 'RuTube / VK Видео',
+            movie: card,
+            search: info.title,
+            altSearch: info.alt,
+            isSeries: info.series
+        });
+    }
+
+    function addCardButton(event) {
+        if (!isEnabled() || !event || event.type !== 'complite') return;
+
+        var card = event.data && event.data.movie;
+
+        if (!card) return;
+
+        var render = event.object && event.object.activity && event.object.activity.render
+            ? event.object.activity.render()
+            : null;
+
+        if (!render || !render.length) return;
+
+        render.find('.rutubevk-watch').remove();
+
+        var container = render.find('.full-start-new__buttons').first();
+
+        if (!container.length) container = render.find('.full-start__buttons').first();
+        if (!container.length) return;
+
+        var button = $(
+            '<div class="full-start__button selector rutubevk-watch">' +
+                '<svg><use xlink:href="#sprite-play"></use></svg>' +
+                '<span>RuTube / VK</span>' +
+            '</div>'
+        );
+
+        button.on('hover:enter', function () {
+            openFromCard(card);
+        });
+
+        container.prepend(button);
+    }
+
+    /* ---------- настройки ---------- */
+
+    function addSettings() {
+        if (window.rutubevk_settings_ready) return;
+        window.rutubevk_settings_ready = true;
+
+        Lampa.SettingsApi.addComponent({
+            component: COMPONENT,
+            icon: ICON,
+            name: PLUGIN_NAME
+        });
+
+        Lampa.SettingsApi.addParam({
+            component: COMPONENT,
+            param: {
+                name: STORAGE_ENABLED,
+                type: 'trigger',
+                values: '',
+                default: false
+            },
+            field: {
+                name: 'Включить',
+                description: 'Добавляет кнопку «RuTube / VK» на страницу фильма или сериала'
+            }
+        });
+
+        Lampa.SettingsApi.addParam({
+            component: COMPONENT,
+            param: {
+                name: STORAGE_RUTUBE,
+                type: 'trigger',
+                values: '',
+                default: true
+            },
+            field: {
+                name: 'RuTube',
+                description: 'Искать видео на RuTube'
+            }
+        });
+
+        Lampa.SettingsApi.addParam({
+            component: COMPONENT,
+            param: {
+                name: STORAGE_VK,
+                type: 'trigger',
+                values: '',
+                default: true
+            },
+            field: {
+                name: 'VK Видео',
+                description: 'Искать видео в VK Видео через гостевую сессию, без входа в аккаунт'
+            }
+        });
+    }
+
+    function addCss() {
+        if (document.getElementById('rutubevk-style')) return;
+
+        var style = document.createElement('style');
+
+        style.id = 'rutubevk-style';
+        style.type = 'text/css';
+        style.appendChild(document.createTextNode(CSS));
+        document.head.appendChild(style);
+    }
+
+    /* ---------- запуск ---------- */
+
+    var inited = false;
+
+    function init() {
+        if (inited) return;
+
+        inited = true;
+        window.rutubevk_inited = true;
+
+        addCss();
+        addSettings();
+
+        if (Lampa.Component && typeof Lampa.Component.add === 'function' &&
+            typeof Lampa.Component.get === 'function' && !Lampa.Component.get(SCREEN)) {
+            Lampa.Component.add(SCREEN, SearchComponent);
+        }
+
+        try {
+            if (Lampa.Listener && typeof Lampa.Listener.follow === 'function') {
+                Lampa.Listener.follow('full', addCardButton);
+            }
+        } catch (e) {
+            console.error('[lampa-plagin]', PLUGIN_NAME, 'не удалось подписаться на карточку:', e);
+        }
+
+        console.log('[lampa-plagin] RuTube и VK Видео подключён');
+    }
+
+    var bootTries = 0;
+
+    (function boot() {
+        if (window.rutubevk_inited) return;
+
+        if (window.appready) {
+            init();
+            return;
+        }
+
+        if (window.Lampa && Lampa.Listener && !boot._followed) {
+            boot._followed = true;
+
+            try {
+                Lampa.Listener.follow('app', function (event) {
+                    if (event && event.type === 'ready') init();
+                });
+            } catch (e) {}
+        }
+
+        if (bootTries++ < 120) setTimeout(boot, 500);
+    })();
+})();
+} catch (e) {
+    console.error('[lampa-plagin] RuTube и VK Видео не загрузился:', e);
+}
