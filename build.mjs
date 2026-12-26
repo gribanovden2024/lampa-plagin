@@ -74,6 +74,16 @@ const plugins = [
             component: 'onebtn',
             name: 'Одна кнопка'
         }
+    },
+    {
+        num: 6,
+        name: 'Сезоны в торрентах — нормализация сезонов в выдаче парсера',
+        file: 'src/torrent-seasons.js',
+        settings: {
+            order: 25,
+            component: 'seasonfix_settings',
+            name: 'Сезоны в торрентах'
+        }
     }
 ];
 
