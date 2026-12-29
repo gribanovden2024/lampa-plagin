@@ -2066,7 +2066,11 @@ body.light--version .rtvk__retry.focus{background:#111;color:#fff}
 
         var button = $(
             '<div class="full-start__button selector rutubevk-watch">' +
-                '<svg><use xlink:href="#sprite-play"></use></svg>' +
+                '<svg class="rutubevk-watch__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
+                    '<circle cx="10.5" cy="10.5" r="7"></circle>' +
+                    '<path d="M15.8 15.8L21 21"></path>' +
+                    '<path d="M8.8 7.8L13 10.5L8.8 13.2V7.8Z" fill="currentColor" stroke="none"></path>' +
+                '</svg>' +
                 '<span>RuTube / VK</span>' +
             '</div>'
         );
