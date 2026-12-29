@@ -42,89 +42,89 @@ try {
         {
             id: 'ChannelOne.ru', name: 'Первый канал', quality: '1080p',
             logo: 'https://i.imgur.com/RUSX0rX.png',
-            url: 'https://edge06d.mediavitrina.ru/hls-livef6/1tv/tracks-v5a1/mono.ts.m3u8?token=v2.Eav5FQR_RQdYMJaoNt1ipcaiCkzGplSYFEzatEnyNq0.1uT3HOC2FNyq5iPFSo2m-186DjqRhD2ji8mf7xoUSFA.1799059940.f319ff1f1b32267d0807227b2e2c3ae9'
+            url: 'https://edge08r.mediavitrina.ru/hls-livef5/1tv/tracks-v5a1/mono.ts.m3u8?token=v2.fDT2v3Zu5T77qx_4hNKVW8A1Ak0GGXZkzEVrcUTg_iE.jJyWXqpWL_6GOmbdmBKN2Xt463BIrqRSzVzNj1mnN6Q.1799144800.9f873a578ed6a7f5ce96337a5d8bc149'
         },
         {
             id: 'Russia1.ru', name: 'Россия 1', quality: '1080p',
             logo: 'https://i.imgur.com/Osd2JHL.png',
-            url: 'https://edge06d.mediavitrina.ru/hls-livef6/russia1/tracks-v5a1/mono.ts.m3u8?token=v2.1jYWaH94lvzwCwpOP-2Cm_6uvgx3Qdw5zo3GzGsx0rE.t51zwor82sJ2VUFqzFuIqzvjSfliQrYJTvAXxDJ6BLk.1799059940.4ab61a4d35b62f8424a80e37b016aaad'
+            url: 'https://edge08d.mediavitrina.ru/hls-livef5/russia1/tracks-v5a1/mono.ts.m3u8?token=v2.Sd4jxoSnKpedlXiN2gHUEBplu3MBAucBM12kE5MMXEU.GpdMS2pY09UqANYmTMLQ0Lt3naImsUCKt8fSyJNDSgs.1799144800.7a7ba5667f7e66fb9ee7a481d2ea2f48'
         },
         {
             id: 'Russia24.ru', name: 'Россия 24', quality: '1080p',
             logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/66/Rossiya-24_Logo.svg/960px-Rossiya-24_Logo.svg.png',
-            url: 'https://edge07r.mediavitrina.ru/hls-livef5/russia24/tracks-v5a1/mono.ts.m3u8?token=v2.CqZdqsKCVDBM7O4aiVhFJPQOyae0LlF8DPIalhw2Fww.AgUyqVllJivpZukssd7jmFZhtHGgfbRmLhk9jUR8bQE.1799059940.fb97d235b93e2b27d27a3a22fd0b0acb'
+            url: 'https://edge01d.mediavitrina.ru/hls-livef5/russia24/tracks-v5a1/mono.ts.m3u8?token=v2.jV_wmbFd_ysc6RhrCv_S_apo1-t9CRLK4aVONKM2F3I.3sI28NgviysitTeBcXofpUJ9sukGnnFzV96WxYfesd4.1799144800.6e56584bbf85664924542643c6dbda66'
         },
         {
             id: 'RussiaK.ru', name: 'Россия К', quality: '1080p',
             logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Russia-Cultura.svg/960px-Russia-Cultura.svg.png',
-            url: 'https://edge07d.mediavitrina.ru/hls-livef7/russiak/tracks-v5a1/mono.ts.m3u8?token=v2.QhsJUSMCCqWN7FDfaOnQIAtjLnNoyD4Ne6cNG_ATrrg.kyZHo8iNg_ZjRfaznv8SfhBPoo5ftJxFebWRhT31De8.1799059940.8b029c3b911034df55ddfd19de455f33'
+            url: 'https://edge06d.mediavitrina.ru/hls-livef7/russiak/tracks-v5a1/mono.ts.m3u8?token=v2.n2Vm-QH7DnB4gsl_YL9NyhjVdIIXMafRYtSKFzDJ7fk.Hst5qGlRWLjVWJNeHL2xeeydeMlmn3GaOWuwHcfswac.1799144800.fd54ea414bf99de3888dd9dd26416f42'
         },
         {
             id: '5Kanal.ru', name: 'Пятый канал', quality: '1080p',
             logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c0/5-tv_logo_%282023%29.svg/250px-5-tv_logo_%282023%29.svg.png',
-            url: 'https://edge05p.mediavitrina.ru/hls-livef8/5tv/tracks-v5a1/mono.ts.m3u8?token=v2.Ar-tJNLx4bPLI5VklSksnXjHqBsaVxVSMoW4GazvwIU.JZT_-wcgCv_e-DIoaEEyYeTvl-Tlnl7knFqVb9tHkAw.1799059939.9eb573cd16e2e279a139f21c5d033d30'
+            url: 'https://edge06d.mediavitrina.ru/hls-livef8/5tv/tracks-v5a1/mono.ts.m3u8?token=v2.2NkdNld0k-cLoqTniEPKSPDGftgx0hsYgdwTaZv7W2A.PCgoI1a0U1KMd0qVNKnPhnhvf8D8n53s9nNl4TztDw0.1799144800.078a7db701bb674237e3b53adfe22496'
         },
         {
             id: 'NTV.ru', name: 'НТВ', quality: '1080p',
             logo: 'https://i.imgur.com/9r1BKzK.png',
-            url: 'https://edge08r.mediavitrina.ru/hls-livef6/ntv_msk/tracks-v5a1/mono.ts.m3u8?token=v2.C-zkmFQYm6xYD_0JM93IPe0RLTJOLMg3CwL0Wmc2m3s.8FfsZiF4CaJN1O6-xgCFF0RlWI-KG7ZM2wXcsoJw4mg.1799059940.45e8f89ee98667a7176bf12e8fd0f6c9'
+            url: 'https://edge06r.mediavitrina.ru/hls-livef5/ntv_msk/tracks-v5a1/mono.ts.m3u8?token=v2.QiFiXbuDya47BaRmDrXo_p2nXDRqpuHddnS4oKrQAp0.HEHD0oaRPE3zc5NXV_pku8D0IHI4mzHXj9ixFZ8rapc.1799144800.f03735ac6b4ad079cc55d8d6992e30f3'
         },
         {
             id: 'MatchTV.ru', name: 'Матч ТВ', quality: '1080p',
             logo: '',
-            url: 'https://edge07d.mediavitrina.ru/hls-livef5/matchtv/tracks-v5a1/mono.ts.m3u8?token=v2.J2D0wC7gZgppRH7dQOAy8BJzItGhU43uhMa1f4aq5tw.26S483I1J_rotUPpzFXRGFH005gGPV360TmjMBX1TLw.1799059940.d232a970eb4d5e19a8925f81d5d35b23'
+            url: 'https://edge03p.mediavitrina.ru/hls-livef5/matchtv/tracks-v5a1/mono.ts.m3u8?token=v2.sJC-jPGzyPapZiM_C7Q5Ej77yy_N5y7-eFnrEeQUXoc.0FpKcIPAxJynuxoLwmLva-T5M0tDSTRO727HpMK0FH8.1799144800.8c4d02338616a836ce9ffb09d2080aae'
         },
         {
             id: 'Karusel.ru', name: 'Карусель', quality: '1080p',
             logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b7/Logo_KARUSEL_2023.png/250px-Logo_KARUSEL_2023.png',
-            url: 'https://edge01d.mediavitrina.ru/hls-livef8/karuselhd/tracks-v5a1/mono.ts.m3u8?token=v2.fyQ_myD8yaJ18FYMHSErxlWUFJjASY-afomOh5MZZ0w.3H4DAxm0eOJZp_Hp_sooosQF9kr_0QrsPC76ci1MGGk.1799059939.315384aefc82b82be9c594b203977b62'
+            url: 'https://edge01r.mediavitrina.ru/hls-livef7/karuselhd/tracks-v5a1/mono.ts.m3u8?token=v2.FE2BBcLPMARfsgP1Mt5EqQIer8z8nGAHF2KPbbyoDzE.LQdla2m7cbQCVHeDLnFoRicDC1T01pP3St7Fsu1WK4I.1799144800.e2159b869ff72428bca6b75c781e8c7a'
         },
         {
             id: 'OTR.ru', name: 'ОТР', quality: '1080p',
             logo: 'https://upload.wikimedia.org/wikipedia/commons/9/9c/OTR_2025_logo.svg',
-            url: 'https://edge03p.mediavitrina.ru/hls-livef6/otr_0/tracks-v5a1/mono.ts.m3u8?token=v2.z1ufA-jzDxC_W3biyI7SmlIeCp9vY30oH-2iKGMVzrw.SEUdpjt3YI5zjs75ITA9TiVIad3GB8NnAG_zp8G6cS4.1799059950.c3d63538141147b40a4c9edd4940cd2a'
+            url: 'https://edge03p.mediavitrina.ru/hls-livef5/otr_0/tracks-v5a1/mono.ts.m3u8?token=v2.C7WdNuetQ9xL98-PuC5JNArPvYINq-VfhmVpn07XTUY.jbLv6n8CQbgDtiSGj6XcGkf557_YW0SqmxYbWoajqps.1799144811.59ee98f8a9af54a9ba64fdc9334693d8'
         },
         {
             id: 'TVCentr.ru', name: 'ТВ Центр', quality: '1080p',
             logo: 'https://upload.wikimedia.org/wikipedia/commons/7/72/TV_Tsentr_2013_Logo.svg',
-            url: 'https://edge03p.mediavitrina.ru/hls-livef6/tvc/tracks-v5a1/mono.ts.m3u8?token=v2.PYtBtxsIG6qW_FeY0sLLz2f12HknaeVzMQudAUywv7o.JBARghAq_nFAPJ9uP8hdzB4tre1uRoDKb7xJd5lALiI.1799059939.ed572f1aa39db22e45bbe38bf4ba3775'
+            url: 'https://edge03p.mediavitrina.ru/hls-livef6/tvc/tracks-v5a1/mono.ts.m3u8?token=v2.f1vyLT4XtgMIm90UQvyvlDn0Mt8A-Q61m3fkTwN8l5E.HQUsASNbNFYjDPC0EOKmyhcwCQWSUg4v-eYs5upCaFw.1799144800.5f2dd8845110a4d8e22cc21f92c09b4f'
         },
         {
             id: 'RENTV.ru', name: 'РЕН ТВ', quality: '1080p',
             logo: 'https://i.imgur.com/0Tu5lte.png',
-            url: 'https://edge06r.mediavitrina.ru/hls-livef5/ren-tv/tracks-v5a1/mono.ts.m3u8?token=v2.hFHgr_UCf4WUA7MyMNMB0C56GKN9Bs4UrpJ3H6KR3tk.w2IKrWy-5WzLhoqG4UNxf6U7g4z--6p5hJZH3fcU6-c.1799059940.a44e80347bd37a8c0a129d6ce8ccf825'
+            url: 'https://edge02r.mediavitrina.ru/hls-livef6/ren-tv/tracks-v5a1/mono.ts.m3u8?token=v2.KI2kc9rWxBiG-Hd_zsDpA0FstQcGuxS9UFNXhMW8mQM.4LicXWZ3f-sCdfUHuHxia-PV_vUUPg7IWKf11v9qQSA.1799144800.d901f7dad347ebc609d8ec2d1ac460a1'
         },
         {
             id: 'Spas.ru', name: 'Спас', quality: '480p',
             logo: '',
-            url: 'https://edge03p.mediavitrina.ru/hls-livef6/spas/tracks-v3a1/mono.ts.m3u8?token=v2.FkM8HLGNr55wj7cKhcGti7sEahX7KKgEqCrZIN8TAOQ.moXeFkRYT2Qw0bcYZHHogB1a_QRNt0JYjyHA-Ks74qE.1799059940.966b840edde1095a5a9882cda8a20d5b'
+            url: 'https://edge03p.mediavitrina.ru/hls-livef6/spas/tracks-v3a1/mono.ts.m3u8?token=v2.XTSrBmu0nu-684FrXCkCDy5RcBET2-2MpKMkJYbopWg.3BszSNmHVIE-1NRwHR-4HGafWMxqHdjP9uu2ETxJ7fk.1799144800.18471b5cb5e1b6b85398534c33026b9e'
         },
         {
             id: 'STS.ru', name: 'СТС', quality: '1080p',
             logo: 'https://i.imgur.com/ilUzAeb.png',
             // MediaVitrina (ctc.ru/online): HLS 1080p, AES-128, без DRM.
             // Токен живёт ~7 дней; ссылку обновляет node scripts/update-epg.mjs.
-            url: 'https://edge05p.mediavitrina.ru/hls-livef6/ctc/tracks-v5a1/mono.ts.m3u8?token=v2.0K9J0NGbRAPObFQBqnb1PPYHEUblPfzhmx-rhKPvkY8.sjY36UElzEahMBAoHa78AXauIMTI9e0Uu2nPPgRefKM.1799059940.d8c69732ab7fa66be5cce4ee1bc4c973'
+            url: 'https://edge01p.mediavitrina.ru/hls-livef6/ctc/tracks-v5a1/mono.ts.m3u8?token=v2.rxo7oJwRLfwkY9CGjuFP5Y1YtqRsfum3PCEw6s0ZGSE.jSE96yYtMOzUsOo-n4B2RikOfFSJO2FAT2a2zyCtTbc.1799144800.f0c3c749d73d0e7e7bdf482c8d1f69ad'
         },
         {
             id: 'Domashniy.ru', name: 'Домашний', quality: '1080p',
             logo: 'https://i.imgur.com/WaLwOyt.jpeg',
-            url: 'https://edge01d.mediavitrina.ru/hls-livef5/ctc-dom/tracks-v5a1/mono.ts.m3u8?token=v2.EMbNy9xyKrAOJfrjumGFdQxHZR0fxy_irU6I1DE3L3c.d_Whn4PHw36KF5BhQLxvLVng3WtlojIbqQ1MaMB4Q00.1799059940.a57c777c8ed54a0d720f7a66a567be35'
+            url: 'https://edge06d.mediavitrina.ru/hls-livef6/ctc-dom/tracks-v5a1/mono.ts.m3u8?token=v2.s1TZjI5F3OX3jaOJYT8I309VLUqPQl2Ug7o0wYDegHo.R4aPI3yvPZHHs1os-NHWFH781fkpwzm2PS-EO1gvfbU.1799144800.3072d8bb22a407901ca3eb7ebf0cfa33'
         },
         {
             id: 'TV3.ru', name: 'ТВ-3', quality: '1080p',
             logo: 'https://i.imgur.com/JLAvq8O.png',
-            url: 'https://edge06r.mediavitrina.ru/hls-livef7/tv3/tracks-v5a1/mono.ts.m3u8?token=v2.HafDefCGPaFJ-YZAblPDDI00q_JzZAY3iIyMzdm5oEA.GwZyGvzbqbFTYwpMoX7uGiaaFjPdnQFIIO3gy4UpwAw.1799059940.b171cd1eb3493f8e59fbc8163a1f1b19'
+            url: 'https://edge01p.mediavitrina.ru/hls-livef8/tv3/tracks-v5a1/mono.ts.m3u8?token=v2.U5cCvKhu4982CB1KLFS5ygB9S2qX62VGELKSgPJrYuE.9A7uEd_KFpFta8oNv4H3JzO9tTRh_IXF9n_3toqbbws.1799144800.b6c76ed047854bbb7af50e79f7729321'
         },
         {
             id: 'Pyatnitsa.ru', name: 'Пятница!', quality: '1080p',
             logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a8/%D0%9F%D1%8F%D1%82%D0%BD%D0%B8%D1%86%D0%B0_%28%D1%81_2013%29.svg/250px-%D0%9F%D1%8F%D1%82%D0%BD%D0%B8%D1%86%D0%B0_%28%D1%81_2013%29.svg.png',
-            url: 'https://edge03p.mediavitrina.ru/hls-livef7/friday/tracks-v5a1/mono.ts.m3u8?token=v2.9oJbqLy2910hJinRe0O9jnFIYVwPQ6juY80ivOf8hhI.4S9ozP29xCTwXtzPdB7YiRAigX2HpArvDv50MxH_B-8.1799059940.554858e6c426f1e4dabf7903db642182'
+            url: 'https://edge04p.mediavitrina.ru/hls-livef8/friday/tracks-v5a1/mono.ts.m3u8?token=v2.abnHsofIozGJIRSeM2r-1N5wzedLXTWJjwWjwYG8JOw._0LhVU0b5D3faYvyNhYeBwz_3r2Z-Nw_9U6nFxSobVQ.1799144800.cdacd59a2f95f22709280695ec35e8e7'
         },
         {
             id: 'TelekanalZvezda.ru', name: 'Звезда', quality: '1080p',
             logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/95/Zvezda_logo.svg/250px-Zvezda_logo.svg.png',
-            url: 'https://edge02d.mediavitrina.ru/hls-livef8/zvezda0/tracks-v5a1/mono.ts.m3u8?token=v2.6zipnwBUyJKBbe3R0fwZ_jGIdde0NqES74HUJEc_mLc.CL0x8VjiZE5_WnT-8MH3AiD0CbNW2NVFNvldc5Lmfuk.1799059940.2884501b6b39e7e773b3e03a05ff634a'
+            url: 'https://edge06d.mediavitrina.ru/hls-livef7/zvezda0/tracks-v5a1/mono.ts.m3u8?token=v2.r-5mt6vfAyBNLhHnbdwRxnfEdr93lMdyuqS-QkX9hJQ.ELdE7yTINzFqHLVcQ0FZHFGnkk6F0CCtuES6VuXKumk.1799144800.2520c740e911649430657c541f66f22f'
         },
         {
             id: 'Mir.ru', name: 'Мир', quality: '1080p',
@@ -134,47 +134,47 @@ try {
         {
             id: 'TNT.ru', name: 'ТНТ', quality: '1080p',
             logo: 'https://i.imgur.com/T4A6rEI.png',
-            url: 'https://edge07d.mediavitrina.ru/hls-livef7/tnt/tracks-v5a1/mono.ts.m3u8?token=v2.3KsJ9h8DnC5dFHxbv1IHytIWbGxprakJIjbpOLRA6Rk.6qgdUo3_5UWS_mMj3WOHJRFS_f5BiTVYLnI7qqD3KKY.1799059940.ed9da775e412f7e8801fc5962fc06002'
+            url: 'https://edge06d.mediavitrina.ru/hls-livef7/tnt/tracks-v5a1/mono.ts.m3u8?token=v2.R7lzJWrrFusFISXmThBjAlxRt46hgYd99QP-_YW_r7o.UvBRKwDFTmAvQISQUP8Ztnf52nTptLxqsR59XXfy9gk.1799144800.ab39948add8c37eeac798de32832e203'
         },
         {
             id: 'MuzTV.ru', name: 'Муз-ТВ', quality: '1080p',
             logo: 'https://i.imgur.com/BtqrHmz.png',
-            url: 'https://edge01r.mediavitrina.ru/hls-livef1/muztv/tracks-v5a1/mono.ts.m3u8?token=v2.469JIlDvauIx3OaRAYn3sqIcKCTuaMCUPBnUfP-kTRk.M9zLniYlN-mtcqXOFBeqHgwthQqxlI5--PFfr5nKZzc.1799059940.528d4f8e7fcaf250efe968609d150723'
+            url: 'https://edge02p.mediavitrina.ru/hls-livef2/muztv/tracks-v5a1/mono.ts.m3u8?token=v2.DdP_IrBKGgrcg4DXaYL8rGJPeLzSZmdS6DOgsBKp2r4.3U43674-tt17ja4RGaARFxM3D1qEfUScN_GQvA6Yv3E.1799144800.60e59f2d41c77ba04db2fe63fca17569'
         },
         {
             id: 'Che.ru', name: 'Че', quality: '480p',
             logo: 'https://i.imgur.com/ZOcDGpB.png',
-            url: 'https://edge07r.mediavitrina.ru/hls-livef6/ctc-che/tracks-v3a1/mono.ts.m3u8?token=v2.jNHiKC-lIfaofWppwcZNC7ks0pPQ7rNDyJIDRQX2Ubo.vFwc-CJQ_ZG6m5intUw9CvbGuY1B7j1n1JD1s7uDH_8.1799059940.2ceab472c4b0fc144bd9f1b6e0d40709'
+            url: 'https://edge06d.mediavitrina.ru/hls-livef5/ctc-che/tracks-v3a1/mono.ts.m3u8?token=v2.QYc966TVnC4xK_UgRe_EJ-pc9H55BxshRwUcPunj4DY.E-qWlxek-8BY8pMyGp71p0h8RCH_lGjxAJQ7MWdireI.1799144801.f20464c827ffae0391a35c7e7b8e3cdb'
         },
         {
             id: 'STSLove.ru', name: 'СТС Love', quality: '480p',
             logo: 'https://i.imgur.com/YBVZoDd.png',
-            url: 'https://edge07r.mediavitrina.ru/hls-livef5/ctc-love/tracks-v3a1/mono.ts.m3u8?token=v2.9JGUsEmx5hZNPZ5fRApxJ3ZSNS1aghlUma9ReQEpprM.JWne7urW0HRsu6kaAMnYDVQW98647AuR0MPXtoScBI8.1799059940.124c21d50fb1017a2344d68e92af6771'
+            url: 'https://edge08r.mediavitrina.ru/hls-livef6/ctc-love/tracks-v3a1/mono.ts.m3u8?token=v2.ZVr_uRn7-eZsjEqk314JhVFVU9OQp8jgiGUxKUHhxgs.dF-xXFgdpbIIa4VEpny7Nu7ZdWglD6AprnZHe5IVp7s.1799144800.701def85447ca57689155c269c5b9379'
         },
         {
             id: '78.ru', name: '78', quality: '1080p',
             logo: 'https://i.imgur.com/TNpOr8v.png',
-            url: 'https://edge07d.mediavitrina.ru/hls-livef5/channel78/tracks-v5a1/mono.ts.m3u8?token=v2.T4wgbqk0kXyHQ5UYWsUetp4i7s_Wz9kpARwhilvTyvo.hRpVGVd5CM5erQKilzFs5sf_xC540cFcz0Q52tRQmno.1799059940.a9401bd4356e6eaa92ec767e0a04c3d4'
+            url: 'https://edge01r.mediavitrina.ru/hls-livef6/channel78/tracks-v5a1/mono.ts.m3u8?token=v2.fM9KmGVwwWul2cD4-YIyT04A0lhoy9zpaK8e9rnh76U.ZwRSkIfl8THvwAU9pNkIHfXyGyvEFCylSZ1YmrKIi7k.1799144800.117db17f3892e4a61702a51de7289758'
         },
         {
             id: 'Izvestia.ru', name: 'Известия', quality: '1080p',
             logo: 'https://i.imgur.com/r5HzA6J.png',
-            url: 'https://edge07r.mediavitrina.ru/hls-livef8/izvestia/tracks-v5a1/mono.ts.m3u8?token=v2.zv1RGjc1_y-UT9sqxcc7XMYXfCO78vWgDILvM3c7n4A.zBJlh16Hs_ItVQA59azIzNfU0JECxH0psgVjfRw3oOY.1799059940.4a698c4137e8b234b5325ef47176a22f'
+            url: 'https://edge02r.mediavitrina.ru/hls-livef7/izvestia/tracks-v5a1/mono.ts.m3u8?token=v2.pCwBmzC6vGPfuEQdaSrbAZ1sbGm-IcFyIWj-wyigsf0.WEfgTchUZuD3IBfqjiL_MmrKcG3Y7eYSAz1qMdQ18as.1799144800.775d4e374da3b3e6cbc896d8aa0d3947'
         },
         {
             id: 'Solnce.ru', name: 'Солнце', quality: '480p',
             logo: 'https://i.imgur.com/HCefxaK.png',
-            url: 'https://edge02d.mediavitrina.ru/hls-livef5/solntse/tracks-v3a1/mono.ts.m3u8?token=v2.lI4xCzsrNuWursryXUBxZA3sf-UaIX8UFK3gnrK9L5I.xP0ndWhYlcG5V__T2-bp8K7gMm9wScEOHybTJu9LcNw.1799059940.e272ca3d6b275c40c110e56760a89741'
+            url: 'https://edge06r.mediavitrina.ru/hls-livef6/solntse/tracks-v3a1/mono.ts.m3u8?token=v2.hgqLM5NbgEY83KWQVltATanpnjie0DMW6iP2HJfiAWU._BLb2Gp7CxTdPcusFzk-j5l-pRdeauuTfNg05AdxEJg.1799144801.fc46a894f1ef346eb79a3dd5bc65d213'
         },
         {
             id: 'Yu.ru', name: 'Ю', quality: '480p',
             logo: 'https://vitrina.tv/assets/images/logos/yu/yu.svg',
-            url: 'https://edge01d.mediavitrina.ru/hls-livef5/yu/tracks-v3a1/mono.ts.m3u8?token=v2.OvYZeD5JHQswGSjplwm_aChpht5KIkVs4N_149cTHZ8.tBtEZazdrVAIcAIdbK2mOUKvsmmkObSVriqy8B5k_Ag.1799059940.406c2ec9c196cbfcfc32d66bd5fc023a'
+            url: 'https://edge01r.mediavitrina.ru/hls-livef6/yu/tracks-v3a1/mono.ts.m3u8?token=v2.IgLjwnwp0ZOzuNnyYNX9fbKb6_vcOR4bw1jRWkjTQcg.9feQNp2CNklL-Egsnohm8Bzl5-hSaNvT1R9SSxFz9r4.1799144801.5f011eb7bae9090c176d11dbc010cd81'
         },
         {
             id: 'Subbota.ru', name: 'Суббота', quality: '1080p',
             logo: 'https://vitrina.tv/assets/images/logos/subbota/subbota.svg',
-            url: 'https://edge01p.mediavitrina.ru/hls-livef7/subbota/tracks-v5a1/mono.ts.m3u8?token=v2.Sr9QJ9QFLqL0Vw4YN6cSsciBn7lcz4Zc37cumupVvzQ.UJrP8xJ896bGAVdnq45jJsHQIotkToNhfGPQFKrb9kk.1799059940.22e7ea28960fbe3fb5731f7a8a6aa232'
+            url: 'https://edge07r.mediavitrina.ru/hls-livef8/subbota/tracks-v5a1/mono.ts.m3u8?token=v2.RShA0UaDjGNh7-ezBXMmyVG5I89r0RekcYZ3RMdffWk.pwXQuV9Qe2GupMcm4KUi6Vp1UDEsEj7ZzuewdKuM_iw.1799144801.962f73cb35863029aa21d1734433390d'
         }
     ];
 
