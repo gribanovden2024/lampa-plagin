@@ -1894,6 +1894,17 @@ body.light--version .rtvk__retry.focus{background:#111;color:#fff}
 
                 if (stream.quality) video.quality = stream.quality;
 
+                // Как штатные торренты и online-плагины Лампы: запуск ролика
+                // добавляет фильм в историю. По этому событию Кинопоиск (если
+                // включён) сразу отмечает фильм просмотренным.
+                if (movie && movie.id) {
+                    try {
+                        Lampa.Favorite.add('history', movie, 100);
+                    } catch (e) {
+                        console.error('[lampa-plagin]', PLUGIN_NAME, 'history add error', e);
+                    }
+                }
+
                 try {
                     Lampa.Player.play(video);
                     Lampa.Player.playlist([video]);
