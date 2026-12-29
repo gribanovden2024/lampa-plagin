@@ -104,6 +104,16 @@ const plugins = [
             component: 'lpframes_settings',
             name: 'Кадры из фильма'
         }
+    },
+    {
+        num: 9,
+        name: 'Онгоинг — даты последней и следующей серии в карточке',
+        file: 'src/ongoing.js',
+        settings: {
+            order: 46,
+            component: 'ongoing_settings',
+            name: 'Онгоинг'
+        }
     }
 ];
 

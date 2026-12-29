@@ -760,6 +760,51 @@ body.light--version .lpframes-card.focus .lpframes-card__view::after{border-colo
         return /коллекц|рекоменд|похож|подобн|similar|recom|collection/i.test(title);
     }
 
+    function descriptionTitle(title) {
+        title = String(title || '').toLowerCase();
+
+        if (!title) return false;
+
+        var translated = '';
+
+        try {
+            if (Lampa.Lang && typeof Lampa.Lang.translate === 'function') {
+                translated = String(Lampa.Lang.translate('full_detail') || '').toLowerCase();
+            }
+        } catch (e) {}
+
+        if (translated && title.indexOf(translated) >= 0) return true;
+
+        return /подробн|описан|detail|description|about/i.test(title);
+    }
+
+    function findDescriptionIndex(comp) {
+        if (!comp || !comp.items || !comp.items.length) return -1;
+
+        for (var i = 0; i < comp.items.length; i++) {
+            var item = comp.items[i];
+
+            if (!item) continue;
+
+            var html = null;
+
+            try {
+                if (typeof item.render === 'function') html = $(item.render(true));
+            } catch (e) {
+                html = null;
+            }
+
+            if (html && html.length && html.find('.full-descr').length) return i;
+
+            var title = (item.data && item.data.title) || '';
+            var lineTitle = html && html.length ? html.find('.items-line__title').text() : '';
+
+            if (descriptionTitle(title) || descriptionTitle(lineTitle)) return i;
+        }
+
+        return -1;
+    }
+
     function findInsertIndex(comp) {
         if (!comp || !comp.items || !comp.items.length) return -1;
 
@@ -791,8 +836,30 @@ body.light--version .lpframes-card.focus .lpframes-card__view::after{border-colo
         var line = lineData.line;
         var item = lineData.item;
         var items = comp.items || [];
-        var index = findInsertIndex(comp);
         var reference = null;
+
+        // Кадры идут сразу под блоком «Подробно» (дата релиза, страны, жанры).
+        var afterIndex = findDescriptionIndex(comp);
+
+        if (afterIndex >= 0 && items[afterIndex]) {
+            try {
+                if (typeof items[afterIndex].render === 'function') reference = items[afterIndex].render(true);
+            } catch (e) {
+                reference = null;
+            }
+
+            if (reference && reference.parentNode) {
+                $(reference).after(line);
+
+                items.splice(afterIndex + 1, 0, item);
+
+                if (typeof comp.active === 'number' && comp.active > afterIndex) comp.active++;
+
+                return true;
+            }
+        }
+
+        var index = findInsertIndex(comp);
 
         if (index >= 0 && items[index]) {
             try {
