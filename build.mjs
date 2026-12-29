@@ -94,6 +94,16 @@ const plugins = [
             component: 'rutubevk_settings',
             name: 'RuTube и VK Видео'
         }
+    },
+    {
+        num: 8,
+        name: 'Кадры из фильма — строка кадров в карточке и галерея',
+        file: 'src/frames.js',
+        settings: {
+            order: 45,
+            component: 'lpframes_settings',
+            name: 'Кадры из фильма'
+        }
     }
 ];
 
