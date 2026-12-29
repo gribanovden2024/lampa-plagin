@@ -1872,6 +1872,21 @@ try {
     var later_queued_ids = {};
     var later_user_intents = {};
 
+    // Запуск просмотра торрента: фильм сразу отмечается просмотренным,
+    // а оценка спрашивается при следующем открытии Лампы.
+    var PENDING_WATCHED = 'kinopoisk_pending_watched';
+    var PENDING_RATINGS = 'kinopoisk_pending_ratings';
+    var PENDING_LIMIT = 50;
+    var PENDING_ATTEMPTS = 10;
+    var history_play_intents = {};
+    var pending_watched_busy = false;
+    var pending_prompt_timer = null;
+    var pending_prompt_opened = false;
+    var pending_prompt_paused = false;
+    // Время загрузки плагина: оценки, поставленные в очередь во время этой
+    // сессии, спрашиваем только при следующем открытии Лампы.
+    var pending_session_at = Date.now();
+
     // Личные оценки пользователя на Кинопоиске: { kinopoisk_id: 1..10 }.
     var RATINGS_STORAGE = 'kinopoisk_user_ratings';
     var RATINGS_SYNC = 'kinopoisk_ratings_sync';
@@ -2068,6 +2083,8 @@ try {
         map[String(kp)] = Number(rate);
 
         saveUserRatings(map);
+        // Оценка уже стоит — отложенный вопрос об оценке не нужен.
+        removePendingRating(kp);
     }
 
     function forgetUserRating(kp) {
@@ -2207,6 +2224,7 @@ try {
 
             saveUserRatings(ratings);
             applyUserRatings(true);
+            pruneRatedPendingRatings();
         }, !!force);
     }
 
@@ -2237,6 +2255,18 @@ try {
 
     function takeHistoryUserIntent(card) {
         return takeUserIntent(history_user_intents, card);
+    }
+
+    // Запуск воспроизведения (Favorite.add('history') из плеера/торрентов)
+    // обрабатывается сразу в перехватчике, без окна оценки на событие.
+    function markPlaybackIntent(card) {
+        if (!card || card.id == null) return;
+
+        history_play_intents[String(card.id)] = Date.now();
+    }
+
+    function takePlaybackIntent(card) {
+        return takeUserIntent(history_play_intents, card);
     }
 
     function markLaterUserIntent(card) {
@@ -2276,10 +2306,25 @@ try {
 
         try {
             Lampa.Favorite.add = function (where, card, limit) {
-                if (where === 'history') markHistoryUserIntent(card);
+                var result;
+
+                if (where === 'history') markPlaybackIntent(card);
                 else if (where === 'wath') markLaterUserIntent(card);
 
-                return favorite_add_orig.apply(Lampa.Favorite, arguments);
+                result = favorite_add_orig.apply(Lampa.Favorite, arguments);
+
+                // Favorite.add('history') вызывается плеером при запуске
+                // торрента (в т.ч. «Одной кнопкой»): сразу отмечаем фильм
+                // просмотренным, пока Лампа не ушла в фон под плеером.
+                if (where === 'history') {
+                    try {
+                        handlePlaybackStart(card);
+                    } catch (e) {
+                        log('Playback start error', e);
+                    }
+                }
+
+                return result;
             };
         } catch (e) {
             favorite_add_orig = null;
@@ -3018,9 +3063,623 @@ try {
         });
     }
 
+    // ---------------------------------------------------------------------
+    // Запуск просмотра торрента → сразу «Просмотрено»
+    //
+    // Favorite.add('history', ...) вызывается плеером в момент запуска
+    // торрента (штатные торренты, «Одна кнопка»), до открытия плеера.
+    // Фильм сразу отправляется в «Просмотрено» Кинопоиска (прокси сам
+    // убирает его из «Буду смотреть») и удаляется из «Позже» Лампы.
+    // Оценка не спрашивается поверх плеера: фильм кладётся в очередь
+    // kinopoisk_pending_ratings, и окно оценки показывается при следующем
+    // открытии Лампы. Если оценка уже стоит — окно не открывается.
+    // Запрос на «Просмотрено» тоже сохраняется в очереди и досылается при
+    // следующем запуске, если Лампа не успела его отправить.
+    // ---------------------------------------------------------------------
+
+    function readPendingList(key) {
+        var list = Lampa.Storage.get(key, []);
+
+        if (typeof list === 'string') {
+            try {
+                list = JSON.parse(list);
+            } catch (e) {
+                list = [];
+            }
+        }
+
+        if (!Array.isArray(list)) return [];
+
+        return list.filter(function (entry) {
+            return entry && typeof entry === 'object';
+        });
+    }
+
+    function savePendingList(key, list) {
+        Lampa.Storage.set(key, Array.isArray(list) ? list : []);
+    }
+
+    function playbackTitle(card) {
+        if (!card) return 'Фильм';
+
+        return String(card.title || card.name || card.original_title || card.original_name || 'Фильм');
+    }
+
+    function playbackCardCopy(card) {
+        var keys = ['id', 'kinopoisk_id', 'kp_id', 'title', 'name', 'original_title', 'original_name',
+            'poster', 'poster_path', 'release_date', 'first_air_date', 'vote_average', 'source',
+            '_kp_series', '_kp_user_rating'];
+        var result = {};
+
+        if (!card) return result;
+
+        keys.forEach(function (key) {
+            if (card[key] !== undefined && card[key] !== null) result[key] = card[key];
+        });
+
+        return result;
+    }
+
+    function cardKinopoiskId(card) {
+        var value = '';
+
+        if (!card) return '';
+
+        if (card.kinopoisk_id) value = card.kinopoisk_id;
+        else if (card.kp_id) value = card.kp_id;
+
+        value = String(value || '').trim();
+
+        if (/^\d{1,12}$/.test(value)) return value;
+        if (kpKey(card)) return kpKey(card);
+        if (card.id) return findKpByTmdb(card.id);
+
+        return '';
+    }
+
+    // Убираем фильм из «Позже» Лампы, минуя наш перехватчик toggle:
+    // это не пользовательское добавление в «Позже» и не должно слать
+    // обратный запрос в «Буду смотреть».
+    function removeFromLater(card) {
+        var fn = favorite_toggle_orig || (Lampa.Favorite && Lampa.Favorite.toggle);
+        var status = null;
+
+        if (!card || card.id == null || !Lampa.Favorite || typeof fn !== 'function') return;
+
+        try {
+            status = typeof Lampa.Favorite.check === 'function' ? Lampa.Favorite.check(card) : null;
+        } catch (e) {}
+
+        if (status && status.wath) {
+            delete later_user_intents[String(card.id)];
+
+            try {
+                fn.call(Lampa.Favorite, 'wath', card);
+            } catch (e) {
+                log('Later remove error', e);
+            }
+        }
+    }
+
+    function findCachedByKp(kind, kp) {
+        var movies = getCachedMovies(kind);
+
+        for (var i = 0; i < movies.length; i++) {
+            if (kpKey(movies[i]) === String(kp)) return movies[i];
+        }
+
+        return null;
+    }
+
+    function isKnownRated(kp, card) {
+        var planned;
+        var watched;
+
+        if (!kp) return false;
+        kp = String(kp);
+
+        if (Number(getUserRatings()[kp]) > 0) return true;
+        if (card && Number(card._kp_user_rating) > 0) return true;
+
+        planned = findCachedByKp(LIST_PLANNED, kp);
+        if (planned && Number(planned._kp_user_rating) > 0) return true;
+
+        watched = findCachedByKp(LIST_WATCHED, kp);
+        if (watched && Number(watched._kp_user_rating) > 0) return true;
+
+        return false;
+    }
+
+    function pendingWatchedIndex(list, entry) {
+        var kp = entry && entry.kp ? String(entry.kp) : '';
+        var tmdb = entry && entry.tmdb ? String(entry.tmdb) : '';
+
+        for (var i = 0; i < list.length; i++) {
+            if (kp && String(list[i].kp || '') === kp) return i;
+            if (!kp && tmdb && !list[i].kp && String(list[i].tmdb || '') === tmdb) return i;
+        }
+
+        return -1;
+    }
+
+    function queuePendingWatched(card, kp, tmdb) {
+        var list = readPendingList(PENDING_WATCHED);
+        var kpValue = kp ? String(kp) : '';
+        var tmdbValue = tmdb != null && tmdb !== '' ? String(tmdb) : '';
+        var found = null;
+
+        list.forEach(function (entry) {
+            if (found) return;
+            if (kpValue && (String(entry.kp || '') === kpValue || (!entry.kp && tmdbValue && String(entry.tmdb || '') === tmdbValue))) found = entry;
+            else if (!kpValue && tmdbValue && !entry.kp && String(entry.tmdb || '') === tmdbValue) found = entry;
+        });
+
+        if (found) {
+            if (kpValue) found.kp = kpValue;
+            if (tmdbValue) found.tmdb = tmdbValue;
+            if (!found.card) found.card = playbackCardCopy(card);
+            found.title = playbackTitle(card) || found.title;
+            found.at = Date.now();
+        } else {
+            list.unshift({
+                kp: kpValue,
+                tmdb: tmdbValue,
+                title: playbackTitle(card),
+                card: playbackCardCopy(card),
+                at: Date.now()
+            });
+        }
+
+        if (list.length > PENDING_LIMIT) list = list.slice(0, PENDING_LIMIT);
+
+        savePendingList(PENDING_WATCHED, list);
+    }
+
+    function removePendingWatchedEntry(entry) {
+        var list = readPendingList(PENDING_WATCHED);
+        var index = pendingWatchedIndex(list, entry);
+
+        if (index < 0) return;
+
+        list.splice(index, 1);
+        savePendingList(PENDING_WATCHED, list);
+    }
+
+    function resolvePendingWatchedEntry(entry, kp) {
+        var list = readPendingList(PENDING_WATCHED);
+        var index = pendingWatchedIndex(list, entry);
+
+        if (index < 0) return;
+
+        list[index].kp = String(kp);
+
+        // Убираем дубли того же фильма, стоящие в очереди после него.
+        list = list.filter(function (other, i) {
+            return i <= index || String(other.kp || '') !== String(kp);
+        });
+
+        savePendingList(PENDING_WATCHED, list);
+    }
+
+    function queuePendingRating(card, kp, at) {
+        var list;
+        var kpValue;
+        var known;
+        var exists = false;
+        var filtered;
+
+        if (!kp) return;
+
+        kpValue = String(kp);
+        known = isKnownRated(kpValue, card);
+        list = readPendingList(PENDING_RATINGS);
+
+        filtered = list.filter(function (entry) {
+            return String(entry.kp || '') !== kpValue;
+        });
+
+        if (known) {
+            if (filtered.length !== list.length) savePendingList(PENDING_RATINGS, filtered);
+            return;
+        }
+
+        list.forEach(function (entry) {
+            if (String(entry.kp || '') !== kpValue) return;
+
+            exists = true;
+            if (!entry.title) entry.title = playbackTitle(card);
+        });
+
+        if (!exists) {
+            list.push({
+                kp: kpValue,
+                title: playbackTitle(card),
+                at: Number(at) || Date.now()
+            });
+        }
+
+        if (list.length > PENDING_LIMIT) list = list.slice(list.length - PENDING_LIMIT);
+
+        savePendingList(PENDING_RATINGS, list);
+    }
+
+    function removePendingRating(kp) {
+        var list;
+        var filtered;
+
+        if (!kp) return;
+
+        list = readPendingList(PENDING_RATINGS);
+        filtered = list.filter(function (entry) {
+            return String(entry.kp || '') !== String(kp);
+        });
+
+        if (filtered.length !== list.length) savePendingList(PENDING_RATINGS, filtered);
+    }
+
+    function pruneRatedPendingRatings() {
+        var list = readPendingList(PENDING_RATINGS);
+        var filtered = list.filter(function (entry) {
+            return entry && entry.kp && !isKnownRated(entry.kp);
+        });
+
+        if (filtered.length !== list.length) savePendingList(PENDING_RATINGS, filtered);
+    }
+
+    function playbackWatchedItem(card, kp) {
+        var item = playbackCardCopy(card);
+
+        item.kinopoisk_id = String(kp);
+        item._kp_list = LIST_WATCHED;
+
+        if (!item.poster && item.poster_path) item.poster = TMDB_IMAGE_BASE + item.poster_path;
+        if (!item.title && !item.name) item.name = playbackTitle(card);
+
+        return item;
+    }
+
+    function applyPlaybackWatched(entry) {
+        var kp = entry && entry.kp ? String(entry.kp) : '';
+        var item;
+        var rate;
+
+        if (!kp) return;
+
+        item = findCachedByKp(LIST_PLANNED, kp) || findCachedByKp(LIST_WATCHED, kp) || playbackWatchedItem(entry.card, kp);
+        if (!item.kinopoisk_id) item.kinopoisk_id = kp;
+
+        rate = Number(getUserRatings()[kp]) || Number(item._kp_user_rating) || Number(entry.card && entry.card._kp_user_rating) || 0;
+
+        // Оценку не сбрасываем: она уже могла стоять на Кинопоиске.
+        moveToWatched(item, rate, true);
+    }
+
+    function sendPendingWatched(entry, callback) {
+        requestReaction(entry.kp, 0, function (error, data) {
+            var meta = data && data.meta;
+
+            if (error) {
+                log('Playback watched request failed', error.status || 0);
+                callback(false, false);
+                return;
+            }
+
+            // Старый прокси не знает action "watched": повторять бессмысленно.
+            if (!meta || meta.action !== 'watched') {
+                say('Просмотрено: обновите прокси до версии 8');
+                callback(true, false);
+                return;
+            }
+
+            if (!meta.ok) {
+                log('Playback watched rejected', meta.message || '');
+                callback(false, false);
+                return;
+            }
+
+            callback(true, true);
+        });
+    }
+
+    function flushPendingWatched() {
+        var moved = false;
+        var skipped = {};
+
+        if (pending_watched_busy) return;
+        if (String(Lampa.Storage.get('kinopoisk_enabled', false)) !== 'true') return;
+        if (!Lampa.Storage.get('kinopoisk_access_token', '')) return;
+        if (!getProxyUrl()) return;
+
+        pending_watched_busy = true;
+
+        function finish() {
+            pending_watched_busy = false;
+            if (moved) refreshActive();
+        }
+
+        function next() {
+            var raw = readPendingList(PENDING_WATCHED);
+            var list = raw.filter(function (item) {
+                return item.kp || item.tmdb;
+            });
+            var entry = null;
+            var index;
+            var i;
+
+            if (list.length !== raw.length) savePendingList(PENDING_WATCHED, list);
+
+            for (i = 0; i < list.length; i++) {
+                if (list[i].kp) {
+                    entry = list[i];
+                    break;
+                }
+
+                if (!skipped[String(list[i].tmdb)]) {
+                    entry = list[i];
+                    break;
+                }
+            }
+
+            if (!entry) {
+                finish();
+                return;
+            }
+
+            if (!entry.kp) {
+                requestAllohaTmdb(entry.tmdb, function (found) {
+                    if (!found) {
+                        // Не нашли id сейчас (сеть/proxy): пробуем другой
+                        // фильм, а этот оставляем до следующего запуска.
+                        skipped[String(entry.tmdb)] = 1;
+                        next();
+                        return;
+                    }
+
+                    resolvePendingWatchedEntry(entry, found);
+
+                    if (!isKnownRated(found, entry.card)) queuePendingRating(entry.card, found, entry.at);
+
+                    next();
+                });
+                return;
+            }
+
+            entry.attempts = (Number(entry.attempts) || 0) + 1;
+
+            index = pendingWatchedIndex(list, entry);
+            if (index >= 0) {
+                list[index].attempts = entry.attempts;
+                savePendingList(PENDING_WATCHED, list);
+            }
+
+            sendPendingWatched(entry, function (remove, ok) {
+                if (!remove && entry.attempts < PENDING_ATTEMPTS) {
+                    // Сеть или Кинопоиск недоступны: повторим при следующем запуске.
+                    finish();
+                    return;
+                }
+
+                removePendingWatchedEntry(entry);
+
+                if (ok) {
+                    applyPlaybackWatched(entry);
+                    moved = true;
+                }
+
+                // В очередь мог добавиться ещё один фильм — читаем её заново.
+                next();
+            });
+        }
+
+        next();
+    }
+
+    function handlePlaybackStart(card) {
+        var kp;
+        var tmdb;
+
+        if (!card) return;
+
+        // Фильм уже смотрим — из «Позже» Лампы убираем сразу.
+        removeFromLater(card);
+
+        if (String(Lampa.Storage.get('kinopoisk_enabled', false)) !== 'true') return;
+        if (!Lampa.Storage.get('kinopoisk_access_token', '')) return;
+        if (!getProxyUrl()) return;
+
+        kp = cardKinopoiskId(card);
+        tmdb = card.id != null ? String(card.id) : '';
+
+        queuePendingWatched(card, kp, tmdb);
+
+        if (kp) {
+            queuePendingRating(card, kp);
+            flushPendingWatched();
+            return;
+        }
+
+        if (!tmdb) return;
+
+        // kinopoisk_id неизвестен: ищем через alloha; если не вышло —
+        // запись останется в очереди и повторится при следующем запуске.
+        requestAllohaTmdb(tmdb, function (found) {
+            if (!found) return;
+
+            queuePendingWatched(card, found, tmdb);
+            queuePendingRating(card, found);
+            flushPendingWatched();
+        });
+    }
+
+    function pendingRatingItems() {
+        var items = [];
+
+        for (var n = 1; n <= 10; n++) {
+            items.push({
+                title: String(n),
+                value: n
+            });
+        }
+
+        items.push({ title: 'Оценка', separator: true });
+        items.push({ title: 'Без оценки', value: 0 });
+        items.push({ title: 'Позже', value: -1 });
+
+        return items;
+    }
+
+    function markPendingRated(entry, rate, callback) {
+        requestRate(entry.kp, rate, function (error, data) {
+            var meta = data && data.meta;
+
+            if (error) {
+                say(reactionErrorText(error));
+                callback(true);
+                return;
+            }
+
+            if (!meta || meta.action !== 'rate') {
+                say('Оценка: обновите прокси до версии 9');
+                callback(false);
+                return;
+            }
+
+            if (!meta.ok) {
+                say(meta.message ? 'Кинопоиск: ' + meta.message : 'Кинопоиск не сохранил оценку');
+                callback(false);
+                return;
+            }
+
+            updateCachedMovieRating(entry.kp, rate);
+            say('Оценка ' + rate);
+            callback(false);
+        });
+    }
+
+    function pendingPromptBusy() {
+        var name = '';
+
+        try {
+            if (Lampa.Player && typeof Lampa.Player.opened === 'function' && Lampa.Player.opened()) return true;
+            if (Lampa.Select && typeof Lampa.Select.opened === 'function' && Lampa.Select.opened()) return true;
+            if (Lampa.Modal && typeof Lampa.Modal.opened === 'function' && Lampa.Modal.opened()) return true;
+
+            if (Lampa.Controller && typeof Lampa.Controller.enabled === 'function') {
+                name = (Lampa.Controller.enabled() || {}).name || '';
+                if (/^(player|settings|modal|select)/.test(name)) return true;
+            }
+        } catch (e) {}
+
+        return false;
+    }
+
+    function openPendingRating(entry) {
+        pending_prompt_opened = true;
+
+        try {
+            Lampa.Select.show({
+                title: 'Просмотрено: ' + (entry.title || 'Фильм'),
+                items: pendingRatingItems(),
+                onSelect: function (element) {
+                    var value = Number(element.value);
+
+                    pending_prompt_opened = false;
+                    toggleContent();
+
+                    if (value === -1) {
+                        // «Позже» — спросим при следующем открытии Лампы.
+                        pending_prompt_paused = true;
+                        return;
+                    }
+
+                    if (value === 0) {
+                        // «Без оценки» — больше не спрашиваем, оценку не ставим.
+                        removePendingRating(entry.kp);
+                        setTimeout(showNextPendingRating, 400);
+                        return;
+                    }
+
+                    markPendingRated(entry, value, function (keep) {
+                        if (!keep) removePendingRating(entry.kp);
+                        setTimeout(showNextPendingRating, 400);
+                    });
+                },
+                onBack: function () {
+                    // Закрыли — оставляем на следующий запуск.
+                    pending_prompt_opened = false;
+                    pending_prompt_paused = true;
+                    toggleContent();
+                }
+            });
+        } catch (e) {
+            pending_prompt_opened = false;
+            log('Pending rating menu error', e);
+        }
+    }
+
+    function showNextPendingRating() {
+        var list;
+        var entry;
+
+        if (pending_prompt_opened || pending_prompt_paused) return;
+        if (String(Lampa.Storage.get('kinopoisk_enabled', false)) !== 'true') return;
+        if (!Lampa.Storage.get('kinopoisk_access_token', '')) return;
+        if (!getProxyUrl()) return;
+        if (!Lampa.Select || typeof Lampa.Select.show !== 'function') return;
+
+        if (pendingPromptBusy()) {
+            schedulePendingRatings(15000);
+            return;
+        }
+
+        list = readPendingList(PENDING_RATINGS);
+
+        while (list.length) {
+            entry = list[0];
+
+            // Оценка уже стоит — не спрашиваем.
+            if (!entry.kp || isKnownRated(entry.kp)) {
+                list.shift();
+                savePendingList(PENDING_RATINGS, list);
+                continue;
+            }
+
+            // Фильм добавлен в этой же сессии: спросим при следующем запуске.
+            if (Number(entry.at || 0) >= pending_session_at) return;
+
+            // «Просмотрено» ещё не подтверждено (не было сети на прошлом
+            // запуске): оценку ставить рано, отложим на следующий раз.
+            if (readPendingList(PENDING_WATCHED).some(function (item) {
+                return String(item.kp || '') === String(entry.kp);
+            })) {
+                return;
+            }
+
+            openPendingRating(entry);
+            return;
+        }
+    }
+
+    function schedulePendingRatings(delay) {
+        if (pending_prompt_timer || pending_prompt_opened || pending_prompt_paused) return;
+
+        pending_prompt_timer = setTimeout(function () {
+            pending_prompt_timer = null;
+            showNextPendingRating();
+        }, typeof delay === 'number' ? delay : 8000);
+    }
+
+    function startPendingTasks() {
+        flushPendingWatched();
+        pruneRatedPendingRatings();
+        // Даём Лампе стартовать и подтянуть оценки, чтобы не спрашивать
+        // то, что уже оценено на Кинопоиске.
+        schedulePendingRatings(8000);
+    }
+
     // Переносим карточку между кэшами списков сразу: экран обновится без
     // ожидания прокси, а следующая синхронизация сверит результат с сервером.
-    function moveToWatched(item, rate) {
+    function moveToWatched(item, rate, keepRating) {
         var key = kpKey(item);
         var planned;
         var watched;
@@ -3042,10 +3701,12 @@ try {
         if (rate) {
             moved._kp_user_rating = rate;
             rememberUserRating(key, rate);
-        } else {
+        } else if (!keepRating) {
             delete moved._kp_user_rating;
             forgetUserRating(key);
         }
+
+        removeFromLater(moved);
 
         markWatchedSeen(key);
 
@@ -3786,6 +4447,16 @@ try {
     function startPlugin() {
         installFavoriteHooks();
 
+        // Если окно оценки закроют не через onSelect/onBack (например,
+        // его скроет Player.destroy), не считаем его открытым до перезапуска.
+        try {
+            if (Lampa.Select && Lampa.Select.listener && typeof Lampa.Select.listener.follow === 'function') {
+                Lampa.Select.listener.follow('hide', function () {
+                    pending_prompt_opened = false;
+                });
+            }
+        } catch (e) {}
+
         eachList(function (conf) {
             normalizeCachedPosters(conf.kind);
         });
@@ -3826,6 +4497,9 @@ try {
                 if (e.method !== 'add' && e.method !== 'added') return;
 
                 if (e.type === 'history') {
+                    // Запуск воспроизведения уже обработан в перехватчике
+                    // Favorite.add (без окна оценки поверх плеера).
+                    if (takePlaybackIntent(e.card)) return;
                     if (takeHistoryUserIntent(e.card)) syncHistoryToKinopoisk(e.card);
                 } else if (e.type === 'wath') {
                     if (takeLaterUserIntent(e.card)) syncLaterToKinopoisk(e.card);
@@ -3904,6 +4578,7 @@ try {
             else removeMenuButton(LIST_WATCHED);
 
             refreshTokenIfNeeded();
+            startPendingTasks();
 
             // При старте Лампы обновляем оба списка в фоне: проверяем
             // первую страницу, остальное — только если список изменился.
@@ -4051,6 +4726,8 @@ try {
                                 eachList(function (conf) {
                                     clearListCache(conf.kind);
                                 });
+                                Lampa.Storage.set(PENDING_WATCHED, []);
+                                Lampa.Storage.set(PENDING_RATINGS, []);
                                 $('div[data-name="kinopoisk_auth"]').find('.settings-param__name').text('Авторизоваться');
                             }
 
@@ -4121,6 +4798,8 @@ try {
                 Lampa.Storage.set(RATINGS_SYNC, 0);
                 Lampa.Storage.set('kinopoisk_watched_seen', {});
                 Lampa.Storage.set(WATCHED_SEEN_VERSION, 2);
+                Lampa.Storage.set(PENDING_WATCHED, []);
+                Lampa.Storage.set(PENDING_RATINGS, []);
                 sync_states = {};
 
                 refreshActive();
